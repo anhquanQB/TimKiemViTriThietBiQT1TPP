@@ -869,8 +869,10 @@
   <script>
     class AppConfig {
       constructor() {
-        this.storageKey = 'qt1_tpp_config_v2';
+        this.storageKey = 'qt1_tpp_config_v3';
+        this.securityEpoch = 2;
         this.defaults = {
+          securityEpoch: 2,
           apiUrl: 'https://script.google.com/macros/s/AKfycbzBQ7KYjXQb3kR8DOIt9b_bv99XKn8tx6GWHapjyyCevhR0dA76OhIoYBx-cG_QCk2E/exec',
           apiToken: 'QT1_TPP_INTERNAL_2026',
           sheetUrl: 'https://docs.google.com/spreadsheets/d/1MThqHy04aD27G9lk054Ykq5997dnWpkGsuBTpaREmnk/edit?usp=sharing',
@@ -883,15 +885,34 @@
 
       load() {
         try {
+          // Tự động dọn dẹp khóa cấu hình cũ để cưỡng chế mọi thiết bị về mặc định Chỉ tra cứu
+          localStorage.removeItem('qt1_tpp_config_v1');
+          localStorage.removeItem('qt1_tpp_config_v2');
+
           const raw = localStorage.getItem(this.storageKey);
-          return raw ? { ...this.defaults, ...JSON.parse(raw) } : { ...this.defaults };
+          if (!raw) {
+            const init = { ...this.defaults };
+            localStorage.setItem(this.storageKey, JSON.stringify(init));
+            return init;
+          }
+          const parsed = JSON.parse(raw);
+          if ((parsed.securityEpoch || 0) < this.securityEpoch) {
+            const resetState = {
+              ...this.defaults,
+              themeId: parsed.themeId || 'ocean',
+              role: 'viewer'
+            };
+            localStorage.setItem(this.storageKey, JSON.stringify(resetState));
+            return resetState;
+          }
+          return { ...this.defaults, ...parsed };
         } catch (_) {
           return { ...this.defaults };
         }
       }
 
       save(partial) {
-        this.state = { ...this.state, ...partial };
+        this.state = { ...this.state, ...partial, securityEpoch: this.securityEpoch };
         localStorage.setItem(this.storageKey, JSON.stringify(this.state));
       }
 
@@ -1293,7 +1314,9 @@
 
       registerPwa() {
         if ('serviceWorker' in navigator) {
-          navigator.serviceWorker.register('./sw.js').catch(() => {});
+          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+            reg.update().catch(() => {});
+          }).catch(() => {});
         }
         window.addEventListener('beforeinstallprompt', (e) => {
           e.preventDefault();
