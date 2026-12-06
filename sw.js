@@ -1,4 +1,4 @@
-const CACHE_NAME = 'qt1-tpp-pwa-v2';
+const CACHE_NAME = 'qt1-tpp-pwa-v3';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -32,7 +32,7 @@ self.addEventListener('fetch', (event) => {
     return;
   }
 
-  // Luôn ưu tiên lấy index.html mới nhất từ mạng để áp dụng ngay quy tắc bảo mật
+  // Luôn ưu tiên lấy index.html mới nhất từ mạng
   if (event.request.mode === 'navigate' || url.pathname.endsWith('index.html')) {
     event.respondWith(
       fetch(event.request, { cache: 'no-store' })
