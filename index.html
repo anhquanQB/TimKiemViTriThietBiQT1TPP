@@ -189,6 +189,12 @@
       color: #ffffff;
     }
 
+    .btn-danger {
+      background: rgba(255, 107, 122, 0.18);
+      border-color: rgba(255, 107, 122, 0.5);
+      color: #ffd6db;
+    }
+
     .btn-sm {
       padding: 5px 10px;
       font-size: 0.78rem;
@@ -221,6 +227,11 @@
       font-size: 0.92rem;
       outline: none;
       transition: border-color 0.18s ease, box-shadow 0.18s ease;
+    }
+
+    .input-glass:disabled, .select-glass:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
     }
 
     .input-glass:focus, .select-glass:focus, .textarea-glass:focus {
@@ -432,6 +443,7 @@
       align-items: center;
       justify-content: flex-end;
       gap: 8px;
+      flex-wrap: wrap;
       padding-top: 10px;
       border-top: 1px solid rgba(255, 255, 255, 0.12);
     }
@@ -492,6 +504,19 @@
       flex-shrink: 0;
     }
 
+    .lock-banner {
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--glass-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+    }
+
     .toast {
       position: fixed;
       bottom: 18px;
@@ -530,7 +555,7 @@
               <button class="info-btn" id="btnHelpMain" title="Hướng dẫn sử dụng">i</button>
             </div>
             <div style="font-size: 0.78rem; color: var(--text-sub); margin-top: 2px;">
-              Nhà máy Nhiệt điện Quảng Trạch 1 • Chỉ mục RAM + IndexedDB
+              Nhà máy Nhiệt điện Quảng Trạch 1 • <span id="roleBadgeText">Chế độ: Chỉ tra cứu</span>
             </div>
           </div>
         </div>
@@ -594,7 +619,7 @@
               <th style="width: 210px;">Tên tiếng Việt</th>
               <th>Vị trí thiết bị + Mô tả chi tiết vị trí</th>
               <th style="width: 150px;">Khu vực</th>
-              <th style="width: 84px;">Thao tác</th>
+              <th style="width: 84px;" id="colActionHeader">Thao tác</th>
             </tr>
           </thead>
           <tbody id="equipmentTbody">
@@ -724,44 +749,66 @@
     </div>
   </div>
 
-  <!-- MODAL: CẤU HÌNH LINK ĐỘNG & QUYỀN -->
+  <!-- MODAL: CẤU HÌNH LINK ĐỘNG & KHÓA QUYỀN QUẢN TRỊ -->
   <div class="modal-backdrop" id="modalAdmin">
     <div class="glass-panel modal-box">
       <div class="modal-header">
         <div class="modal-title">
-          <span>Cấu hình Link Google Sheets / API Động & Phân quyền</span>
-          <button class="info-btn" data-hint="Khi bảng tính cũ hỏng hoặc đổi tài khoản Google, chỉ cần tạo bản sao Sheet mới, triển khai Apps Script và dán URL Web App mới vào đây để chuyển đổi ngay mà không cần sửa code." title="Ghi chú">i</button>
+          <span>Cấu hình Link Google Sheets & Phân quyền Bảo mật</span>
+          <button class="info-btn" data-hint="Mặc định mọi thiết bị mở link web đều ở chế độ Chỉ tra cứu. Phải nhập đúng Mật khẩu Quản trị mới mở khóa được quyền thêm/sửa dữ liệu hoặc đổi link Google Sheets." title="Ghi chú">i</button>
         </div>
       </div>
 
-      <div class="field-group">
-        <label class="field-label">URL Google Apps Script Web App (/exec)</label>
-        <input type="text" id="cfgApiUrl" class="input-glass" />
+      <div class="lock-banner" id="adminLockBanner">
+        <div>
+          <strong id="lockStateLabel">Trạng thái: Đang khóa (Chỉ tra cứu)</strong>
+          <div style="font-size: 0.78rem; color: var(--text-sub); margin-top: 2px;" id="lockStateDesc">
+            Nhập mật khẩu Quản trị để mở khóa quyền chỉnh sửa dữ liệu và cấu hình link.
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;" id="unlockControls">
+          <input type="password" id="adminUnlockPass" class="input-glass" style="width: 170px; padding: 7px 10px;" placeholder="Mật khẩu Admin" />
+          <button class="btn btn-primary btn-sm" id="btnUnlockAdmin">Mở khóa</button>
+        </div>
+        <button class="btn btn-danger btn-sm" id="btnLockAdmin" style="display: none;">Khóa về Chỉ đọc</button>
       </div>
 
-      <div class="form-grid-2">
+      <div id="adminProtectedFields" style="display: none; flex-direction: column; gap: 12px;">
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label class="field-label">Chế độ quyền thao tác trên thiết bị này</label>
+            <select id="cfgUserRole" class="select-glass">
+              <option value="admin">Quản trị viên (Toàn quyền sửa/nhập/đổi link)</option>
+              <option value="editor">Người dùng được phép thêm/sửa vị trí</option>
+              <option value="viewer">Người dùng chỉ tra cứu (Chỉ đọc)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Đổi mật khẩu Quản trị trên thiết bị này</label>
+            <input type="password" id="cfgNewAdminPass" class="input-glass" placeholder="Để trống nếu giữ nguyên" />
+          </div>
+        </div>
+
         <div class="field-group">
-          <label class="field-label">Mã bảo mật nội bộ (API Token)</label>
-          <input type="password" id="cfgApiToken" class="input-glass" />
+          <label class="field-label">URL Google Apps Script Web App (/exec)</label>
+          <input type="text" id="cfgApiUrl" class="input-glass" />
         </div>
-        <div class="field-group">
-          <label class="field-label">Chế độ quyền thao tác trên thiết bị này</label>
-          <select id="cfgUserRole" class="select-glass">
-            <option value="admin">Quản trị viên (Toàn quyền sửa/nhập/đổi link)</option>
-            <option value="editor">Người dùng được phép thêm/sửa vị trí</option>
-            <option value="viewer">Người dùng chỉ tra cứu (Chỉ đọc)</option>
-          </select>
-        </div>
-      </div>
 
-      <div class="field-group">
-        <label class="field-label">Link Google Sheets gốc tham chiếu (để mở nhanh kiểm tra)</label>
-        <input type="text" id="cfgSheetUrl" class="input-glass" />
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label class="field-label">Mã bảo mật nội bộ (API Token)</label>
+            <input type="password" id="cfgApiToken" class="input-glass" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Link Google Sheets gốc tham chiếu</label>
+            <input type="text" id="cfgSheetUrl" class="input-glass" />
+          </div>
+        </div>
       </div>
 
       <div class="modal-actions">
-        <button class="btn" id="btnOpenSheetTab">Mở Google Sheets</button>
-        <button class="btn btn-primary" id="btnSaveConfig">Lưu cấu hình & Đồng bộ</button>
+        <button class="btn" id="btnOpenSheetTab" style="display: none;">Mở Google Sheets</button>
+        <button class="btn btn-primary" id="btnSaveConfig" style="display: none;">Lưu cấu hình & Đồng bộ</button>
         <button class="btn" data-close="modalAdmin">Đóng</button>
       </div>
     </div>
@@ -809,7 +856,7 @@
         <div>• <strong style="color: var(--text-main);">Tìm kiếm kiểu Everything (Lọc từ rời rạc):</strong> Gõ nhiều từ khóa cách nhau bởi dấu cách (ví dụ: <code>bom cap 0m lac10</code>), không cần đúng thứ tự, hỗ trợ cả tiếng Việt có dấu lẫn không dấu trên toàn bộ 6 mục thông tin.</div>
         <div>• <strong style="color: var(--text-main);">Copy nhanh mã KKS:</strong> Chạm trực tiếp vào ô mã KKS màu xanh trong bảng để sao chép vào bộ nhớ tạm.</div>
         <div>• <strong style="color: var(--text-main);">Đồng bộ nhẹ máy:</strong> Dữ liệu được lưu bền trong IndexedDB và nạp chỉ mục gọn vào RAM; bấm <strong>Đồng bộ mới</strong> để chỉ tải phần cập nhật mới nhất (Delta Sync).</div>
-        <div>• <strong style="color: var(--text-main);">Thay đổi link Google Sheets linh động:</strong> Mở mục <strong>Cấu hình Link & Quyền</strong> để dán URL Web App mới bất cứ khi nào đổi file hoặc đổi tài khoản Google.</div>
+        <div>• <strong style="color: var(--text-main);">Phân quyền bảo mật:</strong> Mặc định hệ thống ở chế độ Chỉ tra cứu; Quản trị viên mở mục <strong>Cấu hình Link & Quyền</strong> và nhập mật khẩu để thêm/sửa hoặc nhập danh mục KKS.</div>
       </div>
       <div class="modal-actions">
         <button class="btn" data-close="modalHelp">Đóng</button>
@@ -822,12 +869,13 @@
   <script>
     class AppConfig {
       constructor() {
-        this.storageKey = 'qt1_tpp_config_v1';
+        this.storageKey = 'qt1_tpp_config_v2';
         this.defaults = {
           apiUrl: 'https://script.google.com/macros/s/AKfycbzBQ7KYjXQb3kR8DOIt9b_bv99XKn8tx6GWHapjyyCevhR0dA76OhIoYBx-cG_QCk2E/exec',
           apiToken: 'QT1_TPP_INTERNAL_2026',
           sheetUrl: 'https://docs.google.com/spreadsheets/d/1MThqHy04aD27G9lk054Ykq5997dnWpkGsuBTpaREmnk/edit?usp=sharing',
-          role: 'admin',
+          role: 'viewer',
+          adminPass: 'QT1@2026',
           themeId: 'ocean'
         };
         this.state = this.load();
@@ -849,6 +897,37 @@
 
       get(key) {
         return this.state[key];
+      }
+    }
+
+    class PermissionService {
+      constructor(config) {
+        this.config = config;
+        this.sessionUnlocked = false;
+      }
+
+      canWrite() {
+        const role = this.config.get('role');
+        return role === 'admin' || role === 'editor';
+      }
+
+      isAdminUnlocked() {
+        return this.sessionUnlocked || this.config.get('role') === 'admin';
+      }
+
+      verifyAndUnlock(inputPass) {
+        const savedPass = this.config.get('adminPass') || 'QT1@2026';
+        if (String(inputPass || '').trim() === savedPass) {
+          this.sessionUnlocked = true;
+          this.config.save({ role: 'admin' });
+          return true;
+        }
+        return false;
+      }
+
+      lockToViewer() {
+        this.sessionUnlocked = false;
+        this.config.save({ role: 'viewer' });
       }
     }
 
@@ -1187,6 +1266,7 @@
     class AppController {
       constructor() {
         this.config = new AppConfig();
+        this.perm = new PermissionService(this.config);
         this.store = new LocalIndexStore();
         this.api = new GoogleSheetAdapter(this.config);
         this.theme = new ThemeEngine(this.config);
@@ -1239,10 +1319,43 @@
       }
 
       applyRolePermissions() {
+        const canWrite = this.perm.canWrite();
         const role = this.config.get('role');
-        const canWrite = role === 'admin' || role === 'editor';
         document.getElementById('btnOpenAdd').style.display = canWrite ? 'inline-flex' : 'none';
         document.getElementById('btnOpenImport').style.display = canWrite ? 'inline-flex' : 'none';
+        document.getElementById('colActionHeader').style.display = canWrite ? 'table-cell' : 'none';
+
+        const roleLabel = role === 'admin'
+          ? 'Chế độ: Quản trị viên (Đã mở khóa)'
+          : role === 'editor'
+            ? 'Chế độ: Biên tập vị trí'
+            : 'Chế độ: Chỉ tra cứu';
+        document.getElementById('roleBadgeText').textContent = roleLabel;
+        this.renderTable();
+      }
+
+      refreshAdminModalState() {
+        const unlocked = this.perm.isAdminUnlocked();
+        document.getElementById('adminProtectedFields').style.display = unlocked ? 'flex' : 'none';
+        document.getElementById('unlockControls').style.display = unlocked ? 'none' : 'flex';
+        document.getElementById('btnLockAdmin').style.display = unlocked ? 'inline-flex' : 'none';
+        document.getElementById('btnOpenSheetTab').style.display = unlocked ? 'inline-flex' : 'none';
+        document.getElementById('btnSaveConfig').style.display = unlocked ? 'inline-flex' : 'none';
+
+        document.getElementById('lockStateLabel').textContent = unlocked
+          ? 'Trạng thái: Đã mở khóa Quản trị viên'
+          : 'Trạng thái: Đang khóa (Chỉ tra cứu)';
+        document.getElementById('lockStateDesc').textContent = unlocked
+          ? 'Bạn có toàn quyền thêm/sửa thiết bị, nhập KKS và thay đổi cấu hình link Google Sheets.'
+          : 'Nhập mật khẩu Quản trị để mở khóa quyền chỉnh sửa dữ liệu và cấu hình link.';
+
+        if (unlocked) {
+          document.getElementById('cfgApiUrl').value = this.config.get('apiUrl');
+          document.getElementById('cfgApiToken').value = this.config.get('apiToken');
+          document.getElementById('cfgSheetUrl').value = this.config.get('sheetUrl');
+          document.getElementById('cfgUserRole').value = this.config.get('role');
+          document.getElementById('cfgNewAdminPass').value = '';
+        }
       }
 
       async syncData(fullReload = false) {
@@ -1302,12 +1415,13 @@
       renderTable() {
         const tbody = document.getElementById('equipmentTbody');
         const slice = this.currentMatches.slice(0, this.visibleCount);
-        const canWrite = this.config.get('role') !== 'viewer';
+        const canWrite = this.perm.canWrite();
+        const colSpan = canWrite ? 7 : 6;
 
         if (slice.length === 0) {
           tbody.innerHTML = `
             <tr>
-              <td colspan="7" style="text-align: center; padding: 28px; color: var(--text-sub);">
+              <td colspan="${colSpan}" style="text-align: center; padding: 28px; color: var(--text-sub);">
                 Không tìm thấy thiết bị nào khớp từ khóa. Hãy thử gõ từ rời rạc ngắn gọn hơn hoặc bấm <strong>Đồng bộ mới</strong>.
               </td>
             </tr>`;
@@ -1324,9 +1438,7 @@
             <td>${this.escapeHtml(item.nameVi)}</td>
             <td>${this.escapeHtml(item.locationDetail)}</td>
             <td>${item.area ? `<span class="area-tag">${this.escapeHtml(item.area)}</span>` : ''}</td>
-            <td>
-              ${canWrite ? `<button class="btn btn-sm" data-edit-kks="${this.escapeHtml(item.kks)}">Sửa</button>` : '—'}
-            </td>
+            ${canWrite ? `<td><button class="btn btn-sm" data-edit-kks="${this.escapeHtml(item.kks)}">Sửa</button></td>` : ''}
           </tr>
         `).join('');
 
@@ -1354,6 +1466,10 @@
       }
 
       openEditModal(kks = '') {
+        if (!this.perm.canWrite()) {
+          this.toast('Chế độ Chỉ tra cứu: Vui lòng mở khóa quyền Quản trị trước');
+          return;
+        }
         const existing = kks ? this.store.ramRecords.find(r => r.kks === kks) : null;
         document.getElementById('editModalTitle').textContent = existing ? `Cập nhật thiết bị: ${existing.kks}` : 'Thêm thiết bị mới';
         document.getElementById('editKks').value = existing ? existing.kks : '';
@@ -1365,6 +1481,7 @@
       }
 
       async saveSingleEquipment() {
+        if (!this.perm.canWrite()) return;
         const eq = new Equipment({
           kks: document.getElementById('editKks').value,
           nameEn: document.getElementById('editNameEn').value,
@@ -1443,6 +1560,7 @@
       }
 
       async commitImport() {
+        if (!this.perm.canWrite()) return;
         if (this.parsedImportItems.length === 0) {
           this.toast('Vui lòng bấm Phân tích & Xem trước trước khi lưu');
           return;
@@ -1542,6 +1660,10 @@
         document.getElementById('btnSaveEquipment').addEventListener('click', () => this.saveSingleEquipment());
 
         document.getElementById('btnOpenImport').addEventListener('click', () => {
+          if (!this.perm.canWrite()) {
+            this.toast('Chế độ Chỉ tra cứu: Vui lòng mở khóa quyền Quản trị trước');
+            return;
+          }
           this.parsedImportItems = [];
           document.getElementById('importFileInput').value = '';
           document.getElementById('importPasteText').value = '';
@@ -1555,22 +1677,44 @@
         document.getElementById('btnCommitImport').addEventListener('click', () => this.commitImport());
 
         document.getElementById('btnOpenAdmin').addEventListener('click', () => {
-          document.getElementById('cfgApiUrl').value = this.config.get('apiUrl');
-          document.getElementById('cfgApiToken').value = this.config.get('apiToken');
-          document.getElementById('cfgSheetUrl').value = this.config.get('sheetUrl');
-          document.getElementById('cfgUserRole').value = this.config.get('role');
+          document.getElementById('adminUnlockPass').value = '';
+          this.refreshAdminModalState();
           this.openModal('modalAdmin');
         });
 
+        document.getElementById('btnUnlockAdmin').addEventListener('click', () => {
+          const pass = document.getElementById('adminUnlockPass').value;
+          if (this.perm.verifyAndUnlock(pass)) {
+            this.refreshAdminModalState();
+            this.applyRolePermissions();
+            this.toast('Đã mở khóa quyền Quản trị viên');
+          } else {
+            this.toast('Mật khẩu Quản trị không đúng');
+          }
+        });
+
+        document.getElementById('btnLockAdmin').addEventListener('click', () => {
+          this.perm.lockToViewer();
+          this.refreshAdminModalState();
+          this.applyRolePermissions();
+          this.toast('Đã khóa về chế độ Chỉ tra cứu');
+        });
+
         document.getElementById('btnSaveConfig').addEventListener('click', async () => {
+          if (!this.perm.isAdminUnlocked()) return;
           const oldUrl = this.config.get('apiUrl');
           const newUrl = document.getElementById('cfgApiUrl').value.trim();
-          this.config.save({
+          const newPass = document.getElementById('cfgNewAdminPass').value.trim();
+          const updateObj = {
             apiUrl: newUrl || oldUrl,
             apiToken: document.getElementById('cfgApiToken').value.trim() || 'QT1_TPP_INTERNAL_2026',
             sheetUrl: document.getElementById('cfgSheetUrl').value.trim(),
             role: document.getElementById('cfgUserRole').value
-          });
+          };
+          if (newPass) {
+            updateObj.adminPass = newPass;
+          }
+          this.config.save(updateObj);
           this.applyRolePermissions();
           this.closeModal('modalAdmin');
           await this.syncData(newUrl !== oldUrl);
