@@ -1,0 +1,25 @@
+{
+  "name": "Tìm kiếm vị trí thiết bị QT1 TPP",
+  "short_name": "QT1 TPP",
+  "description": "Ứng dụng tra cứu vị trí thiết bị nội bộ Nhà máy Nhiệt điện Quảng Trạch 1",
+  "start_url": "./index.html",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#071120",
+  "theme_color": "#0b172a",
+  "orientation": "any",
+  "icons": [
+    {
+      "src": "https://drive.google.com/thumbnail?id=1gOzRE0cis3Cjl3JfYSykunXBsmQfP4Ip&sz=w192",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "https://drive.google.com/thumbnail?id=1gOzRE0cis3Cjl3JfYSykunXBsmQfP4Ip&sz=w512",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}
