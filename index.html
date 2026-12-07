@@ -287,6 +287,19 @@
       border-radius: var(--radius-sm);
     }
 
+    .btn-hex-toggle {
+      border-radius: 0;
+      border-top: none;
+      border-bottom: none;
+      border-left: 1px solid var(--glass-rim-top);
+      border-right: 1px solid var(--glass-rim-top);
+      padding: 5px 17px;
+      min-height: 28px;
+      clip-path: polygon(11px 0%, calc(100% - 11px) 0%, 100% 50%, calc(100% - 11px) 100%, 11px 100%, 0% 50%);
+      -webkit-clip-path: polygon(11px 0%, calc(100% - 11px) 0%, 100% 50%, calc(100% - 11px) 100%, 11px 100%, 0% 50%);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+    }
+
     .btn-icon-sq {
       width: 54px;
       height: 44px;
@@ -400,6 +413,98 @@
     .btn-search-submit {
       height: 42px;
       padding: 0 18px;
+    }
+
+    .btn-search-loupe {
+      width: 15px;
+      height: 15px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      opacity: 0.95;
+    }
+
+    .btn-search-loupe svg {
+      width: 15px;
+      height: 15px;
+      display: block;
+    }
+
+    .transition-fx-layer {
+      position: fixed;
+      inset: 0;
+      z-index: 40;
+      pointer-events: none;
+      opacity: 0;
+      will-change: transform, opacity, clip-path, filter;
+    }
+
+    .fx-page-flip {
+      background: linear-gradient(125deg, var(--fx-color-from), var(--fx-color-to));
+      transform-origin: left center;
+      animation: fxPageFlipAnim 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fxPageFlipAnim {
+      0% { opacity: 0.85; transform: perspective(1200px) rotateY(-82deg) scale(0.98); }
+      45% { opacity: 0.65; transform: perspective(1200px) rotateY(-18deg) scale(1); }
+      100% { opacity: 0; transform: perspective(1200px) rotateY(0deg) scale(1); }
+    }
+
+    .fx-morph {
+      background: radial-gradient(circle at 50% 45%, var(--fx-color-to), var(--fx-color-from));
+      animation: fxMorphAnim 940ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fxMorphAnim {
+      0% { opacity: 0.85; border-radius: 48%; transform: scale(0.32) rotate(-8deg); filter: blur(18px); }
+      50% { opacity: 0.62; border-radius: 26%; transform: scale(1.08) rotate(3deg); filter: blur(6px); }
+      100% { opacity: 0; border-radius: 0%; transform: scale(1) rotate(0deg); filter: blur(0px); }
+    }
+
+    .fx-zoom-pulse {
+      background: linear-gradient(160deg, var(--fx-color-to), var(--fx-color-from));
+      animation: fxZoomPulseAnim 900ms cubic-bezier(0.18, 0.9, 0.32, 1) forwards;
+    }
+
+    @keyframes fxZoomPulseAnim {
+      0% { opacity: 0.85; transform: scale(1.24); }
+      45% { opacity: 0.58; transform: scale(0.95); }
+      100% { opacity: 0; transform: scale(1); }
+    }
+
+    .fx-slide-wipe {
+      background: linear-gradient(90deg, var(--fx-color-to), var(--fx-color-from));
+      animation: fxSlideWipeAnim 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fxSlideWipeAnim {
+      0% { opacity: 0.85; clip-path: inset(0 100% 0 0); transform: translateX(-24px); }
+      50% { opacity: 0.62; clip-path: inset(0 0 0 0); transform: translateX(0); }
+      100% { opacity: 0; clip-path: inset(0 0 0 0); transform: translateX(0); }
+    }
+
+    .fx-iris-ripple {
+      background: radial-gradient(circle at 50% 50%, var(--fx-color-to) 0%, var(--fx-color-from) 72%);
+      animation: fxIrisRippleAnim 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fxIrisRippleAnim {
+      0% { opacity: 0.88; clip-path: circle(4% at 50% 50%); }
+      55% { opacity: 0.55; clip-path: circle(82% at 50% 50%); }
+      100% { opacity: 0; clip-path: circle(120% at 50% 50%); }
+    }
+
+    .fx-diagonal-sweep {
+      background: linear-gradient(135deg, var(--fx-color-to), var(--fx-color-from));
+      animation: fxDiagonalSweepAnim 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes fxDiagonalSweepAnim {
+      0% { opacity: 0.85; transform: translate3d(-18%, -18%, 0) skewY(-4deg); }
+      50% { opacity: 0.60; transform: translate3d(0, 0, 0) skewY(0deg); }
+      100% { opacity: 0; transform: translate3d(0, 0, 0) skewY(0deg); }
     }
 
     @media (max-width: 760px) {
@@ -815,6 +920,7 @@
     <div class="liquid-orb orb-b"></div>
     <div class="liquid-orb orb-c"></div>
   </div>
+  <div class="transition-fx-layer" id="transitionFxLayer" aria-hidden="true"></div>
 
   <div class="app-shell">
     <header class="glass-panel topbar">
@@ -842,7 +948,7 @@
             <span class="dot" id="syncDot"></span>
             <span id="syncStatusText">Sẵn sàng</span>
           </div>
-          <button type="button" class="btn btn-sm" id="btnToggleRibbon" aria-expanded="false">
+          <button type="button" class="btn btn-sm btn-hex-toggle" id="btnToggleRibbon" aria-expanded="false">
             <span id="toggleRibbonLabel">Mở rộng</span>
             <span class="chevron-glyph" id="toggleRibbonArrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.2L8 10.2L12 6.2"/></svg></span>
           </button>
@@ -886,7 +992,7 @@
           <option value="">Tất cả khu vực</option>
         </select>
 
-        <button type="button" class="btn btn-primary btn-search-submit" id="btnSearchNow">Tìm kiếm</button>
+        <button type="button" class="btn btn-primary btn-search-submit" id="btnSearchNow"><span class="btn-search-loupe" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><line x1="16" y1="16" x2="21" y2="21"/></svg></span><span>Tìm kiếm</span></button>
       </div>
 
       <div class="meta-strip">
@@ -1175,7 +1281,7 @@
     <div class="glass-panel modal-box" style="max-width: 520px;">
       <div class="modal-header">
         <div class="modal-title">
-          <span>Chọn tông màu ánh phản chiếu Liquid Glass</span>
+          <span>Chọn màu nền</span>
           <button type="button" class="info-btn" data-hint="Thay đổi tông màu kính mờ độc lập hoàn toàn với lõi dữ liệu và bộ tìm kiếm." title="Ghi chú">i</button>
         </div>
       </div>
@@ -1626,11 +1732,53 @@
         }
       }
 
+      getThemeById(themeId) {
+        return this.themes.find(x => x.id === themeId) || this.themes[0];
+      }
+
       pickNextRandomThemeId(currentId) {
         const candidates = this.themes.filter(t => t.id !== currentId);
         const pool = candidates.length > 0 ? candidates : this.themes;
         const idx = Math.floor(Math.random() * pool.length);
         return pool[idx].id;
+      }
+    }
+
+    class TransitionMixScheduler {
+      constructor(themeIds, effectClasses) {
+        this.themeIds = [...themeIds];
+        this.effectClasses = [...effectClasses];
+        this.colorBag = [];
+        this.effectBag = [];
+        this.lastColorId = null;
+        this.lastEffect = null;
+      }
+
+      shuffle(arr, avoidFirst = null) {
+        const copy = [...arr];
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        if (avoidFirst && copy.length > 1 && copy[0] === avoidFirst) {
+          const swapIdx = 1 + Math.floor(Math.random() * (copy.length - 1));
+          [copy[0], copy[swapIdx]] = [copy[swapIdx], copy[0]];
+        }
+        return copy;
+      }
+
+      nextStep() {
+        if (this.colorBag.length === 0) {
+          this.colorBag = this.shuffle(this.themeIds, this.lastColorId);
+        }
+        if (this.effectBag.length === 0) {
+          this.effectBag = this.shuffle(this.effectClasses, this.lastEffect);
+        }
+        const nextColor = this.colorBag.shift();
+        const nextEffect = this.effectBag.shift();
+        this.lastColorId = nextColor;
+        this.lastEffect = nextEffect;
+        return { themeId: nextColor, effectClass: nextEffect };
       }
     }
 
@@ -1649,6 +1797,17 @@
         this.searchDebounce = null;
         this.deferredPrompt = null;
         this.autoMixTimer = null;
+        this.mixScheduler = new TransitionMixScheduler(
+          this.theme.themes.map(t => t.id),
+          [
+            'fx-page-flip',
+            'fx-morph',
+            'fx-zoom-pulse',
+            'fx-slide-wipe',
+            'fx-iris-ripple',
+            'fx-diagonal-sweep'
+          ]
+        );
       }
 
       async init() {
@@ -2097,16 +2256,40 @@
         document.getElementById('statsContent').innerHTML = html;
       }
 
+      playTransitionEffect(fromThemeId, toThemeId, effectClass) {
+        const layer = document.getElementById('transitionFxLayer');
+        if (!layer) return;
+        const fromT = this.theme.getThemeById(fromThemeId);
+        const toT = this.theme.getThemeById(toThemeId);
+        layer.style.setProperty('--fx-color-from', fromT.o1);
+        layer.style.setProperty('--fx-color-to', toT.o1);
+        layer.className = 'transition-fx-layer';
+        void layer.offsetWidth;
+        layer.classList.add(effectClass);
+        clearTimeout(this._fxClearTimer);
+        this._fxClearTimer = setTimeout(() => {
+          layer.className = 'transition-fx-layer';
+        }, 960);
+      }
+
+      stepAutoMixOnce() {
+        const prevId = this.config.get('themeId');
+        if (!this.mixScheduler.lastColorId) {
+          this.mixScheduler.lastColorId = prevId;
+        }
+        const { themeId: nextId, effectClass } = this.mixScheduler.nextStep();
+        this.playTransitionEffect(prevId, nextId, effectClass);
+        this.theme.apply(nextId, true);
+        this.renderThemeGrid();
+      }
+
       syncAutoMixTimer() {
         clearInterval(this.autoMixTimer);
         this.autoMixTimer = null;
         if (Boolean(this.config.get('autoMixColor'))) {
           this.autoMixTimer = setInterval(() => {
             if (document.hidden) return;
-            const currentId = this.config.get('themeId');
-            const nextId = this.theme.pickNextRandomThemeId(currentId);
-            this.theme.apply(nextId, true);
-            this.renderThemeGrid();
+            this.stepAutoMixOnce();
           }, 60000);
         }
       }
@@ -2116,8 +2299,7 @@
         this.config.save({ autoMixColor: nextVal });
         this.syncAutoMixTimer();
         if (nextVal) {
-          const nextId = this.theme.pickNextRandomThemeId(this.config.get('themeId'));
-          this.theme.apply(nextId, true);
+          this.stepAutoMixOnce();
         }
         this.renderThemeGrid();
         this.toast(nextVal ? 'Đã bật tự động trộn màu mỗi 1 phút' : 'Đã tắt tự động trộn màu');
@@ -2127,7 +2309,8 @@
         const grid = document.getElementById('themeGrid');
         const activeId = this.config.get('themeId');
         const autoMix = Boolean(this.config.get('autoMixColor'));
-        const chipsHtml = this.theme.themes.map(t => `
+        const visibleThemes = this.theme.themes.filter(t => t.id === 'ocean');
+        const chipsHtml = visibleThemes.map(t => `
           <button type="button" class="theme-chip ${t.id === activeId ? 'active' : ''}" data-theme-id="${t.id}">
             <span class="swatch" style="background:${t.swatch}; color:${t.swatch};"></span>
             <span>${t.name}</span>
@@ -2137,7 +2320,6 @@
         const mixChipHtml = `
           <button type="button" class="theme-mix-chip ${autoMix ? 'active' : ''}" id="btnToggleAutoMix" title="Tự động đổi màu ngẫu nhiên mỗi 1 phút">
             <span style="display: inline-flex; align-items: center; gap: 6px; min-width: 0;">
-              <span style="font-size: 0.76rem; font-weight: 700; color: var(--accent);">1p</span>
               <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Trộn màu</span>
             </span>
             <span class="mix-switch-track"><span class="mix-switch-thumb"></span></span>
