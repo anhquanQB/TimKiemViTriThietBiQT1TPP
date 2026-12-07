@@ -15,11 +15,11 @@
   <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
   <style>
     :root {
-      --bg-base: #0a1222;
-      --bg-grad-end: #141733;
-      --orb-1: rgba(88, 138, 255, 0.34);
-      --orb-2: rgba(168, 92, 245, 0.24);
-      --orb-3: rgba(32, 188, 198, 0.20);
+      --bg-base: #0c1226;
+      --bg-grad-end: #171636;
+      --orb-1: rgba(96, 142, 255, 0.28);
+      --orb-2: rgba(168, 92, 245, 0.22);
+      --orb-3: rgba(45, 168, 212, 0.16);
       --accent: #7ab4ff;
       --accent-soft: rgba(122, 180, 255, 0.20);
       --accent-border: rgba(180, 214, 255, 0.52);
@@ -53,11 +53,11 @@
       padding: 0;
       min-height: 100%;
       color: var(--text-main);
-      background: linear-gradient(180deg, var(--bg-base) 0%, var(--bg-grad-end) 55%, var(--bg-base) 100%);
+      background: linear-gradient(180deg, var(--bg-base) 0%, var(--bg-grad-end) 52%, var(--bg-base) 100%);
       overflow-x: hidden;
     }
 
-    /* Nền kính lỏng phủ xuyên suốt lên sát mép trên */
+    /* Nền kính lỏng chuyển sắc liên tục từ mép trên xuống toàn màn hình */
     .liquid-backdrop {
       position: fixed;
       inset: 0;
@@ -69,54 +69,35 @@
     .liquid-orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(78px);
-      opacity: 0.85;
+      filter: blur(88px);
+      opacity: 0.78;
       animation: liquidFloat 18s ease-in-out infinite alternate;
     }
 
     .liquid-orb.orb-a {
-      width: 480px;
-      height: 480px;
-      top: -120px;
-      left: -90px;
+      width: 520px;
+      height: 520px;
+      top: -160px;
+      left: -100px;
       background: var(--orb-1);
     }
 
     .liquid-orb.orb-b {
-      width: 440px;
-      height: 440px;
-      top: 22%;
-      right: -110px;
+      width: 480px;
+      height: 480px;
+      top: 14%;
+      right: -120px;
       background: var(--orb-2);
       animation-delay: -6s;
     }
 
     .liquid-orb.orb-c {
-      width: 520px;
-      height: 520px;
-      bottom: -150px;
-      left: 20%;
+      width: 560px;
+      height: 560px;
+      bottom: -160px;
+      left: 16%;
       background: var(--orb-3);
       animation-delay: -11s;
-    }
-
-    /* Dải hòa quyện màu kéo mạnh từ mép trên xuống nội dung để triệt tiêu vạch cắt đậm */
-    .top-edge-blend {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: calc(env(safe-area-inset-top, 0px) + 148px);
-      z-index: 2;
-      pointer-events: none;
-      background: linear-gradient(
-        180deg,
-        var(--orb-1) 0%,
-        var(--orb-2) 38%,
-        var(--accent-soft) 72%,
-        rgba(255, 255, 255, 0) 100%
-      );
-      opacity: 0.52;
     }
 
     @keyframes liquidFloat {
@@ -130,7 +111,7 @@
       z-index: 1;
       max-width: 1380px;
       margin: 0 auto;
-      padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
+      padding-top: calc(env(safe-area-inset-top, 0px) + 6px);
       padding-bottom: max(env(safe-area-inset-bottom, 16px), 16px);
       padding-left: 14px;
       padding-right: 14px;
@@ -139,10 +120,10 @@
       gap: 10px;
     }
 
-    /* Tràn viền trên mượt mà, thu lại viền 2 bên trái/phải hài hòa trên điện thoại */
+    /* Giữ tràn viền trên mượt mà, thu gọn viền trái/phải cân đối trên điện thoại */
     @media (max-width: 640px) {
       .app-shell {
-        padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
+        padding-top: calc(env(safe-area-inset-top, 0px) + 6px);
         padding-left: 10px;
         padding-right: 10px;
         gap: 8px;
@@ -756,7 +737,6 @@
     <div class="liquid-orb orb-b"></div>
     <div class="liquid-orb orb-c"></div>
   </div>
-  <div class="top-edge-blend" aria-hidden="true"></div>
 
   <div class="app-shell">
     <header class="glass-panel topbar">
@@ -1119,10 +1099,10 @@
   <script>
     class AppConfig {
       constructor() {
-        this.storageKey = 'qt1_tpp_config_v13';
-        this.securityEpoch = 12;
+        this.storageKey = 'qt1_tpp_config_v14';
+        this.securityEpoch = 13;
         this.defaults = {
-          securityEpoch: 12,
+          securityEpoch: 13,
           apiUrl: 'https://script.google.com/macros/s/AKfycbzBQ7KYjXQb3kR8DOIt9b_bv99XKn8tx6GWHapjyyCevhR0dA76OhIoYBx-cG_QCk2E/exec',
           apiToken: 'QT1_TPP_INTERNAL_2026',
           sheetUrl: 'https://docs.google.com/spreadsheets/d/1MThqHy04aD27G9lk054Ykq5997dnWpkGsuBTpaREmnk/edit?usp=sharing',
@@ -1135,7 +1115,7 @@
 
       load() {
         try {
-          ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11', 'v12'].forEach(v => localStorage.removeItem('qt1_tpp_config_' + v));
+          ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11', 'v12', 'v13'].forEach(v => localStorage.removeItem('qt1_tpp_config_' + v));
 
           const raw = localStorage.getItem(this.storageKey);
           if (!raw) {
@@ -1509,12 +1489,12 @@
       constructor(config) {
         this.config = config;
         this.themes = [
-          { id: 'ocean', name: 'Ánh Xanh Dương', swatch: '#7ab4ff', base: '#0a1222', end: '#141733', o1: 'rgba(88, 138, 255, 0.34)', o2: 'rgba(168, 92, 245, 0.24)', o3: 'rgba(32, 188, 198, 0.20)', accent: '#7ab4ff', soft: 'rgba(122, 180, 255, 0.20)', border: 'rgba(180, 214, 255, 0.52)' },
-          { id: 'emerald', name: 'Ánh Xanh Ngọc', swatch: '#34e0c8', base: '#07171a', end: '#0e242b', o1: 'rgba(20, 196, 178, 0.34)', o2: 'rgba(56, 189, 248, 0.24)', o3: 'rgba(125, 92, 245, 0.20)', accent: '#34e0c8', soft: 'rgba(52, 224, 200, 0.20)', border: 'rgba(130, 242, 224, 0.52)' },
-          { id: 'violet', name: 'Ánh Tím Pha Lê', swatch: '#b69cff', base: '#120c26', end: '#1d143d', o1: 'rgba(145, 98, 255, 0.36)', o2: 'rgba(68, 138, 255, 0.24)', o3: 'rgba(216, 115, 255, 0.22)', accent: '#b69cff', soft: 'rgba(182, 156, 255, 0.22)', border: 'rgba(210, 196, 255, 0.52)' },
-          { id: 'amber', name: 'Ánh Vàng Hổ Phách', swatch: '#ffca42', base: '#161009', end: '#241914', o1: 'rgba(245, 166, 24, 0.32)', o2: 'rgba(185, 85, 145, 0.22)', o3: 'rgba(251, 191, 36, 0.20)', accent: '#ffca42', soft: 'rgba(255, 202, 66, 0.20)', border: 'rgba(253, 228, 115, 0.50)' },
-          { id: 'rose', name: 'Ánh Hồng Đỏ', swatch: '#ff8095', base: '#190b15', end: '#281124', o1: 'rgba(244, 72, 104, 0.34)', o2: 'rgba(155, 88, 245, 0.24)', o3: 'rgba(251, 113, 133, 0.22)', accent: '#ff8095', soft: 'rgba(255, 128, 149, 0.20)', border: 'rgba(253, 175, 188, 0.52)' },
-          { id: 'crystal', name: 'Pha Lê Trắng', swatch: '#edf2f7', base: '#0d1420', end: '#162033', o1: 'rgba(226, 232, 240, 0.24)', o2: 'rgba(148, 175, 210, 0.20)', o3: 'rgba(168, 130, 245, 0.18)', accent: '#edf2f7', soft: 'rgba(226, 232, 240, 0.18)', border: 'rgba(248, 250, 252, 0.48)' }
+          { id: 'ocean', name: 'Ánh Xanh Dương', swatch: '#7ab4ff', base: '#0c1226', end: '#171636', o1: 'rgba(96, 142, 255, 0.28)', o2: 'rgba(168, 92, 245, 0.22)', o3: 'rgba(45, 168, 212, 0.16)', accent: '#7ab4ff', soft: 'rgba(122, 180, 255, 0.20)', border: 'rgba(180, 214, 255, 0.52)' },
+          { id: 'emerald', name: 'Ánh Xanh Ngọc', swatch: '#34e0c8', base: '#07171a', end: '#0e242b', o1: 'rgba(20, 196, 178, 0.28)', o2: 'rgba(56, 189, 248, 0.22)', o3: 'rgba(125, 92, 245, 0.18)', accent: '#34e0c8', soft: 'rgba(52, 224, 200, 0.20)', border: 'rgba(130, 242, 224, 0.52)' },
+          { id: 'violet', name: 'Ánh Tím Pha Lê', swatch: '#b69cff', base: '#120c26', end: '#1d143d', o1: 'rgba(145, 98, 255, 0.30)', o2: 'rgba(68, 138, 255, 0.22)', o3: 'rgba(216, 115, 255, 0.20)', accent: '#b69cff', soft: 'rgba(182, 156, 255, 0.22)', border: 'rgba(210, 196, 255, 0.52)' },
+          { id: 'amber', name: 'Ánh Vàng Hổ Phách', swatch: '#ffca42', base: '#161009', end: '#241914', o1: 'rgba(245, 166, 24, 0.26)', o2: 'rgba(185, 85, 145, 0.20)', o3: 'rgba(251, 191, 36, 0.18)', accent: '#ffca42', soft: 'rgba(255, 202, 66, 0.20)', border: 'rgba(253, 228, 115, 0.50)' },
+          { id: 'rose', name: 'Ánh Hồng Đỏ', swatch: '#ff8095', base: '#190b15', end: '#281124', o1: 'rgba(244, 72, 104, 0.28)', o2: 'rgba(155, 88, 245, 0.22)', o3: 'rgba(251, 113, 133, 0.20)', accent: '#ff8095', soft: 'rgba(255, 128, 149, 0.20)', border: 'rgba(253, 175, 188, 0.52)' },
+          { id: 'crystal', name: 'Pha Lê Trắng', swatch: '#edf2f7', base: '#0d1420', end: '#162033', o1: 'rgba(226, 232, 240, 0.20)', o2: 'rgba(148, 175, 210, 0.18)', o3: 'rgba(168, 130, 245, 0.16)', accent: '#edf2f7', soft: 'rgba(226, 232, 240, 0.18)', border: 'rgba(248, 250, 252, 0.48)' }
         ];
         this.apply(this.config.get('themeId'));
       }
