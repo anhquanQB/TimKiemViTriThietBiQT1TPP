@@ -555,7 +555,7 @@
               <button class="info-btn" id="btnHelpMain" title="Hướng dẫn sử dụng">i</button>
             </div>
             <div style="font-size: 0.78rem; color: var(--text-sub); margin-top: 2px;">
-              Nhà máy Nhiệt điện Quảng Trạch 1 • <span id="roleBadgeText">Chế độ: Chỉ tra cứu</span>
+              Nhà máy Nhiệt điện Quảng Trạch 1 • <span id="roleBadgeText">Chế độ: Cập nhật nội dung thiết bị</span>
             </div>
           </div>
         </div>
@@ -647,7 +647,7 @@
       <div class="modal-header">
         <div class="modal-title">
           <span id="editModalTitle">Thêm / Cập nhật thiết bị</span>
-          <button class="info-btn" data-hint="Nhập mã KKS chuẩn. Nếu mã KKS đã tồn tại trên Google Sheets, hệ thống sẽ tự động cập nhật thông tin mới." title="Ghi chú">i</button>
+          <button class="info-btn" data-hint="Nhập đầy đủ các thông tin thiết bị. Nếu mã KKS đã tồn tại trên Google Sheets, hệ thống sẽ tự động cập nhật thông tin mới." title="Ghi chú">i</button>
         </div>
       </div>
 
@@ -754,23 +754,23 @@
     <div class="glass-panel modal-box">
       <div class="modal-header">
         <div class="modal-title">
-          <span>Cấu hình Link Google Sheets & Phân quyền Bảo mật</span>
-          <button class="info-btn" data-hint="Mặc định mọi thiết bị mở link web đều ở chế độ Chỉ tra cứu. Phải nhập đúng Mật khẩu Quản trị mới mở khóa được quyền thêm/sửa dữ liệu hoặc đổi link Google Sheets." title="Ghi chú">i</button>
+          <span>Cấu hình Hệ thống & Khóa Quản trị</span>
+          <button class="info-btn" data-hint="Anh em được phép thêm/sửa nội dung thiết bị; riêng phần cấu hình link Google Sheets, API Token và khóa hệ thống được bảo vệ bằng mật khẩu Quản trị." title="Ghi chú">i</button>
         </div>
       </div>
 
       <div class="lock-banner" id="adminLockBanner">
         <div>
-          <strong id="lockStateLabel">Trạng thái: Đang khóa (Chỉ tra cứu)</strong>
+          <strong id="lockStateLabel">Trạng thái: Cấu hình hệ thống đang khóa</strong>
           <div style="font-size: 0.78rem; color: var(--text-sub); margin-top: 2px;" id="lockStateDesc">
-            Nhập mật khẩu Quản trị để mở khóa quyền chỉnh sửa dữ liệu và cấu hình link.
+            Nhập mật khẩu Quản trị để chỉnh sửa link Google Sheets, API Token hoặc khóa quyền sửa nội dung.
           </div>
         </div>
         <div style="display: flex; gap: 8px; align-items: center;" id="unlockControls">
           <input type="password" id="adminUnlockPass" class="input-glass" style="width: 170px; padding: 7px 10px;" placeholder="Mật khẩu Admin" />
           <button class="btn btn-primary btn-sm" id="btnUnlockAdmin">Mở khóa</button>
         </div>
-        <button class="btn btn-danger btn-sm" id="btnLockAdmin" style="display: none;">Khóa về Chỉ đọc</button>
+        <button class="btn btn-danger btn-sm" id="btnLockAdmin" style="display: none;">Khóa lại cấu hình</button>
       </div>
 
       <div id="adminProtectedFields" style="display: none; flex-direction: column; gap: 12px;">
@@ -778,9 +778,9 @@
           <div class="field-group">
             <label class="field-label">Chế độ quyền thao tác trên thiết bị này</label>
             <select id="cfgUserRole" class="select-glass">
-              <option value="admin">Quản trị viên (Toàn quyền sửa/nhập/đổi link)</option>
-              <option value="editor">Người dùng được phép thêm/sửa vị trí</option>
-              <option value="viewer">Người dùng chỉ tra cứu (Chỉ đọc)</option>
+              <option value="editor">Cộng tác viên (Thêm & sửa toàn bộ nội dung thiết bị)</option>
+              <option value="admin">Quản trị viên (Mở sẵn cấu hình & toàn quyền)</option>
+              <option value="viewer">Chỉ tra cứu (Khóa thêm/sửa nội dung)</option>
             </select>
           </div>
           <div class="field-group">
@@ -854,9 +854,9 @@
       </div>
       <div style="display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; line-height: 1.5; color: var(--text-sub);">
         <div>• <strong style="color: var(--text-main);">Tìm kiếm kiểu Everything (Lọc từ rời rạc):</strong> Gõ nhiều từ khóa cách nhau bởi dấu cách (ví dụ: <code>bom cap 0m lac10</code>), không cần đúng thứ tự, hỗ trợ cả tiếng Việt có dấu lẫn không dấu trên toàn bộ 6 mục thông tin.</div>
+        <div>• <strong style="color: var(--text-main);">Cập nhật nội dung thiết bị:</strong> Anh em có thể bấm nút <strong>Sửa</strong> ở từng dòng hoặc <strong>Thêm / Sửa thiết bị</strong>, <strong>Nhập KKS</strong> để bổ sung tên tiếng Việt, vị trí chi tiết và khu vực cho nhà máy.</div>
         <div>• <strong style="color: var(--text-main);">Copy nhanh mã KKS:</strong> Chạm trực tiếp vào ô mã KKS màu xanh trong bảng để sao chép vào bộ nhớ tạm.</div>
-        <div>• <strong style="color: var(--text-main);">Đồng bộ nhẹ máy:</strong> Dữ liệu được lưu bền trong IndexedDB và nạp chỉ mục gọn vào RAM; bấm <strong>Đồng bộ mới</strong> để chỉ tải phần cập nhật mới nhất (Delta Sync).</div>
-        <div>• <strong style="color: var(--text-main);">Phân quyền bảo mật:</strong> Mặc định hệ thống ở chế độ Chỉ tra cứu; Quản trị viên mở mục <strong>Cấu hình Link & Quyền</strong> và nhập mật khẩu để thêm/sửa hoặc nhập danh mục KKS.</div>
+        <div>• <strong style="color: var(--text-main);">Bảo mật hệ thống:</strong> Phần <strong>Cấu hình Link & Quyền</strong> (link Google Sheets, API Token) được khóa bằng mật khẩu Quản trị viên.</div>
       </div>
       <div class="modal-actions">
         <button class="btn" data-close="modalHelp">Đóng</button>
@@ -869,14 +869,14 @@
   <script>
     class AppConfig {
       constructor() {
-        this.storageKey = 'qt1_tpp_config_v3';
-        this.securityEpoch = 2;
+        this.storageKey = 'qt1_tpp_config_v4';
+        this.securityEpoch = 3;
         this.defaults = {
-          securityEpoch: 2,
+          securityEpoch: 3,
           apiUrl: 'https://script.google.com/macros/s/AKfycbzBQ7KYjXQb3kR8DOIt9b_bv99XKn8tx6GWHapjyyCevhR0dA76OhIoYBx-cG_QCk2E/exec',
           apiToken: 'QT1_TPP_INTERNAL_2026',
           sheetUrl: 'https://docs.google.com/spreadsheets/d/1MThqHy04aD27G9lk054Ykq5997dnWpkGsuBTpaREmnk/edit?usp=sharing',
-          role: 'viewer',
+          role: 'editor',
           adminPass: 'QT1@2026',
           themeId: 'ocean'
         };
@@ -885,9 +885,9 @@
 
       load() {
         try {
-          // Tự động dọn dẹp khóa cấu hình cũ để cưỡng chế mọi thiết bị về mặc định Chỉ tra cứu
           localStorage.removeItem('qt1_tpp_config_v1');
           localStorage.removeItem('qt1_tpp_config_v2');
+          localStorage.removeItem('qt1_tpp_config_v3');
 
           const raw = localStorage.getItem(this.storageKey);
           if (!raw) {
@@ -900,7 +900,7 @@
             const resetState = {
               ...this.defaults,
               themeId: parsed.themeId || 'ocean',
-              role: 'viewer'
+              role: 'editor'
             };
             localStorage.setItem(this.storageKey, JSON.stringify(resetState));
             return resetState;
@@ -946,9 +946,9 @@
         return false;
       }
 
-      lockToViewer() {
+      lockConfig() {
         this.sessionUnlocked = false;
-        this.config.save({ role: 'viewer' });
+        this.config.save({ role: 'editor' });
       }
     }
 
@@ -1349,9 +1349,9 @@
         document.getElementById('colActionHeader').style.display = canWrite ? 'table-cell' : 'none';
 
         const roleLabel = role === 'admin'
-          ? 'Chế độ: Quản trị viên (Đã mở khóa)'
+          ? 'Chế độ: Quản trị viên (Đã mở cấu hình)'
           : role === 'editor'
-            ? 'Chế độ: Biên tập vị trí'
+            ? 'Chế độ: Cập nhật nội dung thiết bị'
             : 'Chế độ: Chỉ tra cứu';
         document.getElementById('roleBadgeText').textContent = roleLabel;
         this.renderTable();
@@ -1366,11 +1366,11 @@
         document.getElementById('btnSaveConfig').style.display = unlocked ? 'inline-flex' : 'none';
 
         document.getElementById('lockStateLabel').textContent = unlocked
-          ? 'Trạng thái: Đã mở khóa Quản trị viên'
-          : 'Trạng thái: Đang khóa (Chỉ tra cứu)';
+          ? 'Trạng thái: Đã mở khóa Cấu hình Hệ thống'
+          : 'Trạng thái: Cấu hình hệ thống đang khóa';
         document.getElementById('lockStateDesc').textContent = unlocked
-          ? 'Bạn có toàn quyền thêm/sửa thiết bị, nhập KKS và thay đổi cấu hình link Google Sheets.'
-          : 'Nhập mật khẩu Quản trị để mở khóa quyền chỉnh sửa dữ liệu và cấu hình link.';
+          ? 'Bạn có thể chỉnh sửa URL Google Sheets, API Token, mật khẩu hoặc phân quyền.'
+          : 'Nhập mật khẩu Quản trị để chỉnh sửa link Google Sheets, API Token hoặc khóa quyền sửa nội dung.';
 
         if (unlocked) {
           document.getElementById('cfgApiUrl').value = this.config.get('apiUrl');
@@ -1490,7 +1490,7 @@
 
       openEditModal(kks = '') {
         if (!this.perm.canWrite()) {
-          this.toast('Chế độ Chỉ tra cứu: Vui lòng mở khóa quyền Quản trị trước');
+          this.toast('Chế độ Chỉ tra cứu: Hiện đang khóa quyền chỉnh sửa');
           return;
         }
         const existing = kks ? this.store.ramRecords.find(r => r.kks === kks) : null;
@@ -1684,7 +1684,7 @@
 
         document.getElementById('btnOpenImport').addEventListener('click', () => {
           if (!this.perm.canWrite()) {
-            this.toast('Chế độ Chỉ tra cứu: Vui lòng mở khóa quyền Quản trị trước');
+            this.toast('Chế độ Chỉ tra cứu: Hiện đang khóa quyền nhập dữ liệu');
             return;
           }
           this.parsedImportItems = [];
@@ -1710,17 +1710,17 @@
           if (this.perm.verifyAndUnlock(pass)) {
             this.refreshAdminModalState();
             this.applyRolePermissions();
-            this.toast('Đã mở khóa quyền Quản trị viên');
+            this.toast('Đã mở khóa Cấu hình Hệ thống');
           } else {
             this.toast('Mật khẩu Quản trị không đúng');
           }
         });
 
         document.getElementById('btnLockAdmin').addEventListener('click', () => {
-          this.perm.lockToViewer();
+          this.perm.lockConfig();
           this.refreshAdminModalState();
           this.applyRolePermissions();
-          this.toast('Đã khóa về chế độ Chỉ tra cứu');
+          this.toast('Đã khóa cấu hình hệ thống (Giữ quyền cập nhật nội dung)');
         });
 
         document.getElementById('btnSaveConfig').addEventListener('click', async () => {
