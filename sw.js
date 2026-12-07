@@ -1,4 +1,4 @@
-const CACHE_NAME = 'qt1-tpp-pwa-v3';
+const CACHE_NAME = 'qt1-tpp-pwa-v6';
 const CORE_ASSETS = [
   './',
   './index.html',
@@ -27,12 +27,10 @@ self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
   const url = new URL(event.request.url);
 
-  // Không cache các lời gọi API động tới Google Apps Script
   if (url.hostname.includes('script.google.com') || url.hostname.includes('googleusercontent.com')) {
     return;
   }
 
-  // Luôn ưu tiên lấy index.html mới nhất từ mạng
   if (event.request.mode === 'navigate' || url.pathname.endsWith('index.html')) {
     event.respondWith(
       fetch(event.request, { cache: 'no-store' })
