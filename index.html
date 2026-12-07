@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <meta name="theme-color" content="#0d0919" />
+  <meta name="theme-color" content="transparent" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="QT1 TPP" />
@@ -57,7 +57,7 @@
       overflow-x: hidden;
     }
 
-    /* Nền kính lỏng hòa quyện tràn viền qua thanh trạng thái */
+    /* Nền kính lỏng phủ xuyên suốt lên sát mép trên */
     .liquid-backdrop {
       position: fixed;
       inset: 0;
@@ -100,20 +100,22 @@
       animation-delay: -11s;
     }
 
-    /* Lớp chuyển sắc mờ nhẹ ở mí trên để tràn viền mượt, không cắt mảng tối */
+    /* Dải hòa quyện chuyển sắc mềm từ mép trên cùng xuống nội dung */
     .top-edge-blend {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      height: calc(env(safe-area-inset-top, 0px) + 28px);
+      height: calc(env(safe-area-inset-top, 0px) + 64px);
       z-index: 2;
       pointer-events: none;
       background: linear-gradient(
         180deg,
-        rgba(255, 255, 255, 0.05) 0%,
+        var(--orb-1) 0%,
+        rgba(255, 255, 255, 0.04) 48%,
         rgba(255, 255, 255, 0) 100%
       );
+      opacity: 0.35;
     }
 
     @keyframes liquidFloat {
@@ -127,7 +129,7 @@
       z-index: 1;
       max-width: 1380px;
       margin: 0 auto;
-      padding-top: calc(env(safe-area-inset-top, 0px) + 2px);
+      padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
       padding-bottom: max(env(safe-area-inset-bottom, 16px), 16px);
       padding-left: 14px;
       padding-right: 14px;
@@ -139,7 +141,7 @@
     /* Tràn viền trên mượt mà, thu lại viền 2 bên trái/phải hài hòa trên điện thoại */
     @media (max-width: 640px) {
       .app-shell {
-        padding-top: calc(env(safe-area-inset-top, 0px) + 2px);
+        padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
         padding-left: 10px;
         padding-right: 10px;
         gap: 8px;
@@ -1104,10 +1106,10 @@
   <script>
     class AppConfig {
       constructor() {
-        this.storageKey = 'qt1_tpp_config_v11';
-        this.securityEpoch = 10;
+        this.storageKey = 'qt1_tpp_config_v12';
+        this.securityEpoch = 11;
         this.defaults = {
-          securityEpoch: 10,
+          securityEpoch: 11,
           apiUrl: 'https://script.google.com/macros/s/AKfycbzBQ7KYjXQb3kR8DOIt9b_bv99XKn8tx6GWHapjyyCevhR0dA76OhIoYBx-cG_QCk2E/exec',
           apiToken: 'QT1_TPP_INTERNAL_2026',
           sheetUrl: 'https://docs.google.com/spreadsheets/d/1MThqHy04aD27G9lk054Ykq5997dnWpkGsuBTpaREmnk/edit?usp=sharing',
@@ -1120,7 +1122,7 @@
 
       load() {
         try {
-          ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10'].forEach(v => localStorage.removeItem('qt1_tpp_config_' + v));
+          ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11'].forEach(v => localStorage.removeItem('qt1_tpp_config_' + v));
 
           const raw = localStorage.getItem(this.storageKey);
           if (!raw) {
