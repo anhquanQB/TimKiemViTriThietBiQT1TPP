@@ -55,6 +55,44 @@
       color: var(--text-main);
       background: linear-gradient(180deg, var(--bg-base) 0%, var(--bg-grad-end) 52%, var(--bg-base) 100%);
       overflow-x: hidden;
+      overscroll-behavior-y: contain;
+    }
+
+    .ptr-indicator {
+      position: fixed;
+      top: calc(env(safe-area-inset-top, 0px) + 10px);
+      left: 50%;
+      transform: translate(-50%, -70px);
+      z-index: 70;
+      padding: 7px 14px;
+      border-radius: 999px;
+      background: rgba(16, 28, 52, 0.88);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid var(--accent-border);
+      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      color: var(--accent);
+      font-size: 0.76rem;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      pointer-events: none;
+      opacity: 0;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    .ptr-indicator.visible {
+      opacity: 1;
+    }
+
+    .ptr-indicator.refreshing svg {
+      animation: spinClockwise 0.85s linear infinite;
+    }
+
+    @keyframes spinClockwise {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
     }
 
     /* Nền kính lỏng chuyển sắc liên tục từ mép trên xuống toàn màn hình */
@@ -188,6 +226,75 @@
       gap: 8px;
     }
 
+    .topbar-controls {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 10px;
+      flex-wrap: nowrap;
+    }
+
+    .topbar-status-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .btn-sync-icon {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 50%;
+      border-top: 1px solid var(--glass-rim-top);
+      border-left: 1px solid var(--glass-rim-side);
+      border-right: 1px solid var(--glass-rim-side);
+      border-bottom: 1px solid var(--glass-rim-bottom);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.06) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.18), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      color: var(--accent);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .btn-sync-icon:hover {
+      border-color: var(--accent-border);
+      background: linear-gradient(180deg, var(--accent-soft) 0%, rgba(255, 255, 255, 0.10) 100%);
+      color: #ffffff;
+    }
+
+    .btn-sync-icon:active {
+      transform: scale(0.92);
+    }
+
+    .btn-sync-icon svg {
+      width: 15px;
+      height: 15px;
+      display: block;
+    }
+
+    .btn-sync-icon.spinning svg {
+      animation: spinClockwise 0.85s linear infinite;
+    }
+
+    /* Trên điện thoại iOS/Android: ẩn nút icon Đồng bộ mới (dùng kéo từ trên xuống để làm mới) và đẩy nút Thu gọn/Mở rộng sát lề phải */
+    @media (max-width: 768px), (pointer: coarse) {
+      .btn-sync-icon {
+        display: none !important;
+      }
+
+      .topbar-controls {
+        width: 100%;
+        justify-content: space-between;
+      }
+    }
+
     .status-pill {
       display: inline-flex;
       align-items: center;
@@ -201,6 +308,7 @@
       box-shadow: none;
       color: var(--text-sub);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
     }
 
     .dot {
@@ -848,61 +956,28 @@
       background: var(--accent-soft);
     }
 
-    .theme-mix-chip {
-      padding: 10px 12px;
-      border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      background: rgba(255, 255, 255, 0.07);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+    .kks-inline-reminder {
+      margin-top: 2px;
+      padding: 7px 10px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.055);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      font-size: 0.74rem;
+      line-height: 1.45;
+      color: var(--text-sub);
+    }
+
+    .kks-code-red {
+      color: #ff4d64;
+      font-weight: 700;
+      letter-spacing: 0.01em;
+    }
+
+    .note-popup-body {
+      font-size: 0.82rem;
+      line-height: 1.55;
       color: var(--text-main);
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
-    }
-
-    .theme-mix-chip:active {
-      transform: scale(0.96);
-    }
-
-    .theme-mix-chip.active {
-      border-color: var(--accent-border);
-      background: var(--accent-soft);
-    }
-
-    .mix-switch-track {
-      width: 34px;
-      height: 18px;
-      border-radius: 999px;
-      background: rgba(8, 13, 24, 0.65);
-      border: 1px solid rgba(255, 255, 255, 0.26);
-      padding: 2px;
-      display: flex;
-      align-items: center;
-      transition: background 0.2s ease, border-color 0.2s ease;
-      flex-shrink: 0;
-    }
-
-    .theme-mix-chip.active .mix-switch-track {
-      background: rgba(255, 255, 255, 0.28);
-      border-color: var(--accent-border);
-    }
-
-    .mix-switch-thumb {
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      background: #ffffff;
-      transform: translateX(0);
-      transition: transform 0.2s ease;
-    }
-
-    .theme-mix-chip.active .mix-switch-thumb {
-      transform: translateX(16px);
+      white-space: pre-line;
     }
 
     .swatch {
@@ -983,11 +1058,7 @@
       gap: 6px;
     }
 
-    .note-popup-body {
-      font-size: 0.80rem;
-      line-height: 1.48;
-      color: var(--text-main);
-    }
+
 
     .note-popup-actions {
       display: flex;
@@ -1030,6 +1101,11 @@
     </div>
   </div>
 
+  <div class="ptr-indicator" id="ptrIndicator" aria-hidden="true">
+    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+    <span id="ptrText">Kéo xuống để đồng bộ mới</span>
+  </div>
+
   <div class="liquid-backdrop" aria-hidden="true">
     <div class="liquid-orb orb-a"></div>
     <div class="liquid-orb orb-b"></div>
@@ -1057,11 +1133,19 @@
           </div>
         </div>
 
-        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <button type="button" class="btn btn-primary btn-sm" id="btnInstallPwa" style="display: none;">Cài đặt App</button>
-          <div class="status-pill" id="syncStatusPill">
-            <span class="dot" id="syncDot"></span>
-            <span id="syncStatusText">Sẵn sàng</span>
+        <div class="topbar-controls">
+          <div class="topbar-status-group">
+            <button type="button" class="btn-sync-icon" id="btnSyncDelta" title="Đồng bộ mới" aria-label="Đồng bộ mới">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                <polyline points="21 3 21 9 15 9"/>
+              </svg>
+            </button>
+            <div class="status-pill" id="syncStatusPill">
+              <span class="dot" id="syncDot"></span>
+              <span id="syncStatusText">Sẵn sàng</span>
+            </div>
+            <button type="button" class="btn btn-primary btn-sm" id="btnInstallPwa" style="display: none;">Cài đặt App</button>
           </div>
           <button type="button" class="btn btn-sm btn-hex-toggle" id="btnToggleRibbon" aria-expanded="false">
             <span id="toggleRibbonLabel">Mở rộng</span>
@@ -1071,10 +1155,8 @@
       </div>
 
       <div class="ribbon-bar collapsed" id="ribbonBar">
-        <button type="button" class="btn btn-primary" id="btnSyncDelta">Đồng bộ mới</button>
         <button type="button" class="btn" id="btnSyncFull">Nạp lại toàn bộ</button>
-        <button type="button" class="btn" id="btnOpenAdd">Thêm / Sửa thiết bị</button>
-        <button type="button" class="btn" id="btnOpenImport">Nhập KKS (Excel / Word / TXT / Paste)</button>
+        <button type="button" class="btn btn-primary" id="btnOpenAdd">+ Thêm thiết bị mới</button>
         <button type="button" class="btn" id="btnOpenStats">Thống kê</button>
         <button type="button" class="btn" id="btnOpenFeedback">Hộp góp ý</button>
         <button type="button" class="btn" id="btnOpenAdmin">Phân Quyền</button>
@@ -1161,8 +1243,16 @@
 
       <div class="form-grid-2">
         <div class="field-group">
-          <label class="field-label">Mã KKS <span class="req-star">*</span></label>
-          <input type="text" id="editKks" class="input-glass" placeholder="" autocomplete="off" />
+          <label class="field-label">
+            <span>Mã KKS <span class="req-star">*</span></span>
+            <button type="button" class="info-btn" id="btnKksSyntaxHint" data-hint-mode="kks" title="Xem cú pháp Mã KKS chuẩn">i</button>
+          </label>
+          <input type="text" id="editKks" class="input-glass" placeholder="VD: 12/22QCL01AA017 hoặc 12GHC81AA151" autocomplete="off" />
+          <div class="kks-inline-reminder" id="kksInlineReminder">
+            Hãy nhập đúng cú pháp KKS!<br/>
+            VD: <span class="kks-code-red">12/22QCL01AA017</span> hoặc <span class="kks-code-red">12/22LCJ21/22AA451</span><br/>
+            hoặc <span class="kks-code-red">12GHC81AA151</span> hoặc <span class="kks-code-red">22GHC81AA151</span>
+          </div>
         </div>
         <div class="field-group">
           <label class="field-label">Khu vực</label>
@@ -1366,6 +1456,11 @@
             <input type="text" id="cfgSheetUrl" class="input-glass" autocomplete="off" />
           </div>
         </div>
+
+        <div class="field-group" style="padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.12);">
+          <label class="field-label">Công cụ Quản trị viên (Chỉ hiển thị khi mở khóa Admin)</label>
+          <button type="button" class="btn btn-primary" id="btnOpenImport" style="width: 100%;">Nhập KKS (Excel / Word / TXT / Paste)</button>
+        </div>
       </div>
 
       <div class="modal-actions">
@@ -1486,10 +1581,10 @@
   <script>
     class AppConfig {
       constructor() {
-        this.storageKey = 'qt1_tpp_config_v14';
-        this.securityEpoch = 13;
+        this.storageKey = 'qt1_tpp_config_v15';
+        this.securityEpoch = 14;
         this.defaults = {
-          securityEpoch: 13,
+          securityEpoch: 14,
           apiUrl: 'https://script.google.com/macros/s/AKfycbzBQ7KYjXQb3kR8DOIt9b_bv99XKn8tx6GWHapjyyCevhR0dA76OhIoYBx-cG_QCk2E/exec',
           apiToken: 'QT1_TPP_INTERNAL_2026',
           sheetUrl: 'https://docs.google.com/spreadsheets/d/1MThqHy04aD27G9lk054Ykq5997dnWpkGsuBTpaREmnk/edit?usp=sharing',
@@ -1503,7 +1598,7 @@
 
       load() {
         try {
-          ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11', 'v12', 'v13'].forEach(v => localStorage.removeItem('qt1_tpp_config_' + v));
+          ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11', 'v12', 'v13', 'v14'].forEach(v => localStorage.removeItem('qt1_tpp_config_' + v));
 
           const raw = localStorage.getItem(this.storageKey);
           if (!raw) {
@@ -1568,8 +1663,29 @@
       }
     }
 
+    class KksSyntaxValidator {
+      static isValid(kks) {
+        const code = String(kks || '').trim().toUpperCase();
+        if (!code || code.length < 7 || code.length > 36) return false;
+        if (/\s/.test(code)) return false;
+        const pattern = /^[0-9]{1,2}(?:\/[0-9]{1,2})?[A-Z]{2,4}[0-9]{1,3}(?:\/[0-9]{1,3})?[A-Z]{2,3}[0-9]{2,4}(?:\/[0-9A-Z]+|[A-Z0-9\-]*)$/;
+        return pattern.test(code);
+      }
+
+      static getExampleHtml() {
+        return [
+          'Hãy nhập đúng cú pháp KKS!',
+          'VD: <span class="kks-code-red">12/22QCL01AA017</span>',
+          'hoặc <span class="kks-code-red">12/22LCJ21/22AA451</span>',
+          'hoặc <span class="kks-code-red">12GHC81AA151</span>',
+          'hoặc <span class="kks-code-red">22GHC81AA151</span>'
+        ].join('\n');
+      }
+    }
+
     class Equipment {
       constructor(raw = {}) {
+        this.sortOrder = Number(raw.sortOrder) || Number(raw.stt) || 0;
         this.stt = raw.stt || '';
         this.kks = String(raw.kks || '').trim().toUpperCase();
         this.nameEn = String(raw.nameEn || '').trim();
@@ -1582,6 +1698,7 @@
       toIndexRecord() {
         const joined = [this.kks, this.nameEn, this.nameVi, this.locationDetail, this.area].join(' ');
         return {
+          sortOrder: this.sortOrder,
           stt: this.stt,
           kks: this.kks,
           nameEn: this.nameEn,
@@ -1670,8 +1787,12 @@
           const store = tx.objectStore(this.storeName);
           const req = store.getAll();
           req.onsuccess = () => {
-            const rows = req.result || [];
-            rows.sort((a, b) => (Number(a.stt) || 0) - (Number(b.stt) || 0));
+            const rows = (req.result || []).filter(r => KksSyntaxValidator.isValid(r.kks));
+            rows.sort((a, b) => {
+              const orderA = Number(a.sortOrder) || Number(a.stt) || 0;
+              const orderB = Number(b.sortOrder) || Number(b.stt) || 0;
+              return orderA - orderB;
+            });
             this.ramRecords = rows;
             this.kksSet = new Set(rows.map(r => r.kks));
             resolve(rows);
@@ -1971,6 +2092,105 @@
       }
     }
 
+    class PullToRefreshController {
+      constructor(onRefresh) {
+        this.onRefresh = onRefresh;
+        this.startY = 0;
+        this.currentY = 0;
+        this.pulling = false;
+        this.refreshing = false;
+        this.threshold = 72;
+        this.indicator = document.getElementById('ptrIndicator');
+        this.label = document.getElementById('ptrText');
+      }
+
+      attach() {
+        window.addEventListener('touchstart', (e) => {
+          if (this.refreshing || e.touches.length !== 1) return;
+          if (document.querySelector('.modal-backdrop.open, .note-popup-backdrop.open')) return;
+          const scrollContainer = document.getElementById('tableScroll');
+          const atTopWindow = (window.scrollY || document.documentElement.scrollTop || 0) <= 2;
+          const atTopTable = !scrollContainer || scrollContainer.scrollTop <= 2;
+          if (atTopWindow && atTopTable) {
+            this.startY = e.touches[0].clientY;
+            this.currentY = this.startY;
+            this.pulling = true;
+          }
+        }, { passive: true });
+
+        window.addEventListener('touchmove', (e) => {
+          if (!this.pulling || this.refreshing) return;
+          this.currentY = e.touches[0].clientY;
+          const delta = this.currentY - this.startY;
+          if (delta <= 10) {
+            this.hideIndicator();
+            return;
+          }
+          const damped = Math.min(82, delta * 0.45);
+          if (this.indicator) {
+            this.indicator.classList.add('visible');
+            this.indicator.classList.remove('refreshing');
+            this.indicator.style.transform = `translate(-50%, ${damped - 24}px)`;
+          }
+          if (this.label) {
+            this.label.textContent = delta >= this.threshold
+              ? 'Thả tay để đồng bộ mới'
+              : 'Kéo xuống để đồng bộ mới';
+          }
+        }, { passive: true });
+
+        window.addEventListener('touchend', async () => {
+          if (!this.pulling) return;
+          const delta = this.currentY - this.startY;
+          this.pulling = false;
+          if (delta >= this.threshold && !this.refreshing) {
+            this.refreshing = true;
+            if (this.indicator) {
+              this.indicator.classList.add('visible', 'refreshing');
+              this.indicator.style.transform = 'translate(-50%, 6px)';
+            }
+            if (this.label) {
+              this.label.textContent = 'Đang đồng bộ mới...';
+            }
+            try {
+              await this.onRefresh();
+            } finally {
+              this.refreshing = false;
+              setTimeout(() => this.hideIndicator(), 320);
+            }
+          } else {
+            this.hideIndicator();
+          }
+        }, { passive: true });
+      }
+
+      hideIndicator() {
+        if (!this.indicator) return;
+        this.indicator.classList.remove('visible', 'refreshing');
+        this.indicator.style.transform = 'translate(-50%, -70px)';
+      }
+    }
+
+    class ResponsivePlaceholderManager {
+      constructor(inputEl) {
+        this.inputEl = inputEl;
+        this.fullText = 'Gõ: mã KKS, tên tiếng Anh, tiếng Việt, vị trí, cao độ...';
+        this.compactText = 'Gõ: mã KKS, tên tiếng Anh, tiếng Việt,...';
+      }
+
+      update() {
+        if (!this.inputEl) return;
+        const isNarrowMobile = window.innerWidth <= 430;
+        this.inputEl.placeholder = isNarrowMobile ? this.compactText : this.fullText;
+      }
+
+      attach() {
+        this.update();
+        window.addEventListener('resize', () => this.update(), { passive: true });
+        window.addEventListener('orientationchange', () => setTimeout(() => this.update(), 120), { passive: true });
+      }
+    }
+
     class AppController {
       constructor() {
         this.config = new AppConfig();
@@ -2002,6 +2222,11 @@
       async init() {
         this.setRibbonCollapsed(true);
         this.registerPwa();
+        this.placeholderMgr = new ResponsivePlaceholderManager(document.getElementById('searchInput'));
+        this.placeholderMgr.attach();
+        this.ptrController = new PullToRefreshController(() => this.syncData(false));
+        this.ptrController.attach();
+
         this.bindEvents();
         this.renderThemeGrid();
         this.syncAutoMixTimer();
@@ -2059,8 +2284,12 @@
       setStatus(mode, text) {
         const dot = document.getElementById('syncDot');
         const label = document.getElementById('syncStatusText');
+        const syncIconBtn = document.getElementById('btnSyncDelta');
         dot.className = 'dot' + (mode === 'busy' ? ' busy' : mode === 'err' ? ' err' : '');
         label.textContent = text;
+        if (syncIconBtn) {
+          syncIconBtn.classList.toggle('spinning', mode === 'busy');
+        }
       }
 
       toast(msg) {
@@ -2073,9 +2302,13 @@
 
       applyRolePermissions() {
         const canWrite = this.perm.canWrite();
+        const adminUnlocked = this.perm.isAdminUnlocked();
         const role = this.config.get('role');
         document.getElementById('btnOpenAdd').style.display = canWrite ? 'inline-flex' : 'none';
-        document.getElementById('btnOpenImport').style.display = canWrite ? 'inline-flex' : 'none';
+        const importBtn = document.getElementById('btnOpenImport');
+        if (importBtn) {
+          importBtn.style.display = adminUnlocked ? 'inline-flex' : 'none';
+        }
         document.getElementById('colActionHeader').style.display = canWrite ? 'table-cell' : 'none';
 
         const roleLabel = role === 'admin'
@@ -2252,13 +2485,17 @@
         document.getElementById(id).classList.add('open');
       }
 
-      openNotePopup(text, title = 'Ghi chú') {
+      openNotePopup(content, title = 'Ghi chú', isHtml = false) {
         const box = document.getElementById('modalNotePopup');
         const titleEl = document.getElementById('notePopupTitle');
         const bodyEl = document.getElementById('notePopupBody');
         if (!box || !bodyEl) return;
         if (titleEl) titleEl.textContent = title;
-        bodyEl.textContent = text;
+        if (isHtml) {
+          bodyEl.innerHTML = content;
+        } else {
+          bodyEl.textContent = content;
+        }
         box.classList.add('open');
       }
 
@@ -2344,11 +2581,6 @@
           area: this.getCurrentEditAreaValue()
         });
 
-        if (!eq.kks) {
-          this.toast('Vui lòng nhập Mã KKS');
-          return;
-        }
-
         this.pendingEquipmentToSave = eq;
         this.openModal('modalConfirmSave');
       }
@@ -2358,15 +2590,20 @@
         this.closeModal('modalConfirmSave');
         if (!eq || !this.perm.canWrite()) return;
 
+        if (!KksSyntaxValidator.isValid(eq.kks)) {
+          this.pendingEquipmentToSave = null;
+          this.toast('Trường thông tin bắt buộc "Mã KKS" không đúng theo cú pháp');
+          const kksInput = document.getElementById('editKks');
+          if (kksInput) kksInput.focus();
+          return;
+        }
+
         try {
           this.setStatus('busy', 'Đang lưu lên Google Sheets...');
           await this.api.upsertRecords([eq], 'overwrite');
-          await this.store.upsertMany([eq], false);
           this.pendingEquipmentToSave = null;
-          this.refreshAreaDropdown();
-          this.runSearch();
           this.closeModal('modalEdit');
-          this.setStatus('ok', `Đã lưu (${this.store.ramRecords.length.toLocaleString()} thiết bị)`);
+          await this.syncData(true);
           this.toast(`Đã lưu thành công mã ${eq.kks}`);
         } catch (err) {
           this.setStatus('err', 'Lỗi lưu dữ liệu');
@@ -2396,7 +2633,14 @@
           }
 
           const uniqueMap = new Map();
-          items.forEach(it => uniqueMap.set(it.kks, it));
+          let invalidSyntaxCount = 0;
+          items.forEach(it => {
+            if (KksSyntaxValidator.isValid(it.kks)) {
+              uniqueMap.set(it.kks, it);
+            } else {
+              invalidSyntaxCount++;
+            }
+          });
           this.parsedImportItems = Array.from(uniqueMap.values());
 
           let dupCount = 0;
@@ -2405,7 +2649,7 @@
             if (isDup) dupCount++;
             return `
               <tr>
-                <td>${isDup ? '<span style="color: var(--warning); font-weight: 700;">Trùng KKS</span>' : '<span style="color: var(--success); font-weight: 700;">Mới</span>'}</td>
+                <td>${isDup ? '<span style="color: var(--warning); font-weight: 700;">Trùng KKS</span>' : '<span style="color: var(--success); font-weight: 700;">Hợp lệ</span>'}</td>
                 <td><strong>${this.escapeHtml(it.kks)}</strong></td>
                 <td>${this.escapeHtml(it.nameEn)}</td>
                 <td>${this.escapeHtml(it.nameVi)}</td>
@@ -2415,18 +2659,21 @@
           }).join('');
 
           document.getElementById('importPreviewTbody').innerHTML = previewHtml ||
-            '<tr><td colspan="6" style="text-align:center;padding:14px;">Không trích xuất được dòng KKS hợp lệ</td></tr>';
+            '<tr><td colspan="6" style="text-align:center;padding:14px;">Không trích xuất được dòng KKS hợp lệ theo cú pháp</td></tr>';
           document.getElementById('importStatsText').textContent =
-            `Nhận diện ${this.parsedImportItems.length} mã KKS hợp lệ (Trùng: ${dupCount})`;
+            `Hợp lệ: ${this.parsedImportItems.length} mã KKS (Trùng: ${dupCount} • Sai cú pháp bị loại: ${invalidSyntaxCount})`;
         } catch (err) {
           this.toast('Lỗi đọc dữ liệu nhập: ' + err.message);
         }
       }
 
       async commitImport() {
-        if (!this.perm.canWrite()) return;
+        if (!this.perm.isAdminUnlocked()) {
+          this.toast('Tính năng chỉ dành cho Quản trị viên (Admin)');
+          return;
+        }
         if (this.parsedImportItems.length === 0) {
-          this.toast('Vui lòng bấm Phân tích & Xem trước trước khi lưu');
+          this.toast('Trường thông tin bắt buộc "Mã KKS" không đúng theo cú pháp');
           return;
         }
         const mode = document.getElementById('importDuplicateMode').value;
@@ -2437,7 +2684,7 @@
             const slice = this.parsedImportItems.slice(i, i + batchSize);
             await this.api.upsertRecords(slice, mode);
           }
-          await this.syncData(false);
+          await this.syncData(true);
           this.closeModal('modalImport');
           this.toast(`Đã nhập xong ${this.parsedImportItems.length} thiết bị lên Google Sheets`);
         } catch (err) {
@@ -2549,15 +2796,12 @@
         }
       }
 
-      toggleAutoMixColor() {
-        const nextVal = !Boolean(this.config.get('autoMixColor'));
-        this.config.save({ autoMixColor: nextVal });
+      activateAutoMixColor() {
+        this.config.save({ autoMixColor: true });
         this.syncAutoMixTimer();
-        if (nextVal) {
-          this.stepAutoMixOnce();
-        }
+        this.stepAutoMixOnce();
         this.renderThemeGrid();
-        this.toast(nextVal ? 'Đã bật tự động trộn màu mỗi 1 phút' : 'Đã tắt tự động trộn màu');
+        this.toast('Đã chọn chế độ Trộn màu tự động');
       }
 
       renderThemeGrid() {
@@ -2566,18 +2810,16 @@
         const autoMix = Boolean(this.config.get('autoMixColor'));
         const visibleThemes = this.theme.themes.filter(t => t.id === 'ocean');
         const chipsHtml = visibleThemes.map(t => `
-          <button type="button" class="theme-chip ${t.id === activeId ? 'active' : ''}" data-theme-id="${t.id}">
+          <button type="button" class="theme-chip ${(!autoMix && t.id === activeId) ? 'active' : ''}" data-theme-id="${t.id}">
             <span class="swatch" style="background:${t.swatch}; color:${t.swatch};"></span>
             <span>${t.name}</span>
           </button>
         `).join('');
 
         const mixChipHtml = `
-          <button type="button" class="theme-mix-chip ${autoMix ? 'active' : ''}" id="btnToggleAutoMix" title="Tự động đổi màu ngẫu nhiên mỗi 1 phút">
-            <span style="display: inline-flex; align-items: center; gap: 6px; min-width: 0;">
-              <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Trộn màu</span>
-            </span>
-            <span class="mix-switch-track"><span class="mix-switch-thumb"></span></span>
+          <button type="button" class="theme-chip ${autoMix ? 'active' : ''}" id="btnToggleAutoMix" title="Tự động trộn màu và hiệu ứng chuyển cảnh mỗi 1 phút">
+            <span class="swatch" style="background: conic-gradient(from 0deg, #7ab4ff, #34e0c8, #b69cff, #ffca42, #ff8095, #7ab4ff); color: #7ab4ff;"></span>
+            <span>Trộn màu</span>
           </button>
         `;
 
@@ -2704,8 +2946,8 @@
         });
 
         document.getElementById('btnOpenImport').addEventListener('click', () => {
-          if (!this.perm.canWrite()) {
-            this.toast('Chế độ Chỉ tra cứu: Hiện đang khóa quyền nhập dữ liệu');
+          if (!this.perm.isAdminUnlocked()) {
+            this.toast('Tính năng chỉ dành cho Quản trị viên (Admin)');
             return;
           }
           this.parsedImportItems = [];
@@ -2783,11 +3025,13 @@
         document.getElementById('themeGrid').addEventListener('click', (e) => {
           const mixBtn = e.target.closest('#btnToggleAutoMix');
           if (mixBtn) {
-            this.toggleAutoMixColor();
+            this.activateAutoMixColor();
             return;
           }
           const chip = e.target.closest('[data-theme-id]');
           if (!chip) return;
+          this.config.save({ autoMixColor: false });
+          this.syncAutoMixTimer();
           this.theme.apply(chip.dataset.themeId, true);
           this.renderThemeGrid();
         });
@@ -2812,6 +3056,11 @@
             this.closeNotePopup();
             return;
           }
+          const kksHintBtn = e.target.closest('[data-hint-mode="kks"]');
+          if (kksHintBtn) {
+            this.openNotePopup(KksSyntaxValidator.getExampleHtml(), 'Ghi chú • Mã KKS *', true);
+            return;
+          }
           const hintBtn = e.target.closest('[data-hint]');
           if (hintBtn) {
             const hint = hintBtn.getAttribute('data-hint');
@@ -2825,7 +3074,7 @@
                 .join(' ');
               if (rawText) heading = `Ghi chú • ${rawText}`;
             }
-            this.openNotePopup(hint, heading);
+            this.openNotePopup(hint, heading, false);
           }
         });
       }
