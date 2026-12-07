@@ -1,4 +1,4 @@
-const CACHE_NAME = 'qt1-tpp-pwa-v8';
+const CACHE_NAME = 'qt1-tpp-pwa-v9';
 const CORE_ASSETS = [
   './',
   './index.html',
