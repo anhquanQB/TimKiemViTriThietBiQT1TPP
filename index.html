@@ -192,16 +192,14 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 11px;
-      border-radius: 999px;
-      font-size: 0.76rem;
+      padding: 4px 2px;
+      border-radius: 0;
+      font-size: 0.78rem;
       font-weight: 600;
-      background: rgba(255, 255, 255, 0.09);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
-      border: 1px solid var(--glass-rim-side);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
-      color: var(--text-main);
+      background: transparent;
+      border: none;
+      box-shadow: none;
+      color: var(--text-sub);
       font-variant-numeric: tabular-nums;
     }
 
@@ -888,23 +886,41 @@
       font-size: 0.84rem;
     }
 
+    .modal-inline-note {
+      display: none;
+      padding: 9px 12px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--accent-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      color: var(--text-main);
+      font-size: 0.76rem;
+      line-height: 1.4;
+      font-weight: 500;
+      width: 100%;
+    }
+
+    .modal-inline-note.show {
+      display: block;
+    }
+
     .toast {
       position: fixed;
-      bottom: 18px;
+      top: calc(env(safe-area-inset-top, 0px) + 12px);
       left: 50%;
       transform: translateX(-50%);
       z-index: 80;
-      padding: 10px 18px;
+      padding: 8px 15px;
       border-radius: 999px;
-      background: rgba(16, 28, 52, 0.84);
+      background: rgba(16, 28, 52, 0.86);
       backdrop-filter: blur(22px) saturate(180%);
       -webkit-backdrop-filter: blur(22px) saturate(180%);
       border: 1px solid var(--accent-border);
       box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
       color: #fff;
-      font-size: 0.84rem;
+      font-size: 0.78rem;
       font-weight: 600;
-      max-width: 92vw;
+      max-width: 90vw;
       text-align: center;
       display: none;
     }
@@ -1081,6 +1097,7 @@
         <span>: Trường thông tin bắt buộc nhập</span>
       </div>
 
+      <div class="modal-inline-note" role="status"></div>
       <div class="modal-actions">
         <button type="button" class="btn btn-primary" id="btnRequestSaveEquipment">Lưu</button>
         <button type="button" class="btn" data-close="modalEdit">Đóng</button>
@@ -1175,6 +1192,7 @@
         </table>
       </div>
 
+      <div class="modal-inline-note" role="status"></div>
       <div class="modal-actions">
         <button type="button" class="btn btn-primary" id="btnCommitImport">Đẩy dữ liệu lên Google Sheets</button>
         <button type="button" class="btn" data-close="modalImport">Đóng</button>
@@ -1188,7 +1206,7 @@
       <div class="modal-header">
         <div class="modal-title">
           <span>Phân Quyền & Cấu hình Hệ thống</span>
-          <button type="button" class="info-btn" data-hint="Anh em được phép thêm/sửa nội dung thiết bị; riêng phần cấu hình link Google Sheets, API Token và khóa hệ thống được bảo vệ bằng mật khẩu Quản trị." title="Ghi chú">i</button>
+          <button type="button" class="info-btn" data-hint="Mục này chỉ giành cho Quản Trị Viên" title="Ghi chú">i</button>
         </div>
       </div>
 
@@ -1252,6 +1270,7 @@
         </div>
       </div>
 
+      <div class="modal-inline-note" role="status"></div>
       <div class="modal-actions">
         <button type="button" class="btn" id="btnOpenSheetTab" style="display: none;">Mở Google Sheets</button>
         <button type="button" class="btn btn-primary" id="btnSaveConfig" style="display: none;">Lưu cấu hình & Đồng bộ</button>
@@ -1270,6 +1289,7 @@
         </div>
       </div>
       <div id="statsContent" style="display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem;"></div>
+      <div class="modal-inline-note" role="status"></div>
       <div class="modal-actions">
         <button type="button" class="btn" data-close="modalStats">Đóng</button>
       </div>
@@ -1286,6 +1306,7 @@
         </div>
       </div>
       <div class="theme-grid" id="themeGrid"></div>
+      <div class="modal-inline-note" role="status"></div>
       <div class="modal-actions">
         <button type="button" class="btn" data-close="modalTheme">Đóng</button>
       </div>
@@ -1304,6 +1325,7 @@
         <div>• <strong style="color: var(--text-main);">Cập nhật nội dung thiết bị:</strong> Anh em có thể bấm nút Sửa ở từng dòng hoặc Thêm / Sửa thiết bị, Nhập KKS để bổ sung tên tiếng Việt, vị trí chi tiết và khu vực cho nhà máy, chú ý bổ sung Cao độ/Vị trí cụ thể cho dễ tìm.</div>
         <div>• <strong style="color: var(--text-main);">Copy nhanh mã KKS:</strong> Chạm trực tiếp vào ô mã KKS màu xanh trong bảng để sao chép vào bộ nhớ tạm.</div>
       </div>
+      <div class="modal-inline-note" role="status"></div>
       <div class="modal-actions">
         <button type="button" class="btn" data-close="modalHelp">Đóng</button>
       </div>
@@ -2054,7 +2076,13 @@
       }
 
       closeModal(id) {
-        document.getElementById(id).classList.remove('open');
+        const el = document.getElementById(id);
+        if (!el) return;
+        el.classList.remove('open');
+        el.querySelectorAll('.modal-inline-note').forEach(n => {
+          n.classList.remove('show');
+          n.textContent = '';
+        });
       }
 
       openEditModal(kks = '') {
@@ -2550,8 +2578,26 @@
         document.body.addEventListener('click', (e) => {
           const closeId = e.target.getAttribute('data-close');
           if (closeId) this.closeModal(closeId);
-          const hint = e.target.getAttribute('data-hint');
-          if (hint) this.toast(hint);
+          const hintBtn = e.target.closest('[data-hint]');
+          if (hintBtn) {
+            const hint = hintBtn.getAttribute('data-hint');
+            const parentModalBox = hintBtn.closest('.modal-box');
+            if (parentModalBox) {
+              const noteEl = parentModalBox.querySelector('.modal-inline-note');
+              if (noteEl) {
+                const isSame = noteEl.classList.contains('show') && noteEl.textContent === hint;
+                if (isSame) {
+                  noteEl.classList.remove('show');
+                  noteEl.textContent = '';
+                } else {
+                  noteEl.textContent = hint;
+                  noteEl.classList.add('show');
+                }
+                return;
+              }
+            }
+            this.toast(hint);
+          }
         });
       }
     }
