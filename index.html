@@ -484,18 +484,6 @@
       color: rgba(205, 222, 248, 0.65);
     }
 
-    .input-glass::-webkit-search-decoration,
-    .input-glass::-webkit-search-cancel-button,
-    .input-glass::-webkit-search-results-button,
-    .input-glass::-webkit-search-results-decoration {
-      -webkit-appearance: none;
-    }
-
-    .input-glass:disabled, .select-glass:disabled {
-      opacity: 0.55;
-      cursor: not-allowed;
-    }
-
     .input-glass:focus, .select-glass:focus, .textarea-glass:focus {
       background: rgba(255, 255, 255, 0.11);
       border-color: var(--accent-border);
@@ -575,82 +563,6 @@
       object-fit: cover;
       border-radius: 20px;
       display: block;
-    }
-
-    .transition-fx-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 40;
-      pointer-events: none;
-      opacity: 0;
-      will-change: transform, opacity, clip-path, filter;
-    }
-
-    .fx-page-flip {
-      background: linear-gradient(125deg, var(--fx-color-from), var(--fx-color-to));
-      transform-origin: left center;
-      animation: fxPageFlipAnim 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes fxPageFlipAnim {
-      0% { opacity: 0.85; transform: perspective(1200px) rotateY(-82deg) scale(0.98); }
-      45% { opacity: 0.65; transform: perspective(1200px) rotateY(-18deg) scale(1); }
-      100% { opacity: 0; transform: perspective(1200px) rotateY(0deg) scale(1); }
-    }
-
-    .fx-morph {
-      background: radial-gradient(circle at 50% 45%, var(--fx-color-to), var(--fx-color-from));
-      animation: fxMorphAnim 940ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes fxMorphAnim {
-      0% { opacity: 0.85; border-radius: 48%; transform: scale(0.32) rotate(-8deg); filter: blur(18px); }
-      50% { opacity: 0.62; border-radius: 26%; transform: scale(1.08) rotate(3deg); filter: blur(6px); }
-      100% { opacity: 0; border-radius: 0%; transform: scale(1) rotate(0deg); filter: blur(0px); }
-    }
-
-    .fx-zoom-pulse {
-      background: linear-gradient(160deg, var(--fx-color-to), var(--fx-color-from));
-      animation: fxZoomPulseAnim 900ms cubic-bezier(0.18, 0.9, 0.32, 1) forwards;
-    }
-
-    @keyframes fxZoomPulseAnim {
-      0% { opacity: 0.85; transform: scale(1.24); }
-      45% { opacity: 0.58; transform: scale(0.95); }
-      100% { opacity: 0; transform: scale(1); }
-    }
-
-    .fx-slide-wipe {
-      background: linear-gradient(90deg, var(--fx-color-to), var(--fx-color-from));
-      animation: fxSlideWipeAnim 900ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes fxSlideWipeAnim {
-      0% { opacity: 0.85; clip-path: inset(0 100% 0 0); transform: translateX(-24px); }
-      50% { opacity: 0.62; clip-path: inset(0 0 0 0); transform: translateX(0); }
-      100% { opacity: 0; clip-path: inset(0 0 0 0); transform: translateX(0); }
-    }
-
-    .fx-iris-ripple {
-      background: radial-gradient(circle at 50% 50%, var(--fx-color-to) 0%, var(--fx-color-from) 72%);
-      animation: fxIrisRippleAnim 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes fxIrisRippleAnim {
-      0% { opacity: 0.88; clip-path: circle(4% at 50% 50%); }
-      55% { opacity: 0.55; clip-path: circle(82% at 50% 50%); }
-      100% { opacity: 0; clip-path: circle(120% at 50% 50%); }
-    }
-
-    .fx-diagonal-sweep {
-      background: linear-gradient(135deg, var(--fx-color-to), var(--fx-color-from));
-      animation: fxDiagonalSweepAnim 920ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
-    }
-
-    @keyframes fxDiagonalSweepAnim {
-      0% { opacity: 0.85; transform: translate3d(-18%, -18%, 0) skewY(-4deg); }
-      50% { opacity: 0.60; transform: translate3d(0, 0, 0) skewY(0deg); }
-      100% { opacity: 0; transform: translate3d(0, 0, 0) skewY(0deg); }
     }
 
     @media (max-width: 760px) {
@@ -1111,7 +1023,6 @@
     <div class="liquid-orb orb-b"></div>
     <div class="liquid-orb orb-c"></div>
   </div>
-  <div class="transition-fx-layer" id="transitionFxLayer" aria-hidden="true"></div>
 
   <div class="app-shell">
     <header class="glass-panel topbar">
@@ -2042,16 +1953,6 @@
         }
       }
 
-      getThemeById(themeId) {
-        return this.themes.find(x => x.id === themeId) || this.themes[0];
-      }
-
-      pickNextRandomThemeId(currentId) {
-        const candidates = this.themes.filter(t => t.id !== currentId);
-        const pool = candidates.length > 0 ? candidates : this.themes;
-        const idx = Math.floor(Math.random() * pool.length);
-        return pool[idx].id;
-      }
     }
 
     class TransitionMixScheduler {
@@ -2758,29 +2659,12 @@
         }
       }
 
-      playTransitionEffect(fromThemeId, toThemeId, effectClass) {
-        const layer = document.getElementById('transitionFxLayer');
-        if (!layer) return;
-        const fromT = this.theme.getThemeById(fromThemeId);
-        const toT = this.theme.getThemeById(toThemeId);
-        layer.style.setProperty('--fx-color-from', fromT.o1);
-        layer.style.setProperty('--fx-color-to', toT.o1);
-        layer.className = 'transition-fx-layer';
-        void layer.offsetWidth;
-        layer.classList.add(effectClass);
-        clearTimeout(this._fxClearTimer);
-        this._fxClearTimer = setTimeout(() => {
-          layer.className = 'transition-fx-layer';
-        }, 960);
-      }
-
       stepAutoMixOnce() {
         const prevId = this.config.get('themeId');
         if (!this.mixScheduler.lastColorId) {
           this.mixScheduler.lastColorId = prevId;
         }
-        const { themeId: nextId, effectClass } = this.mixScheduler.nextStep();
-        this.playTransitionEffect(prevId, nextId, effectClass);
+        const { themeId: nextId } = this.mixScheduler.nextStep();
         this.theme.apply(nextId, true);
         this.renderThemeGrid();
       }
@@ -2923,18 +2807,6 @@
             editSelect.value = '';
             customInput.value = '';
             customInput.style.display = 'none';
-          }
-        });
-
-        const locField = document.getElementById('editLocation');
-        locField.addEventListener('focus', () => {
-          if (!locField.value) {
-            locField.setAttribute('placeholder', '');
-          }
-        });
-        locField.addEventListener('blur', () => {
-          if (!locField.value) {
-            locField.setAttribute('placeholder', 'Hãy nhập mô tả chi tiết vị trí, chú ý nhập rõ Cao độ, Toạ độ.');
           }
         });
 
