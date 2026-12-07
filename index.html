@@ -2,8 +2,8 @@
 <html lang="vi">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#091528" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0919" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="QT1 TPP" />
@@ -15,27 +15,27 @@
   <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
   <style>
     :root {
-      --bg-base: #081326;
-      --bg-grad-end: #0d1f3c;
-      --orb-1: rgba(56, 152, 255, 0.44);
-      --orb-2: rgba(20, 210, 190, 0.34);
-      --orb-3: rgba(110, 135, 255, 0.30);
-      --accent: #66b3ff;
-      --accent-soft: rgba(77, 163, 255, 0.24);
-      --accent-border: rgba(165, 212, 255, 0.62);
-      --glass-surface: linear-gradient(145deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.05) 55%, rgba(255, 255, 255, 0.09) 100%);
-      --glass-modal: linear-gradient(155deg, rgba(22, 40, 72, 0.72) 0%, rgba(12, 24, 46, 0.66) 100%);
-      --glass-rim-top: rgba(255, 255, 255, 0.36);
-      --glass-rim-side: rgba(255, 255, 255, 0.18);
-      --glass-rim-bottom: rgba(255, 255, 255, 0.08);
-      --text-main: #f6f9ff;
-      --text-sub: #bdd0ec;
-      --danger: #ff7585;
+      --bg-base: #0a1222;
+      --bg-grad-end: #141733;
+      --orb-1: rgba(88, 138, 255, 0.34);
+      --orb-2: rgba(168, 92, 245, 0.24);
+      --orb-3: rgba(32, 188, 198, 0.20);
+      --accent: #7ab4ff;
+      --accent-soft: rgba(122, 180, 255, 0.20);
+      --accent-border: rgba(180, 214, 255, 0.52);
+      --glass-surface: linear-gradient(150deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.045) 55%, rgba(255, 255, 255, 0.075) 100%);
+      --glass-modal: linear-gradient(155deg, rgba(24, 34, 58, 0.78) 0%, rgba(13, 20, 38, 0.74) 100%);
+      --glass-rim-top: rgba(255, 255, 255, 0.28);
+      --glass-rim-side: rgba(255, 255, 255, 0.15);
+      --glass-rim-bottom: rgba(255, 255, 255, 0.07);
+      --text-main: #f5f8ff;
+      --text-sub: #b7c8e2;
+      --danger: #ff6b7e;
       --success: #45e6a2;
       --warning: #ffd670;
-      --radius-lg: 26px;
-      --radius-md: 16px;
-      --radius-sm: 11px;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
     }
 
     * {
@@ -49,10 +49,11 @@
       min-height: 100%;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
       color: var(--text-main);
-      background: linear-gradient(160deg, var(--bg-base) 0%, var(--bg-grad-end) 100%);
+      background: linear-gradient(180deg, var(--bg-base) 0%, var(--bg-grad-end) 55%, var(--bg-base) 100%);
       overflow-x: hidden;
     }
 
+    /* Nền kính lỏng hòa quyện tràn viền qua thanh trạng thái */
     .liquid-backdrop {
       position: fixed;
       inset: 0;
@@ -64,41 +65,58 @@
     .liquid-orb {
       position: absolute;
       border-radius: 50%;
-      filter: blur(72px);
-      opacity: 0.9;
+      filter: blur(78px);
+      opacity: 0.85;
       animation: liquidFloat 18s ease-in-out infinite alternate;
     }
 
     .liquid-orb.orb-a {
-      width: 460px;
-      height: 460px;
-      top: -110px;
-      left: -80px;
+      width: 480px;
+      height: 480px;
+      top: -120px;
+      left: -90px;
       background: var(--orb-1);
     }
 
     .liquid-orb.orb-b {
-      width: 420px;
-      height: 420px;
-      top: 18%;
-      right: -100px;
+      width: 440px;
+      height: 440px;
+      top: 22%;
+      right: -110px;
       background: var(--orb-2);
       animation-delay: -6s;
     }
 
     .liquid-orb.orb-c {
-      width: 500px;
-      height: 500px;
-      bottom: -140px;
-      left: 24%;
+      width: 520px;
+      height: 520px;
+      bottom: -150px;
+      left: 20%;
       background: var(--orb-3);
       animation-delay: -11s;
     }
 
+    /* Lớp chuyển sắc mềm mại ở mí trên để hòa quyện với thanh trạng thái */
+    .top-edge-blend {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: calc(env(safe-area-inset-top, 0px) + 52px);
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(8, 13, 24, 0.72) 0%,
+        rgba(10, 18, 34, 0.34) 55%,
+        rgba(10, 18, 34, 0) 100%
+      );
+    }
+
     @keyframes liquidFloat {
       0% { transform: translate3d(0, 0, 0) scale(1); }
-      50% { transform: translate3d(26px, -18px, 0) scale(1.06); }
-      100% { transform: translate3d(-18px, 22px, 0) scale(0.96); }
+      50% { transform: translate3d(24px, -16px, 0) scale(1.05); }
+      100% { transform: translate3d(-16px, 20px, 0) scale(0.97); }
     }
 
     .app-shell {
@@ -106,60 +124,77 @@
       z-index: 1;
       max-width: 1380px;
       margin: 0 auto;
-      padding: max(env(safe-area-inset-top, 12px), 12px) 14px 28px;
+      padding-top: calc(env(safe-area-inset-top, 0px) + 6px);
+      padding-bottom: max(env(safe-area-inset-bottom, 16px), 16px);
+      padding-left: 12px;
+      padding-right: 12px;
       display: flex;
       flex-direction: column;
-      gap: 13px;
+      gap: 10px;
+    }
+
+    /* Tràn viền sát hai mép trên điện thoại giống Lịch trực ca */
+    @media (max-width: 640px) {
+      .app-shell {
+        padding-left: 0;
+        padding-right: 0;
+        gap: 8px;
+      }
+
+      .glass-panel {
+        border-left: none !important;
+        border-right: none !important;
+        border-radius: 18px !important;
+      }
     }
 
     .glass-panel {
       background: var(--glass-surface);
-      backdrop-filter: blur(28px) saturate(185%);
-      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      backdrop-filter: blur(26px) saturate(175%);
+      -webkit-backdrop-filter: blur(26px) saturate(175%);
       border-top: 1px solid var(--glass-rim-top);
       border-left: 1px solid var(--glass-rim-side);
       border-right: 1px solid var(--glass-rim-side);
       border-bottom: 1px solid var(--glass-rim-bottom);
       box-shadow:
-        0 18px 40px rgba(3, 9, 22, 0.36),
-        inset 0 1px 1px rgba(255, 255, 255, 0.28),
-        inset 0 -1px 1px rgba(255, 255, 255, 0.06);
+        0 14px 34px rgba(3, 8, 20, 0.32),
+        inset 0 1px 1px rgba(255, 255, 255, 0.22);
       border-radius: var(--radius-lg);
     }
 
     .topbar {
-      padding: 13px 16px;
+      padding: 12px 14px;
       display: flex;
       flex-direction: column;
-      gap: 11px;
+      gap: 10px;
     }
 
     .topbar-row {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
+      gap: 10px;
       flex-wrap: wrap;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 12px;
+      gap: 11px;
     }
 
     .brand-logo {
-      width: 44px;
-      height: 44px;
-      border-radius: 13px;
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
       object-fit: cover;
       border: 1px solid var(--glass-rim-top);
-      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.26);
       background: rgba(13, 39, 77, 0.6);
     }
 
     .brand-title {
-      font-size: 1.08rem;
+      font-size: 1.04rem;
       font-weight: 700;
       letter-spacing: -0.015em;
       display: flex;
@@ -170,16 +205,16 @@
     .status-pill {
       display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 6px 12px;
+      gap: 6px;
+      padding: 5px 11px;
       border-radius: 999px;
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       font-weight: 600;
-      background: rgba(255, 255, 255, 0.11);
-      backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
+      background: rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
       border: 1px solid var(--glass-rim-side);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
       color: var(--text-main);
       font-variant-numeric: tabular-nums;
     }
@@ -189,17 +224,17 @@
       height: 8px;
       border-radius: 50%;
       background: var(--success);
-      box-shadow: 0 0 10px var(--success);
+      box-shadow: 0 0 8px var(--success);
     }
 
     .dot.busy {
       background: var(--warning);
-      box-shadow: 0 0 10px var(--warning);
+      box-shadow: 0 0 8px var(--warning);
     }
 
     .dot.err {
       background: var(--danger);
-      box-shadow: 0 0 10px var(--danger);
+      box-shadow: 0 0 8px var(--danger);
     }
 
     .ribbon-bar {
@@ -208,7 +243,7 @@
       gap: 8px;
       flex-wrap: wrap;
       padding-top: 9px;
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
     }
 
     .ribbon-bar.collapsed {
@@ -221,26 +256,26 @@
       border-left: 1px solid var(--glass-rim-side);
       border-right: 1px solid var(--glass-rim-side);
       border-bottom: 1px solid var(--glass-rim-bottom);
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.07) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.06) 100%);
       backdrop-filter: blur(14px);
       -webkit-backdrop-filter: blur(14px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.20);
       color: var(--text-main);
-      padding: 8px 14px;
+      padding: 8px 13px;
       border-radius: var(--radius-md);
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       font-weight: 600;
       cursor: pointer;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease;
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, border-color 0.18s ease;
       white-space: nowrap;
     }
 
     .btn:hover {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.11) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.10) 100%);
       border-color: var(--accent-border);
     }
 
@@ -249,13 +284,13 @@
     }
 
     .btn-primary {
-      background: linear-gradient(180deg, var(--accent-soft) 0%, rgba(255, 255, 255, 0.10) 100%);
+      background: linear-gradient(180deg, var(--accent-soft) 0%, rgba(255, 255, 255, 0.08) 100%);
       border-color: var(--accent-border);
       color: #ffffff;
     }
 
     .btn-danger {
-      background: linear-gradient(180deg, rgba(255, 107, 122, 0.26) 0%, rgba(255, 107, 122, 0.12) 100%);
+      background: linear-gradient(180deg, rgba(255, 107, 126, 0.26) 0%, rgba(255, 107, 126, 0.12) 100%);
       border-color: rgba(255, 140, 152, 0.55);
       color: #ffe0e4;
     }
@@ -266,15 +301,30 @@
       border-radius: var(--radius-sm);
     }
 
+    .btn-icon-sq {
+      width: 54px;
+      height: 44px;
+      padding: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      border-radius: 14px;
+    }
+
+    .chevron-glyph {
+      font-size: 0.92rem;
+      line-height: 1;
+      opacity: 0.92;
+    }
+
     .info-btn {
-      width: 24px;
-      height: 24px;
+      width: 22px;
+      height: 22px;
       border-radius: 50%;
       border: 1px solid var(--accent-border);
-      background: rgba(255, 255, 255, 0.14);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
       color: var(--accent);
-      font-size: 0.78rem;
+      font-size: 0.75rem;
       font-weight: 700;
       cursor: pointer;
       display: inline-flex;
@@ -283,27 +333,32 @@
       flex-shrink: 0;
     }
 
+    .req-star {
+      color: #ff4d64;
+      font-weight: 700;
+    }
+
     .input-glass, .select-glass, .textarea-glass {
       width: 100%;
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.075);
       backdrop-filter: blur(16px);
       -webkit-backdrop-filter: blur(16px);
-      border-top: 1px solid rgba(255, 255, 255, 0.24);
-      border-left: 1px solid rgba(255, 255, 255, 0.14);
-      border-right: 1px solid rgba(255, 255, 255, 0.14);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      border-left: 1px solid rgba(255, 255, 255, 0.13);
+      border-right: 1px solid rgba(255, 255, 255, 0.13);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
       box-shadow: inset 0 2px 6px rgba(4, 10, 24, 0.22);
       border-radius: var(--radius-md);
       color: var(--text-main);
-      padding: 10px 14px;
+      padding: 10px 13px;
       font-size: 0.92rem;
       outline: none;
       transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
     }
 
     .select-glass option {
-      background: #0d1d38;
-      color: #f6f9ff;
+      background: #10192e;
+      color: #f5f8ff;
     }
 
     .input-glass::placeholder, .textarea-glass::placeholder {
@@ -323,22 +378,22 @@
     }
 
     .input-glass:focus, .select-glass:focus, .textarea-glass:focus {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.11);
       border-color: var(--accent-border);
-      box-shadow: 0 0 0 3px var(--accent-soft), inset 0 1px 2px rgba(255, 255, 255, 0.15);
+      box-shadow: 0 0 0 3px var(--accent-soft), inset 0 1px 2px rgba(255, 255, 255, 0.14);
     }
 
     .search-box {
-      padding: 15px 16px;
+      padding: 13px 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
     }
 
     .search-grid {
       display: grid;
       grid-template-columns: 1fr 220px auto;
-      gap: 10px;
+      gap: 9px;
       align-items: center;
     }
 
@@ -355,17 +410,17 @@
     }
 
     .search-input-wrap input {
-      padding-left: 38px;
-      padding-right: 36px;
-      font-size: 0.98rem;
-      height: 45px;
+      padding-left: 36px;
+      padding-right: 34px;
+      font-size: 0.96rem;
+      height: 44px;
     }
 
     .search-icon {
       position: absolute;
-      left: 13px;
+      left: 12px;
       color: var(--accent);
-      font-size: 1.05rem;
+      font-size: 1.02rem;
       pointer-events: none;
     }
 
@@ -387,7 +442,7 @@
       justify-content: space-between;
       flex-wrap: wrap;
       gap: 8px;
-      font-size: 0.8rem;
+      font-size: 0.79rem;
       color: var(--text-sub);
       font-variant-numeric: tabular-nums;
     }
@@ -401,7 +456,7 @@
     .table-scroll {
       width: 100%;
       overflow-x: auto;
-      max-height: 66vh;
+      max-height: 68vh;
       overflow-y: auto;
     }
 
@@ -416,24 +471,24 @@
       position: sticky;
       top: 0;
       z-index: 2;
-      background: rgba(14, 29, 56, 0.76);
+      background: rgba(16, 24, 44, 0.78);
       backdrop-filter: blur(22px) saturate(160%);
       -webkit-backdrop-filter: blur(22px) saturate(160%);
       text-align: left;
-      padding: 12px 12px;
+      padding: 11px 12px;
       color: var(--accent);
       font-weight: 700;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
       white-space: nowrap;
     }
 
     tbody tr {
-      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-      transition: background 0.15s ease;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      transition: background 0.14s ease;
     }
 
     tbody tr:hover {
-      background: rgba(255, 255, 255, 0.08);
+      background: rgba(255, 255, 255, 0.07);
     }
 
     td {
@@ -446,12 +501,12 @@
       display: inline-block;
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-weight: 700;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       padding: 4px 9px;
       border-radius: 9px;
-      background: linear-gradient(180deg, var(--accent-soft) 0%, rgba(255, 255, 255, 0.08) 100%);
+      background: linear-gradient(180deg, var(--accent-soft) 0%, rgba(255, 255, 255, 0.07) 100%);
       border: 1px solid var(--accent-border);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
       color: #ffffff;
       cursor: pointer;
     }
@@ -461,8 +516,8 @@
       padding: 3px 9px;
       border-radius: 999px;
       font-size: 0.76rem;
-      background: rgba(255, 255, 255, 0.11);
-      border: 1px solid rgba(255, 255, 255, 0.20);
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       white-space: nowrap;
     }
 
@@ -473,8 +528,8 @@
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
-      background: rgba(255, 255, 255, 0.03);
+      border-top: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.025);
       font-size: 0.82rem;
       color: var(--text-sub);
     }
@@ -483,7 +538,7 @@
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(4, 10, 22, 0.48);
+      background: rgba(4, 9, 20, 0.52);
       backdrop-filter: blur(18px) saturate(150%);
       -webkit-backdrop-filter: blur(18px) saturate(150%);
       display: none;
@@ -496,6 +551,10 @@
       display: flex;
     }
 
+    .modal-backdrop.confirm-layer {
+      z-index: 65;
+    }
+
     .modal-box {
       width: 100%;
       max-width: 760px;
@@ -504,15 +563,27 @@
       padding: 18px;
       display: flex;
       flex-direction: column;
-      gap: 14px;
+      gap: 13px;
       background: var(--glass-modal);
-      backdrop-filter: blur(34px) saturate(190%);
-      -webkit-backdrop-filter: blur(34px) saturate(190%);
-      animation: springPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
+      backdrop-filter: blur(34px) saturate(185%);
+      -webkit-backdrop-filter: blur(34px) saturate(185%);
+      border-top: 1px solid var(--glass-rim-top);
+      border-left: 1px solid var(--glass-rim-side);
+      border-right: 1px solid var(--glass-rim-side);
+      border-bottom: 1px solid var(--glass-rim-bottom);
+      border-radius: 24px;
+      animation: springPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .confirm-box {
+      max-width: 390px;
+      text-align: center;
+      padding: 20px 18px;
+      gap: 16px;
     }
 
     @keyframes springPop {
-      from { opacity: 0; transform: scale(0.94) translateY(8px); }
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
       to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
@@ -521,7 +592,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.13);
       padding-bottom: 10px;
     }
 
@@ -540,7 +611,15 @@
       gap: 8px;
       flex-wrap: wrap;
       padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.14);
+      border-top: 1px solid rgba(255, 255, 255, 0.13);
+    }
+
+    .required-footnote {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 4px;
     }
 
     .form-grid-2 {
@@ -562,9 +641,12 @@
     }
 
     .field-label {
-      font-size: 0.78rem;
+      font-size: 0.79rem;
       font-weight: 600;
       color: var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
     }
 
     .theme-grid {
@@ -582,9 +664,9 @@
     .theme-chip {
       padding: 10px;
       border-radius: 14px;
-      border: 1px solid rgba(255, 255, 255, 0.18);
-      background: rgba(255, 255, 255, 0.08);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.07);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
       color: var(--text-main);
       font-size: 0.8rem;
       font-weight: 600;
@@ -616,7 +698,7 @@
       padding: 11px 13px;
       border-radius: 14px;
       background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.18);
+      border: 1px solid rgba(255, 255, 255, 0.16);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -633,14 +715,16 @@
       z-index: 80;
       padding: 10px 18px;
       border-radius: 999px;
-      background: rgba(15, 31, 60, 0.78);
+      background: rgba(16, 28, 52, 0.84);
       backdrop-filter: blur(22px) saturate(180%);
       -webkit-backdrop-filter: blur(22px) saturate(180%);
       border: 1px solid var(--accent-border);
-      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
       color: #fff;
       font-size: 0.84rem;
       font-weight: 600;
+      max-width: 92vw;
+      text-align: center;
       display: none;
     }
 
@@ -655,6 +739,7 @@
     <div class="liquid-orb orb-b"></div>
     <div class="liquid-orb orb-c"></div>
   </div>
+  <div class="top-edge-blend" aria-hidden="true"></div>
 
   <div class="app-shell">
     <header class="glass-panel topbar">
@@ -668,32 +753,35 @@
           <div>
             <div class="brand-title">
               <span>Tìm kiếm vị trí thiết bị QT1 TPP</span>
-              <button class="info-btn" id="btnHelpMain" title="Hướng dẫn sử dụng">i</button>
+              <button type="button" class="info-btn" id="btnHelpMain" title="Hướng dẫn sử dụng">i</button>
             </div>
-            <div style="font-size: 0.78rem; color: var(--text-sub); margin-top: 2px;">
+            <div style="font-size: 0.77rem; color: var(--text-sub); margin-top: 2px;">
               Nhà máy Nhiệt điện Quảng Trạch 1 • <span id="roleBadgeText">Chế độ: Cập nhật nội dung thiết bị</span>
             </div>
           </div>
         </div>
 
         <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
-          <button class="btn btn-primary btn-sm" id="btnInstallPwa" style="display: none;">Cài đặt App</button>
+          <button type="button" class="btn btn-primary btn-sm" id="btnInstallPwa" style="display: none;">Cài đặt App</button>
           <div class="status-pill" id="syncStatusPill">
             <span class="dot" id="syncDot"></span>
             <span id="syncStatusText">Sẵn sàng</span>
           </div>
-          <button class="btn btn-sm" id="btnToggleRibbon">Thu gọn công cụ</button>
+          <button type="button" class="btn btn-sm" id="btnToggleRibbon" aria-expanded="false">
+            <span id="toggleRibbonLabel">Mở rộng</span>
+            <span class="chevron-glyph" id="toggleRibbonArrow">⌄</span>
+          </button>
         </div>
       </div>
 
-      <div class="ribbon-bar" id="ribbonBar">
-        <button class="btn btn-primary" id="btnSyncDelta">Đồng bộ mới</button>
-        <button class="btn" id="btnSyncFull">Nạp lại toàn bộ</button>
-        <button class="btn" id="btnOpenAdd">Thêm / Sửa thiết bị</button>
-        <button class="btn" id="btnOpenImport">Nhập KKS (Excel / Word / TXT / Paste)</button>
-        <button class="btn" id="btnOpenStats">Thống kê</button>
-        <button class="btn" id="btnOpenAdmin">Phân Quyền</button>
-        <button class="btn" id="btnOpenTheme">Giao diện</button>
+      <div class="ribbon-bar collapsed" id="ribbonBar">
+        <button type="button" class="btn btn-primary" id="btnSyncDelta">Đồng bộ mới</button>
+        <button type="button" class="btn" id="btnSyncFull">Nạp lại toàn bộ</button>
+        <button type="button" class="btn" id="btnOpenAdd">Thêm / Sửa thiết bị</button>
+        <button type="button" class="btn" id="btnOpenImport">Nhập KKS (Excel / Word / TXT / Paste)</button>
+        <button type="button" class="btn" id="btnOpenStats">Thống kê</button>
+        <button type="button" class="btn" id="btnOpenAdmin">Phân Quyền</button>
+        <button type="button" class="btn" id="btnOpenTheme">Giao diện</button>
       </div>
     </header>
 
@@ -706,7 +794,7 @@
             id="searchInput"
             name="qt1_equipment_query"
             class="input-glass"
-            placeholder="Gõ từ rời rạc bất kỳ: mã KKS, tên tiếng Anh, tiếng Việt, vị trí, cao độ..."
+            placeholder="Gõ: mã KKS, tên tiếng Anh, tiếng Việt, vị trí, cao độ..."
             autocomplete="one-time-code"
             autocorrect="off"
             autocapitalize="off"
@@ -723,7 +811,7 @@
           <option value="">Tất cả khu vực</option>
         </select>
 
-        <button type="button" class="btn btn-primary" id="btnSearchNow" style="height: 45px;">Tìm kiếm</button>
+        <button type="button" class="btn btn-primary" id="btnSearchNow" style="height: 44px;">Tìm kiếm</button>
       </div>
 
       <div class="meta-strip">
@@ -759,7 +847,7 @@
       <div class="table-footer">
         <span id="pageInfo">Hiển thị 0 kết quả</span>
         <div style="display: flex; gap: 8px;">
-          <button class="btn btn-sm" id="btnLoadMore" style="display: none;">Tải thêm 100 dòng</button>
+          <button type="button" class="btn btn-sm" id="btnLoadMore" style="display: none;">Tải thêm 100 dòng</button>
         </div>
       </div>
     </section>
@@ -771,13 +859,13 @@
       <div class="modal-header">
         <div class="modal-title">
           <span id="editModalTitle">Thêm / Cập nhật thiết bị</span>
-          <button class="info-btn" data-hint="Nhập đầy đủ các thông tin thiết bị. Nếu mã KKS đã tồn tại trên Google Sheets, hệ thống sẽ tự động cập nhật thông tin mới." title="Ghi chú">i</button>
+          <button type="button" class="info-btn" data-hint="Nhập đầy đủ các thông tin thiết bị. Nếu mã KKS đã tồn tại trên Google Sheets, hệ thống sẽ tự động cập nhật thông tin mới." title="Ghi chú">i</button>
         </div>
       </div>
 
       <div class="form-grid-2">
         <div class="field-group">
-          <label class="field-label">Mã KKS *</label>
+          <label class="field-label">Mã KKS <span class="req-star">*</span></label>
           <input type="text" id="editKks" class="input-glass" placeholder="VD: 10HAC10AA101" autocomplete="off" />
         </div>
         <div class="field-group">
@@ -798,13 +886,34 @@
       </div>
 
       <div class="field-group">
-        <label class="field-label">Vị trí thiết bị + Mô tả chi tiết vị trí</label>
+        <label class="field-label">
+          <span>Vị trí thiết bị + Mô tả chi tiết vị trí</span>
+          <button type="button" class="info-btn" data-hint="Hãy thêm Cao độ/Tọa độ thiết bị nếu bạn biết, Cảm ơn" title="Ghi chú vị trí và cao độ">i</button>
+        </label>
         <textarea id="editLocation" class="textarea-glass" rows="3" placeholder="VD: Nhà lò hơi, cao độ +18.5m, trục B-C, gần cụm bơm cấp A"></textarea>
       </div>
 
+      <div class="required-footnote">
+        <span class="req-star">*</span>
+        <span>: Trường thông tin bắt buộc nhập</span>
+      </div>
+
       <div class="modal-actions">
-        <button class="btn btn-primary" id="btnSaveEquipment">Lưu lên Google Sheets</button>
-        <button class="btn" data-close="modalEdit">Đóng</button>
+        <button type="button" class="btn btn-primary" id="btnRequestSaveEquipment">Lưu</button>
+        <button type="button" class="btn" data-close="modalEdit">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XÁC NHẬN LƯU 2 BƯỚC -->
+  <div class="modal-backdrop confirm-layer" id="modalConfirmSave">
+    <div class="glass-panel modal-box confirm-box">
+      <div style="font-size: 0.98rem; font-weight: 700; line-height: 1.45;">
+        Bạn xác nhận thông tin đúng chưa, lưu lại nhé?
+      </div>
+      <div style="display: flex; align-items: center; justify-content: center; gap: 18px;">
+        <button type="button" class="btn btn-primary btn-icon-sq" id="btnConfirmSaveYes" title="Đồng ý lưu">✓</button>
+        <button type="button" class="btn btn-danger btn-icon-sq" id="btnConfirmSaveNo" title="Không lưu">✕</button>
       </div>
     </div>
   </div>
@@ -815,7 +924,7 @@
       <div class="modal-header">
         <div class="modal-title">
           <span>Nhập danh mục KKS & Tên thiết bị (Excel / Word / TXT / Paste)</span>
-          <button class="info-btn" data-hint="Hỗ trợ chọn tệp .xlsx, .xls, .csv, .docx, .txt hoặc dán trực tiếp danh sách từ bảng/văn bản. Hệ thống tự tách mã KKS, kiểm tra trùng lặp và cho xem trước trước khi ghi." title="Ghi chú">i</button>
+          <button type="button" class="info-btn" data-hint="Hỗ trợ chọn tệp .xlsx, .xls, .csv, .docx, .txt hoặc dán trực tiếp danh sách từ bảng/văn bản. Hệ thống tự tách mã KKS, kiểm tra trùng lặp và cho xem trước trước khi ghi." title="Ghi chú">i</button>
         </div>
       </div>
 
@@ -840,11 +949,11 @@
       </div>
 
       <div style="display: flex; gap: 8px; flex-wrap: wrap;">
-        <button class="btn" id="btnParsePreview">Phân tích & Xem trước</button>
+        <button type="button" class="btn" id="btnParsePreview">Phân tích & Xem trước</button>
         <span id="importStatsText" style="font-size: 0.82rem; color: var(--text-sub); align-self: center;"></span>
       </div>
 
-      <div class="table-scroll" style="max-height: 240px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 14px;">
+      <div class="table-scroll" style="max-height: 240px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px;">
         <table style="min-width: 680px;">
           <thead>
             <tr>
@@ -867,8 +976,8 @@
       </div>
 
       <div class="modal-actions">
-        <button class="btn btn-primary" id="btnCommitImport">Đẩy dữ liệu lên Google Sheets</button>
-        <button class="btn" data-close="modalImport">Đóng</button>
+        <button type="button" class="btn btn-primary" id="btnCommitImport">Đẩy dữ liệu lên Google Sheets</button>
+        <button type="button" class="btn" data-close="modalImport">Đóng</button>
       </div>
     </div>
   </div>
@@ -944,12 +1053,12 @@
       <div class="modal-header">
         <div class="modal-title">
           <span>Thống kê Thiết bị theo Khu vực</span>
-          <button class="info-btn" data-hint="Thống kê tính trực tiếp từ bộ chỉ mục cục bộ và đồng bộ với các hàm f(x) trên tab Stats_FX của Google Sheets." title="Ghi chú">i</button>
+          <button type="button" class="info-btn" data-hint="Thống kê tính trực tiếp từ bộ chỉ mục cục bộ và đồng bộ với các hàm f(x) trên tab Stats_FX của Google Sheets." title="Ghi chú">i</button>
         </div>
       </div>
       <div id="statsContent" style="display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem;"></div>
       <div class="modal-actions">
-        <button class="btn" data-close="modalStats">Đóng</button>
+        <button type="button" class="btn" data-close="modalStats">Đóng</button>
       </div>
     </div>
   </div>
@@ -960,12 +1069,12 @@
       <div class="modal-header">
         <div class="modal-title">
           <span>Chọn tông màu ánh phản chiếu Liquid Glass</span>
-          <button class="info-btn" data-hint="Thay đổi tông màu kính mờ độc lập hoàn toàn với lõi dữ liệu và bộ tìm kiếm." title="Ghi chú">i</button>
+          <button type="button" class="info-btn" data-hint="Thay đổi tông màu kính mờ độc lập hoàn toàn với lõi dữ liệu và bộ tìm kiếm." title="Ghi chú">i</button>
         </div>
       </div>
       <div class="theme-grid" id="themeGrid"></div>
       <div class="modal-actions">
-        <button class="btn" data-close="modalTheme">Đóng</button>
+        <button type="button" class="btn" data-close="modalTheme">Đóng</button>
       </div>
     </div>
   </div>
@@ -983,7 +1092,7 @@
         <div>• <strong style="color: var(--text-main);">Bảo mật hệ thống:</strong> Phần <strong>Phân Quyền</strong> (link Google Sheets, API Token) được khóa bằng mật khẩu Quản trị viên.</div>
       </div>
       <div class="modal-actions">
-        <button class="btn" data-close="modalHelp">Đóng</button>
+        <button type="button" class="btn" data-close="modalHelp">Đóng</button>
       </div>
     </div>
   </div>
@@ -993,10 +1102,10 @@
   <script>
     class AppConfig {
       constructor() {
-        this.storageKey = 'qt1_tpp_config_v7';
-        this.securityEpoch = 6;
+        this.storageKey = 'qt1_tpp_config_v8';
+        this.securityEpoch = 7;
         this.defaults = {
-          securityEpoch: 6,
+          securityEpoch: 7,
           apiUrl: 'https://script.google.com/macros/s/AKfycbzBQ7KYjXQb3kR8DOIt9b_bv99XKn8tx6GWHapjyyCevhR0dA76OhIoYBx-cG_QCk2E/exec',
           apiToken: 'QT1_TPP_INTERNAL_2026',
           sheetUrl: 'https://docs.google.com/spreadsheets/d/1MThqHy04aD27G9lk054Ykq5997dnWpkGsuBTpaREmnk/edit?usp=sharing',
@@ -1009,7 +1118,7 @@
 
       load() {
         try {
-          ['v1', 'v2', 'v3', 'v4', 'v5', 'v6'].forEach(v => localStorage.removeItem('qt1_tpp_config_' + v));
+          ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7'].forEach(v => localStorage.removeItem('qt1_tpp_config_' + v));
 
           const raw = localStorage.getItem(this.storageKey);
           if (!raw) {
@@ -1383,12 +1492,12 @@
       constructor(config) {
         this.config = config;
         this.themes = [
-          { id: 'ocean', name: 'Ánh Xanh Dương', swatch: '#66b3ff', base: '#081326', end: '#0d1f3c', o1: 'rgba(56, 152, 255, 0.44)', o2: 'rgba(20, 210, 190, 0.34)', o3: 'rgba(110, 135, 255, 0.30)', accent: '#66b3ff', soft: 'rgba(77, 163, 255, 0.26)', border: 'rgba(165, 212, 255, 0.65)' },
-          { id: 'emerald', name: 'Ánh Xanh Ngọc', swatch: '#34e0c8', base: '#061a1c', end: '#0b292c', o1: 'rgba(20, 196, 178, 0.42)', o2: 'rgba(56, 189, 248, 0.30)', o3: 'rgba(16, 185, 129, 0.28)', accent: '#34e0c8', soft: 'rgba(45, 212, 191, 0.24)', border: 'rgba(130, 242, 224, 0.62)' },
-          { id: 'violet', name: 'Ánh Tím Pha Lê', swatch: '#b69cff', base: '#120c26', end: '#1d143d', o1: 'rgba(145, 98, 255, 0.44)', o2: 'rgba(68, 138, 255, 0.30)', o3: 'rgba(216, 115, 255, 0.28)', accent: '#b69cff', soft: 'rgba(167, 139, 250, 0.26)', border: 'rgba(210, 196, 255, 0.62)' },
-          { id: 'amber', name: 'Ánh Vàng Hổ Phách', swatch: '#ffca42', base: '#1a1207', end: '#291d0c', o1: 'rgba(245, 166, 24, 0.40)', o2: 'rgba(234, 98, 28, 0.28)', o3: 'rgba(251, 191, 36, 0.26)', accent: '#ffca42', soft: 'rgba(251, 191, 36, 0.24)', border: 'rgba(253, 228, 115, 0.60)' },
-          { id: 'rose', name: 'Ánh Hồng Đỏ', swatch: '#ff8095', base: '#1d0b14', end: '#2e1220', o1: 'rgba(244, 72, 104, 0.42)', o2: 'rgba(176, 92, 255, 0.28)', o3: 'rgba(251, 113, 133, 0.28)', accent: '#ff8095', soft: 'rgba(251, 113, 133, 0.24)', border: 'rgba(253, 175, 188, 0.62)' },
-          { id: 'crystal', name: 'Pha Lê Trắng', swatch: '#edf2f7', base: '#0d1420', end: '#162133', o1: 'rgba(226, 232, 240, 0.32)', o2: 'rgba(148, 175, 210, 0.26)', o3: 'rgba(255, 255, 255, 0.22)', accent: '#edf2f7', soft: 'rgba(226, 232, 240, 0.22)', border: 'rgba(248, 250, 252, 0.58)' }
+          { id: 'ocean', name: 'Ánh Xanh Dương', swatch: '#7ab4ff', base: '#0a1222', end: '#141733', o1: 'rgba(88, 138, 255, 0.34)', o2: 'rgba(168, 92, 245, 0.24)', o3: 'rgba(32, 188, 198, 0.20)', accent: '#7ab4ff', soft: 'rgba(122, 180, 255, 0.20)', border: 'rgba(180, 214, 255, 0.52)' },
+          { id: 'emerald', name: 'Ánh Xanh Ngọc', swatch: '#34e0c8', base: '#07171a', end: '#0e242b', o1: 'rgba(20, 196, 178, 0.34)', o2: 'rgba(56, 189, 248, 0.24)', o3: 'rgba(125, 92, 245, 0.20)', accent: '#34e0c8', soft: 'rgba(52, 224, 200, 0.20)', border: 'rgba(130, 242, 224, 0.52)' },
+          { id: 'violet', name: 'Ánh Tím Pha Lê', swatch: '#b69cff', base: '#120c26', end: '#1d143d', o1: 'rgba(145, 98, 255, 0.36)', o2: 'rgba(68, 138, 255, 0.24)', o3: 'rgba(216, 115, 255, 0.22)', accent: '#b69cff', soft: 'rgba(182, 156, 255, 0.22)', border: 'rgba(210, 196, 255, 0.52)' },
+          { id: 'amber', name: 'Ánh Vàng Hổ Phách', swatch: '#ffca42', base: '#161009', end: '#241914', o1: 'rgba(245, 166, 24, 0.32)', o2: 'rgba(185, 85, 145, 0.22)', o3: 'rgba(251, 191, 36, 0.20)', accent: '#ffca42', soft: 'rgba(255, 202, 66, 0.20)', border: 'rgba(253, 228, 115, 0.50)' },
+          { id: 'rose', name: 'Ánh Hồng Đỏ', swatch: '#ff8095', base: '#190b15', end: '#281124', o1: 'rgba(244, 72, 104, 0.34)', o2: 'rgba(155, 88, 245, 0.24)', o3: 'rgba(251, 113, 133, 0.22)', accent: '#ff8095', soft: 'rgba(255, 128, 149, 0.20)', border: 'rgba(253, 175, 188, 0.52)' },
+          { id: 'crystal', name: 'Pha Lê Trắng', swatch: '#edf2f7', base: '#0d1420', end: '#162033', o1: 'rgba(226, 232, 240, 0.24)', o2: 'rgba(148, 175, 210, 0.20)', o3: 'rgba(168, 130, 245, 0.18)', accent: '#edf2f7', soft: 'rgba(226, 232, 240, 0.18)', border: 'rgba(248, 250, 252, 0.48)' }
         ];
         this.apply(this.config.get('themeId'));
       }
@@ -1419,11 +1528,13 @@
         this.currentMatches = [];
         this.visibleCount = 100;
         this.parsedImportItems = [];
+        this.pendingEquipmentToSave = null;
         this.searchDebounce = null;
         this.deferredPrompt = null;
       }
 
       async init() {
+        this.setRibbonCollapsed(true);
         this.registerPwa();
         this.bindEvents();
         this.renderThemeGrid();
@@ -1434,6 +1545,24 @@
         this.runSearch();
 
         await this.syncData(false);
+      }
+
+      setRibbonCollapsed(collapsed) {
+        const bar = document.getElementById('ribbonBar');
+        const btn = document.getElementById('btnToggleRibbon');
+        const label = document.getElementById('toggleRibbonLabel');
+        const arrow = document.getElementById('toggleRibbonArrow');
+        if (!bar || !btn || !label || !arrow) return;
+
+        bar.classList.toggle('collapsed', collapsed);
+        btn.setAttribute('aria-expanded', String(!collapsed));
+        if (collapsed) {
+          label.textContent = 'Mở rộng';
+          arrow.textContent = '⌄';
+        } else {
+          label.textContent = 'Thu gọn';
+          arrow.textContent = '⌃';
+        }
       }
 
       registerPwa() {
@@ -1585,7 +1714,7 @@
             <td>${this.escapeHtml(item.nameVi)}</td>
             <td>${this.escapeHtml(item.locationDetail)}</td>
             <td>${item.area ? `<span class="area-tag">${this.escapeHtml(item.area)}</span>` : ''}</td>
-            ${canWrite ? `<td><button class="btn btn-sm" data-edit-kks="${this.escapeHtml(item.kks)}">Sửa</button></td>` : ''}
+            ${canWrite ? `<td><button type="button" class="btn btn-sm" data-edit-kks="${this.escapeHtml(item.kks)}">Sửa</button></td>` : ''}
           </tr>
         `).join('');
 
@@ -1624,10 +1753,12 @@
         document.getElementById('editNameEn').value = existing ? existing.nameEn : '';
         document.getElementById('editNameVi').value = existing ? existing.nameVi : '';
         document.getElementById('editLocation').value = existing ? existing.locationDetail : '';
+        this.pendingEquipmentToSave = null;
+        this.closeModal('modalConfirmSave');
         this.openModal('modalEdit');
       }
 
-      async saveSingleEquipment() {
+      requestSaveEquipment() {
         if (!this.perm.canWrite()) return;
         const eq = new Equipment({
           kks: document.getElementById('editKks').value,
@@ -1642,10 +1773,20 @@
           return;
         }
 
+        this.pendingEquipmentToSave = eq;
+        this.openModal('modalConfirmSave');
+      }
+
+      async confirmSaveEquipment() {
+        const eq = this.pendingEquipmentToSave;
+        this.closeModal('modalConfirmSave');
+        if (!eq || !this.perm.canWrite()) return;
+
         try {
           this.setStatus('busy', 'Đang lưu lên Google Sheets...');
           await this.api.upsertRecords([eq], 'overwrite');
           await this.store.upsertMany([eq], false);
+          this.pendingEquipmentToSave = null;
           this.refreshAreaDropdown();
           this.runSearch();
           this.closeModal('modalEdit');
@@ -1742,7 +1883,7 @@
 
         const pct = total > 0 ? ((withLocation / total) * 100).toFixed(1) : '0.0';
         let html = `
-          <div style="padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.18);">
+          <div style="padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.16);">
             <strong>Tổng số thiết bị trong chỉ mục:</strong> ${total.toLocaleString()} • <strong>Đã có mô tả vị trí:</strong> ${withLocation.toLocaleString()} (${pct}%)
           </div>
         `;
@@ -1760,7 +1901,7 @@
         const grid = document.getElementById('themeGrid');
         const activeId = this.config.get('themeId');
         grid.innerHTML = this.theme.themes.map(t => `
-          <button class="theme-chip ${t.id === activeId ? 'active' : ''}" data-theme-id="${t.id}">
+          <button type="button" class="theme-chip ${t.id === activeId ? 'active' : ''}" data-theme-id="${t.id}">
             <span class="swatch" style="background:${t.swatch}; color:${t.swatch};"></span>
             <span>${t.name}</span>
           </button>
@@ -1768,6 +1909,15 @@
       }
 
       bindEvents() {
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            this.setRibbonCollapsed(true);
+          }
+        });
+        window.addEventListener('pagehide', () => {
+          this.setRibbonCollapsed(true);
+        });
+
         document.getElementById('btnInstallPwa').addEventListener('click', async () => {
           if (!this.deferredPrompt) return;
           this.deferredPrompt.prompt();
@@ -1776,10 +1926,9 @@
           document.getElementById('btnInstallPwa').style.display = 'none';
         });
 
-        document.getElementById('btnToggleRibbon').addEventListener('click', (e) => {
-          const bar = document.getElementById('ribbonBar');
-          const collapsed = bar.classList.toggle('collapsed');
-          e.target.textContent = collapsed ? 'Mở công cụ' : 'Thu gọn công cụ';
+        document.getElementById('btnToggleRibbon').addEventListener('click', () => {
+          const isCollapsed = document.getElementById('ribbonBar').classList.contains('collapsed');
+          this.setRibbonCollapsed(!isCollapsed);
         });
 
         document.getElementById('searchInput').addEventListener('input', () => {
@@ -1804,7 +1953,12 @@
         document.getElementById('btnSyncDelta').addEventListener('click', () => this.syncData(false));
         document.getElementById('btnSyncFull').addEventListener('click', () => this.syncData(true));
         document.getElementById('btnOpenAdd').addEventListener('click', () => this.openEditModal(''));
-        document.getElementById('btnSaveEquipment').addEventListener('click', () => this.saveSingleEquipment());
+        document.getElementById('btnRequestSaveEquipment').addEventListener('click', () => this.requestSaveEquipment());
+        document.getElementById('btnConfirmSaveYes').addEventListener('click', () => this.confirmSaveEquipment());
+        document.getElementById('btnConfirmSaveNo').addEventListener('click', () => {
+          this.pendingEquipmentToSave = null;
+          this.closeModal('modalConfirmSave');
+        });
 
         document.getElementById('btnOpenImport').addEventListener('click', () => {
           if (!this.perm.canWrite()) {
