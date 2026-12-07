@@ -36,6 +36,7 @@
       --radius-lg: 22px;
       --radius-md: 14px;
       --radius-sm: 10px;
+      --font-system-stack: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
     }
 
     * {
@@ -43,11 +44,14 @@
       -webkit-tap-highlight-color: transparent;
     }
 
+    html, body, button, input, select, textarea, table {
+      font-family: var(--font-system-stack);
+    }
+
     html, body {
       margin: 0;
       padding: 0;
       min-height: 100%;
-      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
       color: var(--text-main);
       background: linear-gradient(180deg, var(--bg-base) 0%, var(--bg-grad-end) 55%, var(--bg-base) 100%);
       overflow-x: hidden;
@@ -499,9 +503,9 @@
 
     .kks-badge {
       display: inline-block;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-weight: 700;
       font-size: 0.83rem;
+      letter-spacing: 0.02em;
       padding: 4px 9px;
       border-radius: 9px;
       background: linear-gradient(180deg, var(--accent-soft) 0%, rgba(255, 255, 255, 0.07) 100%);
@@ -1102,10 +1106,10 @@
   <script>
     class AppConfig {
       constructor() {
-        this.storageKey = 'qt1_tpp_config_v8';
-        this.securityEpoch = 7;
+        this.storageKey = 'qt1_tpp_config_v9';
+        this.securityEpoch = 8;
         this.defaults = {
-          securityEpoch: 7,
+          securityEpoch: 8,
           apiUrl: 'https://script.google.com/macros/s/AKfycbzBQ7KYjXQb3kR8DOIt9b_bv99XKn8tx6GWHapjyyCevhR0dA76OhIoYBx-cG_QCk2E/exec',
           apiToken: 'QT1_TPP_INTERNAL_2026',
           sheetUrl: 'https://docs.google.com/spreadsheets/d/1MThqHy04aD27G9lk054Ykq5997dnWpkGsuBTpaREmnk/edit?usp=sharing',
@@ -1118,7 +1122,7 @@
 
       load() {
         try {
-          ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7'].forEach(v => localStorage.removeItem('qt1_tpp_config_' + v));
+          ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8'].forEach(v => localStorage.removeItem('qt1_tpp_config_' + v));
 
           const raw = localStorage.getItem(this.storageKey);
           if (!raw) {
@@ -1830,7 +1834,7 @@
             return `
               <tr>
                 <td>${isDup ? '<span style="color: var(--warning); font-weight: 700;">Trùng KKS</span>' : '<span style="color: var(--success); font-weight: 700;">Mới</span>'}</td>
-                <td><code>${this.escapeHtml(it.kks)}</code></td>
+                <td><strong>${this.escapeHtml(it.kks)}</strong></td>
                 <td>${this.escapeHtml(it.nameEn)}</td>
                 <td>${this.escapeHtml(it.nameVi)}</td>
                 <td>${this.escapeHtml(it.locationDetail)}</td>
