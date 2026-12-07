@@ -297,9 +297,23 @@
     }
 
     .chevron-glyph {
-      font-size: 0.92rem;
-      line-height: 1;
-      opacity: 0.92;
+      width: 14px;
+      height: 14px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .chevron-glyph svg {
+      width: 12px;
+      height: 12px;
+      display: block;
+    }
+
+    .chevron-glyph.rotated {
+      transform: rotate(180deg);
     }
 
     .info-btn {
@@ -438,11 +452,18 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      flex-wrap: wrap;
       gap: 8px;
       font-size: 0.79rem;
       color: var(--text-sub);
       font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    #searchSummary {
+      overflow: hidden;
+      text-overflow: ellipsis;
     }
 
     .table-card {
@@ -684,6 +705,63 @@
       background: var(--accent-soft);
     }
 
+    .theme-mix-chip {
+      padding: 10px 12px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.07);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .theme-mix-chip:active {
+      transform: scale(0.96);
+    }
+
+    .theme-mix-chip.active {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .mix-switch-track {
+      width: 34px;
+      height: 18px;
+      border-radius: 999px;
+      background: rgba(8, 13, 24, 0.65);
+      border: 1px solid rgba(255, 255, 255, 0.26);
+      padding: 2px;
+      display: flex;
+      align-items: center;
+      transition: background 0.2s ease, border-color 0.2s ease;
+      flex-shrink: 0;
+    }
+
+    .theme-mix-chip.active .mix-switch-track {
+      background: rgba(255, 255, 255, 0.28);
+      border-color: var(--accent-border);
+    }
+
+    .mix-switch-thumb {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffffff;
+      transform: translateX(0);
+      transition: transform 0.2s ease;
+    }
+
+    .theme-mix-chip.active .mix-switch-thumb {
+      transform: translateX(16px);
+    }
+
     .swatch {
       width: 16px;
       height: 16px;
@@ -766,7 +844,7 @@
           </div>
           <button type="button" class="btn btn-sm" id="btnToggleRibbon" aria-expanded="false">
             <span id="toggleRibbonLabel">Mở rộng</span>
-            <span class="chevron-glyph" id="toggleRibbonArrow">⌄</span>
+            <span class="chevron-glyph" id="toggleRibbonArrow" aria-hidden="true"><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 6.2L8 10.2L12 6.2"/></svg></span>
           </button>
         </div>
       </div>
@@ -813,7 +891,6 @@
 
       <div class="meta-strip">
         <span id="searchSummary">Đang khởi tạo bộ chỉ mục...</span>
-        <span id="perfMetrics">0 ms • 0 thiết bị trong bộ nhớ</span>
       </div>
     </section>
 
@@ -1017,7 +1094,20 @@
           </div>
         </div>
         <div style="display: flex; gap: 8px; align-items: center;" id="unlockControls">
-          <input type="password" id="adminUnlockPass" class="input-glass" style="width: 170px; padding: 7px 10px;" placeholder="Mật khẩu Admin" autocomplete="new-password" />
+          <input
+            type="password"
+            id="adminUnlockPass"
+            class="input-glass"
+            style="width: 170px; padding: 7px 10px;"
+            placeholder="Mật khẩu Admin"
+            autocomplete="off"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            data-lpignore="true"
+            data-bwignore="true"
+            data-form-type="other"
+          />
           <button type="button" class="btn btn-primary btn-sm" id="btnUnlockAdmin">Mở khóa</button>
         </div>
         <button type="button" class="btn btn-danger btn-sm" id="btnLockAdmin" style="display: none;">Khóa lại cấu hình</button>
@@ -1128,7 +1218,8 @@
           sheetUrl: 'https://docs.google.com/spreadsheets/d/1MThqHy04aD27G9lk054Ykq5997dnWpkGsuBTpaREmnk/edit?usp=sharing',
           role: 'editor',
           adminPass: 'QT1@2026',
-          themeId: 'ocean'
+          themeId: 'ocean',
+          autoMixColor: false
         };
         this.state = this.load();
       }
@@ -1519,7 +1610,7 @@
         this.apply(this.config.get('themeId'));
       }
 
-      apply(themeId) {
+      apply(themeId, persist = true) {
         const t = this.themes.find(x => x.id === themeId) || this.themes[0];
         const root = document.documentElement.style;
         root.setProperty('--bg-base', t.base);
@@ -1530,7 +1621,16 @@
         root.setProperty('--accent', t.accent);
         root.setProperty('--accent-soft', t.soft);
         root.setProperty('--accent-border', t.border);
-        this.config.save({ themeId: t.id });
+        if (persist) {
+          this.config.save({ themeId: t.id });
+        }
+      }
+
+      pickNextRandomThemeId(currentId) {
+        const candidates = this.themes.filter(t => t.id !== currentId);
+        const pool = candidates.length > 0 ? candidates : this.themes;
+        const idx = Math.floor(Math.random() * pool.length);
+        return pool[idx].id;
       }
     }
 
@@ -1548,6 +1648,7 @@
         this.pendingEquipmentToSave = null;
         this.searchDebounce = null;
         this.deferredPrompt = null;
+        this.autoMixTimer = null;
       }
 
       async init() {
@@ -1555,6 +1656,7 @@
         this.registerPwa();
         this.bindEvents();
         this.renderThemeGrid();
+        this.syncAutoMixTimer();
         this.applyRolePermissions();
 
         await this.store.loadAllIntoRam();
@@ -1575,10 +1677,10 @@
         btn.setAttribute('aria-expanded', String(!collapsed));
         if (collapsed) {
           label.textContent = 'Mở rộng';
-          arrow.textContent = '⌄';
+          arrow.classList.remove('rotated');
         } else {
           label.textContent = 'Thu gọn';
-          arrow.textContent = '⌃';
+          arrow.classList.add('rotated');
         }
       }
 
@@ -1736,12 +1838,9 @@
         this.currentMatches = items;
         this.visibleCount = 100;
 
+        const totalCount = this.store.ramRecords.length;
         document.getElementById('searchSummary').textContent =
-          query || area
-            ? `Tìm thấy ${items.length.toLocaleString()} kết quả phù hợp`
-            : `Hiển thị danh mục thiết bị toàn nhà máy`;
-        document.getElementById('perfMetrics').textContent =
-          `${elapsedMs} ms • ${this.store.ramRecords.length.toLocaleString()} thiết bị trong chỉ mục`;
+          `Tìm thấy: ${items.length.toLocaleString()}/${totalCount.toLocaleString()} thiết bị phù hợp • ${elapsedMs}ms`;
 
         this.renderTable();
       }
@@ -1998,15 +2097,54 @@
         document.getElementById('statsContent').innerHTML = html;
       }
 
+      syncAutoMixTimer() {
+        clearInterval(this.autoMixTimer);
+        this.autoMixTimer = null;
+        if (Boolean(this.config.get('autoMixColor'))) {
+          this.autoMixTimer = setInterval(() => {
+            if (document.hidden) return;
+            const currentId = this.config.get('themeId');
+            const nextId = this.theme.pickNextRandomThemeId(currentId);
+            this.theme.apply(nextId, true);
+            this.renderThemeGrid();
+          }, 60000);
+        }
+      }
+
+      toggleAutoMixColor() {
+        const nextVal = !Boolean(this.config.get('autoMixColor'));
+        this.config.save({ autoMixColor: nextVal });
+        this.syncAutoMixTimer();
+        if (nextVal) {
+          const nextId = this.theme.pickNextRandomThemeId(this.config.get('themeId'));
+          this.theme.apply(nextId, true);
+        }
+        this.renderThemeGrid();
+        this.toast(nextVal ? 'Đã bật tự động trộn màu mỗi 1 phút' : 'Đã tắt tự động trộn màu');
+      }
+
       renderThemeGrid() {
         const grid = document.getElementById('themeGrid');
         const activeId = this.config.get('themeId');
-        grid.innerHTML = this.theme.themes.map(t => `
+        const autoMix = Boolean(this.config.get('autoMixColor'));
+        const chipsHtml = this.theme.themes.map(t => `
           <button type="button" class="theme-chip ${t.id === activeId ? 'active' : ''}" data-theme-id="${t.id}">
             <span class="swatch" style="background:${t.swatch}; color:${t.swatch};"></span>
             <span>${t.name}</span>
           </button>
         `).join('');
+
+        const mixChipHtml = `
+          <button type="button" class="theme-mix-chip ${autoMix ? 'active' : ''}" id="btnToggleAutoMix" title="Tự động đổi màu ngẫu nhiên mỗi 1 phút">
+            <span style="display: inline-flex; align-items: center; gap: 6px; min-width: 0;">
+              <span style="font-size: 0.76rem; font-weight: 700; color: var(--accent);">1p</span>
+              <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">Trộn màu</span>
+            </span>
+            <span class="mix-switch-track"><span class="mix-switch-thumb"></span></span>
+          </button>
+        `;
+
+        grid.innerHTML = chipsHtml + mixChipHtml;
       }
 
       bindEvents() {
@@ -2203,9 +2341,14 @@
         document.getElementById('btnHelpMain').addEventListener('click', () => this.openModal('modalHelp'));
 
         document.getElementById('themeGrid').addEventListener('click', (e) => {
+          const mixBtn = e.target.closest('#btnToggleAutoMix');
+          if (mixBtn) {
+            this.toggleAutoMixColor();
+            return;
+          }
           const chip = e.target.closest('[data-theme-id]');
           if (!chip) return;
-          this.theme.apply(chip.dataset.themeId);
+          this.theme.apply(chip.dataset.themeId, true);
           this.renderThemeGrid();
         });
 
