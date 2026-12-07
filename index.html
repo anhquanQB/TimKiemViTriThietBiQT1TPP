@@ -429,6 +429,46 @@
       display: block;
     }
 
+    .app-splash-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 95;
+      background: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      opacity: 1;
+      transition: opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1), visibility 0.36s ease;
+    }
+
+    .app-splash-screen.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .app-splash-frame {
+      width: 112px;
+      height: 112px;
+      padding: 6px;
+      border-radius: 26px;
+      background: #ffffff;
+      border: 2.5px solid #4a78b8;
+      box-shadow: 0 12px 28px rgba(18, 42, 78, 0.14);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .app-splash-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 20px;
+      display: block;
+    }
+
     .transition-fx-layer {
       position: fixed;
       inset: 0;
@@ -886,22 +926,72 @@
       font-size: 0.84rem;
     }
 
-    .modal-inline-note {
+    .note-popup-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 75;
+      background: rgba(4, 9, 20, 0.36);
+      backdrop-filter: blur(10px) saturate(140%);
+      -webkit-backdrop-filter: blur(10px) saturate(140%);
       display: none;
-      padding: 9px 12px;
-      border-radius: 14px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--accent-border);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
-      color: var(--text-main);
-      font-size: 0.76rem;
-      line-height: 1.4;
-      font-weight: 500;
-      width: 100%;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: calc(env(safe-area-inset-top, 0px) + 12px);
+      padding-left: 14px;
+      padding-right: 14px;
+      padding-bottom: 14px;
     }
 
-    .modal-inline-note.show {
-      display: block;
+    .note-popup-backdrop.open {
+      display: flex;
+    }
+
+    .note-popup-box {
+      width: 100%;
+      max-width: 520px;
+      padding: 13px 15px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      background: var(--glass-modal);
+      backdrop-filter: blur(34px) saturate(185%);
+      -webkit-backdrop-filter: blur(34px) saturate(185%);
+      border-top: 1px solid var(--glass-rim-top);
+      border-left: 1px solid var(--glass-rim-side);
+      border-right: 1px solid var(--glass-rim-side);
+      border-bottom: 1px solid var(--glass-rim-bottom);
+      border-radius: 20px;
+      box-shadow: 0 16px 36px rgba(2, 6, 18, 0.45), inset 0 1px 1px rgba(255, 255, 255, 0.24);
+      animation: springPop 0.2s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .note-popup-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding-bottom: 7px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .note-popup-title {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .note-popup-body {
+      font-size: 0.80rem;
+      line-height: 1.48;
+      color: var(--text-main);
+    }
+
+    .note-popup-actions {
+      display: flex;
+      justify-content: flex-end;
     }
 
     .toast {
@@ -931,6 +1021,15 @@
   </style>
 </head>
 <body>
+  <div class="app-splash-screen" id="appSplashScreen" aria-hidden="true">
+    <div class="app-splash-frame">
+      <img
+        src="https://drive.google.com/thumbnail?id=1gOzRE0cis3Cjl3JfYSykunXBsmQfP4Ip&sz=w256"
+        alt="Logo QT1 TPP"
+      />
+    </div>
+  </div>
+
   <div class="liquid-backdrop" aria-hidden="true">
     <div class="liquid-orb orb-a"></div>
     <div class="liquid-orb orb-b"></div>
@@ -977,6 +1076,7 @@
         <button type="button" class="btn" id="btnOpenAdd">Thêm / Sửa thiết bị</button>
         <button type="button" class="btn" id="btnOpenImport">Nhập KKS (Excel / Word / TXT / Paste)</button>
         <button type="button" class="btn" id="btnOpenStats">Thống kê</button>
+        <button type="button" class="btn" id="btnOpenFeedback">Hộp góp ý</button>
         <button type="button" class="btn" id="btnOpenAdmin">Phân Quyền</button>
         <button type="button" class="btn" id="btnOpenTheme">Giao diện</button>
       </div>
@@ -1097,7 +1197,6 @@
         <span>: Trường thông tin bắt buộc nhập</span>
       </div>
 
-      <div class="modal-inline-note" role="status"></div>
       <div class="modal-actions">
         <button type="button" class="btn btn-primary" id="btnRequestSaveEquipment">Lưu</button>
         <button type="button" class="btn" data-close="modalEdit">Đóng</button>
@@ -1192,7 +1291,6 @@
         </table>
       </div>
 
-      <div class="modal-inline-note" role="status"></div>
       <div class="modal-actions">
         <button type="button" class="btn btn-primary" id="btnCommitImport">Đẩy dữ liệu lên Google Sheets</button>
         <button type="button" class="btn" data-close="modalImport">Đóng</button>
@@ -1270,7 +1368,6 @@
         </div>
       </div>
 
-      <div class="modal-inline-note" role="status"></div>
       <div class="modal-actions">
         <button type="button" class="btn" id="btnOpenSheetTab" style="display: none;">Mở Google Sheets</button>
         <button type="button" class="btn btn-primary" id="btnSaveConfig" style="display: none;">Lưu cấu hình & Đồng bộ</button>
@@ -1289,7 +1386,6 @@
         </div>
       </div>
       <div id="statsContent" style="display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem;"></div>
-      <div class="modal-inline-note" role="status"></div>
       <div class="modal-actions">
         <button type="button" class="btn" data-close="modalStats">Đóng</button>
       </div>
@@ -1306,9 +1402,50 @@
         </div>
       </div>
       <div class="theme-grid" id="themeGrid"></div>
-      <div class="modal-inline-note" role="status"></div>
       <div class="modal-actions">
         <button type="button" class="btn" data-close="modalTheme">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GÓP Ý ỨNG DỤNG -->
+  <div class="modal-backdrop" id="modalFeedback">
+    <div class="glass-panel modal-box" style="max-width: 560px;">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span>Góp ý ứng dụng</span>
+          <button type="button" class="info-btn" data-hint="Gửi góp ý sửa lỗi, bổ sung thiết bị/vị trí hoặc đề xuất tính năng. Nội dung sẽ tự động ghi vào tab Gop_Y_Ung_Dung trên Google Sheets." title="Ghi chú">i</button>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field-group">
+          <label class="field-label">Người gửi / Kíp</label>
+          <input type="text" id="fbSender" class="input-glass" placeholder="VD: Quân - Kíp A (không bắt buộc)" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Loại góp ý</label>
+          <select id="fbType" class="select-glass">
+            <option value="Bổ sung / Sửa vị trí thiết bị">Bổ sung / Sửa vị trí thiết bị</option>
+            <option value="Báo lỗi giao diện / Tìm kiếm">Báo lỗi giao diện / Tìm kiếm</option>
+            <option value="Đề xuất tính năng mới">Đề xuất tính năng mới</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Nội dung góp ý <span class="req-star">*</span></label>
+        <textarea id="fbContent" class="textarea-glass" rows="4" placeholder="Mô tả rõ khiếm khuyết, mã KKS hoặc tính năng cần sửa/bổ sung..."></textarea>
+      </div>
+
+      <div class="required-footnote">
+        <span class="req-star">*</span>
+        <span>: Trường thông tin bắt buộc nhập</span>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="btnSubmitFeedback">Gửi góp ý</button>
+        <button type="button" class="btn" data-close="modalFeedback">Đóng</button>
       </div>
     </div>
   </div>
@@ -1325,9 +1462,21 @@
         <div>• <strong style="color: var(--text-main);">Cập nhật nội dung thiết bị:</strong> Anh em có thể bấm nút Sửa ở từng dòng hoặc Thêm / Sửa thiết bị, Nhập KKS để bổ sung tên tiếng Việt, vị trí chi tiết và khu vực cho nhà máy, chú ý bổ sung Cao độ/Vị trí cụ thể cho dễ tìm.</div>
         <div>• <strong style="color: var(--text-main);">Copy nhanh mã KKS:</strong> Chạm trực tiếp vào ô mã KKS màu xanh trong bảng để sao chép vào bộ nhớ tạm.</div>
       </div>
-      <div class="modal-inline-note" role="status"></div>
       <div class="modal-actions">
         <button type="button" class="btn" data-close="modalHelp">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- POP-UP CHÚ THÍCH DÙNG CHUNG (HIỂN THỊ Ở ĐẦU MÀN HÌNH) -->
+  <div class="note-popup-backdrop" id="modalNotePopup">
+    <div class="note-popup-box" role="dialog" aria-modal="true" aria-labelledby="notePopupTitle">
+      <div class="note-popup-header">
+        <div class="note-popup-title" id="notePopupTitle">Ghi chú</div>
+      </div>
+      <div class="note-popup-body" id="notePopupBody"></div>
+      <div class="note-popup-actions">
+        <button type="button" class="btn btn-sm" id="btnCloseNotePopup">Đóng</button>
       </div>
     </div>
   </div>
@@ -1636,6 +1785,24 @@
         if (!json.ok) throw new Error(json.error || 'Lỗi ghi dữ liệu lên Google Sheets');
         return json.data;
       }
+
+      async submitFeedback(payload) {
+        const baseUrl = this.config.get('apiUrl');
+        const token = this.config.get('apiToken');
+        const res = await fetch(baseUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'feedback',
+            sheetName: 'Gop_Y_Ung_Dung',
+            token: token,
+            feedback: payload
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Lỗi gửi góp ý lên tab Gop_Y_Ung_Dung');
+        return json.data;
+      }
     }
 
     class BaseImportParser {
@@ -1843,8 +2010,18 @@
         await this.store.loadAllIntoRam();
         this.refreshAreaDropdown();
         this.runSearch();
+        this.hideSplashScreen();
 
         await this.syncData(false);
+      }
+
+      hideSplashScreen() {
+        const splash = document.getElementById('appSplashScreen');
+        if (!splash || splash.classList.contains('hidden')) return;
+        splash.classList.add('hidden');
+        setTimeout(() => {
+          if (splash && splash.parentNode) splash.remove();
+        }, 420);
       }
 
       setRibbonCollapsed(collapsed) {
@@ -2075,14 +2252,26 @@
         document.getElementById(id).classList.add('open');
       }
 
+      openNotePopup(text, title = 'Ghi chú') {
+        const box = document.getElementById('modalNotePopup');
+        const titleEl = document.getElementById('notePopupTitle');
+        const bodyEl = document.getElementById('notePopupBody');
+        if (!box || !bodyEl) return;
+        if (titleEl) titleEl.textContent = title;
+        bodyEl.textContent = text;
+        box.classList.add('open');
+      }
+
+      closeNotePopup() {
+        const box = document.getElementById('modalNotePopup');
+        if (box) box.classList.remove('open');
+      }
+
       closeModal(id) {
         const el = document.getElementById(id);
         if (!el) return;
         el.classList.remove('open');
-        el.querySelectorAll('.modal-inline-note').forEach(n => {
-          n.classList.remove('show');
-          n.textContent = '';
-        });
+        this.closeNotePopup();
       }
 
       openEditModal(kks = '') {
@@ -2282,6 +2471,44 @@
             </div>`;
         });
         document.getElementById('statsContent').innerHTML = html;
+      }
+
+      openFeedbackModal() {
+        document.getElementById('fbSender').value = '';
+        document.getElementById('fbType').selectedIndex = 0;
+        document.getElementById('fbContent').value = '';
+        this.openModal('modalFeedback');
+        setTimeout(() => document.getElementById('fbContent').focus(), 40);
+      }
+
+      async submitFeedback() {
+        const contentEl = document.getElementById('fbContent');
+        const senderEl = document.getElementById('fbSender');
+        const typeEl = document.getElementById('fbType');
+        const content = String(contentEl ? contentEl.value : '').trim();
+        if (!content) {
+          this.toast('Vui lòng nhập nội dung góp ý');
+          contentEl?.focus();
+          return;
+        }
+
+        const payload = {
+          sender: String(senderEl ? senderEl.value : '').trim() || 'Ẩn danh',
+          type: String(typeEl ? typeEl.value : 'Góp ý').trim(),
+          content: content,
+          submittedAt: new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' })
+        };
+
+        try {
+          this.setStatus('busy', 'Đang gửi góp ý...');
+          await this.api.submitFeedback(payload);
+          this.closeModal('modalFeedback');
+          this.setStatus('ok', `Đã đồng bộ (${this.store.ramRecords.length.toLocaleString()} thiết bị)`);
+          this.toast('Đã gửi góp ý vào tab Gop_Y_Ung_Dung');
+        } catch (err) {
+          this.setStatus('err', 'Lỗi gửi góp ý');
+          this.toast('Không gửi được góp ý: ' + err.message);
+        }
       }
 
       playTransitionEffect(fromThemeId, toThemeId, effectClass) {
@@ -2547,6 +2774,9 @@
           this.openModal('modalStats');
         });
 
+        document.getElementById('btnOpenFeedback').addEventListener('click', () => this.openFeedbackModal());
+        document.getElementById('btnSubmitFeedback').addEventListener('click', () => this.submitFeedback());
+
         document.getElementById('btnOpenTheme').addEventListener('click', () => this.openModal('modalTheme'));
         document.getElementById('btnHelpMain').addEventListener('click', () => this.openModal('modalHelp'));
 
@@ -2578,25 +2808,24 @@
         document.body.addEventListener('click', (e) => {
           const closeId = e.target.getAttribute('data-close');
           if (closeId) this.closeModal(closeId);
+          if (e.target.id === 'btnCloseNotePopup' || e.target.id === 'modalNotePopup') {
+            this.closeNotePopup();
+            return;
+          }
           const hintBtn = e.target.closest('[data-hint]');
           if (hintBtn) {
             const hint = hintBtn.getAttribute('data-hint');
-            const parentModalBox = hintBtn.closest('.modal-box');
-            if (parentModalBox) {
-              const noteEl = parentModalBox.querySelector('.modal-inline-note');
-              if (noteEl) {
-                const isSame = noteEl.classList.contains('show') && noteEl.textContent === hint;
-                if (isSame) {
-                  noteEl.classList.remove('show');
-                  noteEl.textContent = '';
-                } else {
-                  noteEl.textContent = hint;
-                  noteEl.classList.add('show');
-                }
-                return;
-              }
+            const labelEl = hintBtn.closest('.modal-title, .field-label');
+            let heading = 'Ghi chú';
+            if (labelEl) {
+              const rawText = Array.from(labelEl.childNodes)
+                .filter(n => n.nodeType === Node.TEXT_NODE || (n.nodeType === Node.ELEMENT_NODE && !n.classList.contains('info-btn')))
+                .map(n => n.textContent.trim())
+                .filter(Boolean)
+                .join(' ');
+              if (rawText) heading = `Ghi chú • ${rawText}`;
             }
-            this.toast(hint);
+            this.openNotePopup(hint, heading);
           }
         });
       }
