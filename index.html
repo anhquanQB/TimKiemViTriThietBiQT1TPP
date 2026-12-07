@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#0b172a" />
+  <meta name="theme-color" content="#091528" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="QT1 TPP" />
@@ -15,23 +15,27 @@
   <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
   <style>
     :root {
-      --bg-base: #071120;
-      --bg-glow-1: rgba(37, 137, 255, 0.28);
-      --bg-glow-2: rgba(14, 196, 181, 0.20);
-      --accent: #4da3ff;
-      --accent-soft: rgba(77, 163, 255, 0.22);
-      --accent-border: rgba(125, 190, 255, 0.55);
-      --glass-bg: rgba(16, 29, 52, 0.56);
-      --glass-card: rgba(255, 255, 255, 0.07);
-      --glass-border: rgba(255, 255, 255, 0.18);
-      --text-main: #f3f7ff;
-      --text-sub: #a8bddc;
-      --danger: #ff6b7a;
-      --success: #3ddc97;
-      --warning: #ffd166;
-      --radius-lg: 22px;
-      --radius-md: 14px;
-      --radius-sm: 10px;
+      --bg-base: #081326;
+      --bg-grad-end: #0d1f3c;
+      --orb-1: rgba(56, 152, 255, 0.44);
+      --orb-2: rgba(20, 210, 190, 0.34);
+      --orb-3: rgba(110, 135, 255, 0.30);
+      --accent: #66b3ff;
+      --accent-soft: rgba(77, 163, 255, 0.24);
+      --accent-border: rgba(165, 212, 255, 0.62);
+      --glass-surface: linear-gradient(145deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.05) 55%, rgba(255, 255, 255, 0.09) 100%);
+      --glass-modal: linear-gradient(155deg, rgba(22, 40, 72, 0.72) 0%, rgba(12, 24, 46, 0.66) 100%);
+      --glass-rim-top: rgba(255, 255, 255, 0.36);
+      --glass-rim-side: rgba(255, 255, 255, 0.18);
+      --glass-rim-bottom: rgba(255, 255, 255, 0.08);
+      --text-main: #f6f9ff;
+      --text-sub: #bdd0ec;
+      --danger: #ff7585;
+      --success: #45e6a2;
+      --warning: #ffd670;
+      --radius-lg: 26px;
+      --radius-md: 16px;
+      --radius-sm: 11px;
     }
 
     * {
@@ -43,39 +47,91 @@
       margin: 0;
       padding: 0;
       min-height: 100%;
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
       color: var(--text-main);
-      background-color: var(--bg-base);
-      background-image:
-        radial-gradient(circle at 15% 10%, var(--bg-glow-1), transparent 45%),
-        radial-gradient(circle at 85% 20%, var(--bg-glow-2), transparent 48%),
-        linear-gradient(180deg, #060e1b 0%, var(--bg-base) 100%);
-      background-attachment: fixed;
+      background: linear-gradient(160deg, var(--bg-base) 0%, var(--bg-grad-end) 100%);
+      overflow-x: hidden;
+    }
+
+    .liquid-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
+
+    .liquid-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(72px);
+      opacity: 0.9;
+      animation: liquidFloat 18s ease-in-out infinite alternate;
+    }
+
+    .liquid-orb.orb-a {
+      width: 460px;
+      height: 460px;
+      top: -110px;
+      left: -80px;
+      background: var(--orb-1);
+    }
+
+    .liquid-orb.orb-b {
+      width: 420px;
+      height: 420px;
+      top: 18%;
+      right: -100px;
+      background: var(--orb-2);
+      animation-delay: -6s;
+    }
+
+    .liquid-orb.orb-c {
+      width: 500px;
+      height: 500px;
+      bottom: -140px;
+      left: 24%;
+      background: var(--orb-3);
+      animation-delay: -11s;
+    }
+
+    @keyframes liquidFloat {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(26px, -18px, 0) scale(1.06); }
+      100% { transform: translate3d(-18px, 22px, 0) scale(0.96); }
     }
 
     .app-shell {
+      position: relative;
+      z-index: 1;
       max-width: 1380px;
       margin: 0 auto;
-      padding: env(safe-area-inset-top, 12px) 14px 28px;
+      padding: max(env(safe-area-inset-top, 12px), 12px) 14px 28px;
       display: flex;
       flex-direction: column;
-      gap: 12px;
+      gap: 13px;
     }
 
     .glass-panel {
-      background: var(--glass-bg);
-      backdrop-filter: blur(22px) saturate(140%);
-      -webkit-backdrop-filter: blur(22px) saturate(140%);
-      border: 1px solid var(--glass-border);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.16);
+      background: var(--glass-surface);
+      backdrop-filter: blur(28px) saturate(185%);
+      -webkit-backdrop-filter: blur(28px) saturate(185%);
+      border-top: 1px solid var(--glass-rim-top);
+      border-left: 1px solid var(--glass-rim-side);
+      border-right: 1px solid var(--glass-rim-side);
+      border-bottom: 1px solid var(--glass-rim-bottom);
+      box-shadow:
+        0 18px 40px rgba(3, 9, 22, 0.36),
+        inset 0 1px 1px rgba(255, 255, 255, 0.28),
+        inset 0 -1px 1px rgba(255, 255, 255, 0.06);
       border-radius: var(--radius-lg);
     }
 
     .topbar {
-      padding: 12px 16px;
+      padding: 13px 16px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 11px;
     }
 
     .topbar-row {
@@ -95,17 +151,17 @@
     .brand-logo {
       width: 44px;
       height: 44px;
-      border-radius: 12px;
+      border-radius: 13px;
       object-fit: cover;
-      border: 1px solid var(--accent-border);
-      box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
-      background: #0d274d;
+      border: 1px solid var(--glass-rim-top);
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+      background: rgba(13, 39, 77, 0.6);
     }
 
     .brand-title {
       font-size: 1.08rem;
       font-weight: 700;
-      letter-spacing: -0.01em;
+      letter-spacing: -0.015em;
       display: flex;
       align-items: center;
       gap: 8px;
@@ -114,14 +170,17 @@
     .status-pill {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 11px;
+      gap: 7px;
+      padding: 6px 12px;
       border-radius: 999px;
       font-size: 0.78rem;
       font-weight: 600;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--glass-border);
-      color: var(--text-sub);
+      background: rgba(255, 255, 255, 0.11);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--glass-rim-side);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      color: var(--text-main);
       font-variant-numeric: tabular-nums;
     }
 
@@ -130,17 +189,17 @@
       height: 8px;
       border-radius: 50%;
       background: var(--success);
-      box-shadow: 0 0 8px var(--success);
+      box-shadow: 0 0 10px var(--success);
     }
 
     .dot.busy {
       background: var(--warning);
-      box-shadow: 0 0 8px var(--warning);
+      box-shadow: 0 0 10px var(--warning);
     }
 
     .dot.err {
       background: var(--danger);
-      box-shadow: 0 0 8px var(--danger);
+      box-shadow: 0 0 10px var(--danger);
     }
 
     .ribbon-bar {
@@ -148,8 +207,8 @@
       align-items: center;
       gap: 8px;
       flex-wrap: wrap;
-      padding-top: 8px;
-      border-top: 1px solid rgba(255, 255, 255, 0.10);
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
     }
 
     .ribbon-bar.collapsed {
@@ -158,10 +217,16 @@
 
     .btn {
       appearance: none;
-      border: 1px solid var(--glass-border);
-      background: rgba(255, 255, 255, 0.09);
+      border-top: 1px solid var(--glass-rim-top);
+      border-left: 1px solid var(--glass-rim-side);
+      border-right: 1px solid var(--glass-rim-side);
+      border-bottom: 1px solid var(--glass-rim-bottom);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.07) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.24);
       color: var(--text-main);
-      padding: 8px 13px;
+      padding: 8px 14px;
       border-radius: var(--radius-md);
       font-size: 0.84rem;
       font-weight: 600;
@@ -170,33 +235,33 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      transition: transform 0.12s ease, background 0.18s ease, border-color 0.18s ease;
+      transition: transform 0.16s cubic-bezier(0.22, 1, 0.36, 1), background 0.2s ease, border-color 0.2s ease;
       white-space: nowrap;
     }
 
     .btn:hover {
-      background: rgba(255, 255, 255, 0.15);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.11) 100%);
       border-color: var(--accent-border);
     }
 
     .btn:active {
-      transform: scale(0.97);
+      transform: scale(0.96);
     }
 
     .btn-primary {
-      background: var(--accent-soft);
+      background: linear-gradient(180deg, var(--accent-soft) 0%, rgba(255, 255, 255, 0.10) 100%);
       border-color: var(--accent-border);
       color: #ffffff;
     }
 
     .btn-danger {
-      background: rgba(255, 107, 122, 0.18);
-      border-color: rgba(255, 107, 122, 0.5);
-      color: #ffd6db;
+      background: linear-gradient(180deg, rgba(255, 107, 122, 0.26) 0%, rgba(255, 107, 122, 0.12) 100%);
+      border-color: rgba(255, 140, 152, 0.55);
+      color: #ffe0e4;
     }
 
     .btn-sm {
-      padding: 5px 10px;
+      padding: 5px 11px;
       font-size: 0.78rem;
       border-radius: var(--radius-sm);
     }
@@ -206,7 +271,8 @@
       height: 24px;
       border-radius: 50%;
       border: 1px solid var(--accent-border);
-      background: rgba(255, 255, 255, 0.09);
+      background: rgba(255, 255, 255, 0.14);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.28);
       color: var(--accent);
       font-size: 0.78rem;
       font-weight: 700;
@@ -219,14 +285,36 @@
 
     .input-glass, .select-glass, .textarea-glass {
       width: 100%;
-      background: rgba(7, 16, 32, 0.55);
-      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255, 255, 255, 0.24);
+      border-left: 1px solid rgba(255, 255, 255, 0.14);
+      border-right: 1px solid rgba(255, 255, 255, 0.14);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.10);
+      box-shadow: inset 0 2px 6px rgba(4, 10, 24, 0.22);
       border-radius: var(--radius-md);
       color: var(--text-main);
-      padding: 10px 13px;
+      padding: 10px 14px;
       font-size: 0.92rem;
       outline: none;
-      transition: border-color 0.18s ease, box-shadow 0.18s ease;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .select-glass option {
+      background: #0d1d38;
+      color: #f6f9ff;
+    }
+
+    .input-glass::placeholder, .textarea-glass::placeholder {
+      color: rgba(205, 222, 248, 0.65);
+    }
+
+    .input-glass::-webkit-search-decoration,
+    .input-glass::-webkit-search-cancel-button,
+    .input-glass::-webkit-search-results-button,
+    .input-glass::-webkit-search-results-decoration {
+      -webkit-appearance: none;
     }
 
     .input-glass:disabled, .select-glass:disabled {
@@ -235,12 +323,13 @@
     }
 
     .input-glass:focus, .select-glass:focus, .textarea-glass:focus {
+      background: rgba(255, 255, 255, 0.12);
       border-color: var(--accent-border);
-      box-shadow: 0 0 0 3px var(--accent-soft);
+      box-shadow: 0 0 0 3px var(--accent-soft), inset 0 1px 2px rgba(255, 255, 255, 0.15);
     }
 
     .search-box {
-      padding: 14px 16px;
+      padding: 15px 16px;
       display: flex;
       flex-direction: column;
       gap: 10px;
@@ -269,14 +358,14 @@
       padding-left: 38px;
       padding-right: 36px;
       font-size: 0.98rem;
-      height: 44px;
+      height: 45px;
     }
 
     .search-icon {
       position: absolute;
-      left: 12px;
+      left: 13px;
       color: var(--accent);
-      font-size: 1rem;
+      font-size: 1.05rem;
       pointer-events: none;
     }
 
@@ -327,29 +416,30 @@
       position: sticky;
       top: 0;
       z-index: 2;
-      background: rgba(11, 24, 46, 0.94);
-      backdrop-filter: blur(12px);
+      background: rgba(14, 29, 56, 0.76);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
       text-align: left;
-      padding: 11px 12px;
+      padding: 12px 12px;
       color: var(--accent);
       font-weight: 700;
-      border-bottom: 1px solid var(--glass-border);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
       white-space: nowrap;
     }
 
     tbody tr {
-      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-      transition: background 0.14s ease;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+      transition: background 0.15s ease;
     }
 
     tbody tr:hover {
-      background: rgba(255, 255, 255, 0.06);
+      background: rgba(255, 255, 255, 0.08);
     }
 
     td {
       padding: 10px 12px;
       vertical-align: top;
-      line-height: 1.42;
+      line-height: 1.44;
     }
 
     .kks-badge {
@@ -357,21 +447,22 @@
       font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
       font-weight: 700;
       font-size: 0.84rem;
-      padding: 3px 8px;
-      border-radius: 8px;
-      background: var(--accent-soft);
+      padding: 4px 9px;
+      border-radius: 9px;
+      background: linear-gradient(180deg, var(--accent-soft) 0%, rgba(255, 255, 255, 0.08) 100%);
       border: 1px solid var(--accent-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.25);
       color: #ffffff;
       cursor: pointer;
     }
 
     .area-tag {
       display: inline-block;
-      padding: 3px 8px;
+      padding: 3px 9px;
       border-radius: 999px;
       font-size: 0.76rem;
-      background: rgba(255, 255, 255, 0.09);
-      border: 1px solid var(--glass-border);
+      background: rgba(255, 255, 255, 0.11);
+      border: 1px solid rgba(255, 255, 255, 0.20);
       white-space: nowrap;
     }
 
@@ -382,7 +473,8 @@
       justify-content: space-between;
       gap: 10px;
       flex-wrap: wrap;
-      border-top: 1px solid rgba(255, 255, 255, 0.10);
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.03);
       font-size: 0.82rem;
       color: var(--text-sub);
     }
@@ -391,9 +483,9 @@
       position: fixed;
       inset: 0;
       z-index: 50;
-      background: rgba(4, 10, 20, 0.68);
-      backdrop-filter: blur(14px);
-      -webkit-backdrop-filter: blur(14px);
+      background: rgba(4, 10, 22, 0.48);
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
       display: none;
       align-items: center;
       justify-content: center;
@@ -413,12 +505,15 @@
       display: flex;
       flex-direction: column;
       gap: 14px;
-      animation: popIn 0.18s ease-out;
+      background: var(--glass-modal);
+      backdrop-filter: blur(34px) saturate(190%);
+      -webkit-backdrop-filter: blur(34px) saturate(190%);
+      animation: springPop 0.24s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    @keyframes popIn {
-      from { opacity: 0; transform: scale(0.96); }
-      to { opacity: 1; transform: scale(1); }
+    @keyframes springPop {
+      from { opacity: 0; transform: scale(0.94) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
     }
 
     .modal-header {
@@ -426,7 +521,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
       padding-bottom: 10px;
     }
 
@@ -445,7 +540,7 @@
       gap: 8px;
       flex-wrap: wrap;
       padding-top: 10px;
-      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      border-top: 1px solid rgba(255, 255, 255, 0.14);
     }
 
     .form-grid-2 {
@@ -478,11 +573,18 @@
       gap: 8px;
     }
 
+    @media (max-width: 520px) {
+      .theme-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
     .theme-chip {
       padding: 10px;
-      border-radius: 12px;
-      border: 1px solid var(--glass-border);
-      background: rgba(255, 255, 255, 0.06);
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
       color: var(--text-main);
       font-size: 0.8rem;
       font-weight: 600;
@@ -490,6 +592,11 @@
       display: flex;
       align-items: center;
       gap: 8px;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .theme-chip:active {
+      transform: scale(0.96);
     }
 
     .theme-chip.active {
@@ -501,14 +608,15 @@
       width: 16px;
       height: 16px;
       border-radius: 50%;
+      box-shadow: 0 0 8px currentColor;
       flex-shrink: 0;
     }
 
     .lock-banner {
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.06);
-      border: 1px solid var(--glass-border);
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -523,14 +631,16 @@
       left: 50%;
       transform: translateX(-50%);
       z-index: 80;
-      padding: 10px 16px;
+      padding: 10px 18px;
       border-radius: 999px;
-      background: rgba(13, 28, 54, 0.92);
+      background: rgba(15, 31, 60, 0.78);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
       border: 1px solid var(--accent-border);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.25);
       color: #fff;
       font-size: 0.84rem;
       font-weight: 600;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
       display: none;
     }
 
@@ -540,6 +650,12 @@
   </style>
 </head>
 <body>
+  <div class="liquid-backdrop" aria-hidden="true">
+    <div class="liquid-orb orb-a"></div>
+    <div class="liquid-orb orb-b"></div>
+    <div class="liquid-orb orb-c"></div>
+  </div>
+
   <div class="app-shell">
     <header class="glass-panel topbar">
       <div class="topbar-row">
@@ -576,30 +692,38 @@
         <button class="btn" id="btnOpenAdd">Thêm / Sửa thiết bị</button>
         <button class="btn" id="btnOpenImport">Nhập KKS (Excel / Word / TXT / Paste)</button>
         <button class="btn" id="btnOpenStats">Thống kê</button>
-        <button class="btn" id="btnOpenAdmin">Cấu hình Link & Quyền</button>
+        <button class="btn" id="btnOpenAdmin">Phân Quyền</button>
         <button class="btn" id="btnOpenTheme">Giao diện</button>
       </div>
     </header>
 
-    <section class="glass-panel search-box">
+    <section class="glass-panel search-box" role="search">
       <div class="search-grid">
         <div class="search-input-wrap">
           <span class="search-icon">⌕</span>
           <input
-            type="text"
+            type="search"
             id="searchInput"
+            name="qt1_equipment_query"
             class="input-glass"
             placeholder="Gõ từ rời rạc bất kỳ: mã KKS, tên tiếng Anh, tiếng Việt, vị trí, cao độ..."
-            autocomplete="off"
+            autocomplete="one-time-code"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            inputmode="search"
+            enterkeyhint="search"
+            data-lpignore="true"
+            data-form-type="other"
           />
-          <button class="clear-search" id="btnClearSearch" title="Xóa từ khóa">✕</button>
+          <button type="button" class="clear-search" id="btnClearSearch" title="Xóa từ khóa">✕</button>
         </div>
 
         <select id="areaFilter" class="select-glass">
           <option value="">Tất cả khu vực</option>
         </select>
 
-        <button class="btn btn-primary" id="btnSearchNow" style="height: 44px;">Tìm tức thì</button>
+        <button type="button" class="btn btn-primary" id="btnSearchNow" style="height: 45px;">Tìm kiếm</button>
       </div>
 
       <div class="meta-strip">
@@ -654,22 +778,22 @@
       <div class="form-grid-2">
         <div class="field-group">
           <label class="field-label">Mã KKS *</label>
-          <input type="text" id="editKks" class="input-glass" placeholder="VD: 10HAC10AA101" />
+          <input type="text" id="editKks" class="input-glass" placeholder="VD: 10HAC10AA101" autocomplete="off" />
         </div>
         <div class="field-group">
           <label class="field-label">Khu vực</label>
-          <input type="text" id="editArea" class="input-glass" placeholder="VD: Lò hơi, Tuabin, BOP..." />
+          <input type="text" id="editArea" class="input-glass" placeholder="VD: Lò hơi, Tuabin, BOP..." autocomplete="off" />
         </div>
       </div>
 
       <div class="form-grid-2">
         <div class="field-group">
           <label class="field-label">Tên thiết bị theo tài liệu (Tiếng Anh)</label>
-          <input type="text" id="editNameEn" class="input-glass" placeholder="VD: Boiler Feedwater Control Valve" />
+          <input type="text" id="editNameEn" class="input-glass" placeholder="VD: Boiler Feedwater Control Valve" autocomplete="off" />
         </div>
         <div class="field-group">
           <label class="field-label">Tên tiếng Việt</label>
-          <input type="text" id="editNameVi" class="input-glass" placeholder="VD: Van điều chỉnh nước cấp lò hơi" />
+          <input type="text" id="editNameVi" class="input-glass" placeholder="VD: Van điều chỉnh nước cấp lò hơi" autocomplete="off" />
         </div>
       </div>
 
@@ -720,7 +844,7 @@
         <span id="importStatsText" style="font-size: 0.82rem; color: var(--text-sub); align-self: center;"></span>
       </div>
 
-      <div class="table-scroll" style="max-height: 240px; border: 1px solid var(--glass-border); border-radius: 12px;">
+      <div class="table-scroll" style="max-height: 240px; border: 1px solid rgba(255, 255, 255, 0.18); border-radius: 14px;">
         <table style="min-width: 680px;">
           <thead>
             <tr>
@@ -749,13 +873,13 @@
     </div>
   </div>
 
-  <!-- MODAL: CẤU HÌNH LINK ĐỘNG & KHÓA QUYỀN QUẢN TRỊ -->
+  <!-- MODAL: PHÂN QUYỀN & CẤU HÌNH HỆ THỐNG -->
   <div class="modal-backdrop" id="modalAdmin">
-    <div class="glass-panel modal-box">
+    <form class="glass-panel modal-box" autocomplete="off" onsubmit="return false;">
       <div class="modal-header">
         <div class="modal-title">
-          <span>Cấu hình Hệ thống & Khóa Quản trị</span>
-          <button class="info-btn" data-hint="Anh em được phép thêm/sửa nội dung thiết bị; riêng phần cấu hình link Google Sheets, API Token và khóa hệ thống được bảo vệ bằng mật khẩu Quản trị." title="Ghi chú">i</button>
+          <span>Phân Quyền & Cấu hình Hệ thống</span>
+          <button type="button" class="info-btn" data-hint="Anh em được phép thêm/sửa nội dung thiết bị; riêng phần cấu hình link Google Sheets, API Token và khóa hệ thống được bảo vệ bằng mật khẩu Quản trị." title="Ghi chú">i</button>
         </div>
       </div>
 
@@ -767,10 +891,10 @@
           </div>
         </div>
         <div style="display: flex; gap: 8px; align-items: center;" id="unlockControls">
-          <input type="password" id="adminUnlockPass" class="input-glass" style="width: 170px; padding: 7px 10px;" placeholder="Mật khẩu Admin" />
-          <button class="btn btn-primary btn-sm" id="btnUnlockAdmin">Mở khóa</button>
+          <input type="password" id="adminUnlockPass" class="input-glass" style="width: 170px; padding: 7px 10px;" placeholder="Mật khẩu Admin" autocomplete="new-password" />
+          <button type="button" class="btn btn-primary btn-sm" id="btnUnlockAdmin">Mở khóa</button>
         </div>
-        <button class="btn btn-danger btn-sm" id="btnLockAdmin" style="display: none;">Khóa lại cấu hình</button>
+        <button type="button" class="btn btn-danger btn-sm" id="btnLockAdmin" style="display: none;">Khóa lại cấu hình</button>
       </div>
 
       <div id="adminProtectedFields" style="display: none; flex-direction: column; gap: 12px;">
@@ -785,33 +909,33 @@
           </div>
           <div class="field-group">
             <label class="field-label">Đổi mật khẩu Quản trị trên thiết bị này</label>
-            <input type="password" id="cfgNewAdminPass" class="input-glass" placeholder="Để trống nếu giữ nguyên" />
+            <input type="password" id="cfgNewAdminPass" class="input-glass" placeholder="Để trống nếu giữ nguyên" autocomplete="new-password" />
           </div>
         </div>
 
         <div class="field-group">
           <label class="field-label">URL Google Apps Script Web App (/exec)</label>
-          <input type="text" id="cfgApiUrl" class="input-glass" />
+          <input type="text" id="cfgApiUrl" class="input-glass" autocomplete="off" />
         </div>
 
         <div class="form-grid-2">
           <div class="field-group">
             <label class="field-label">Mã bảo mật nội bộ (API Token)</label>
-            <input type="password" id="cfgApiToken" class="input-glass" />
+            <input type="password" id="cfgApiToken" class="input-glass" autocomplete="new-password" />
           </div>
           <div class="field-group">
             <label class="field-label">Link Google Sheets gốc tham chiếu</label>
-            <input type="text" id="cfgSheetUrl" class="input-glass" />
+            <input type="text" id="cfgSheetUrl" class="input-glass" autocomplete="off" />
           </div>
         </div>
       </div>
 
       <div class="modal-actions">
-        <button class="btn" id="btnOpenSheetTab" style="display: none;">Mở Google Sheets</button>
-        <button class="btn btn-primary" id="btnSaveConfig" style="display: none;">Lưu cấu hình & Đồng bộ</button>
-        <button class="btn" data-close="modalAdmin">Đóng</button>
+        <button type="button" class="btn" id="btnOpenSheetTab" style="display: none;">Mở Google Sheets</button>
+        <button type="button" class="btn btn-primary" id="btnSaveConfig" style="display: none;">Lưu cấu hình & Đồng bộ</button>
+        <button type="button" class="btn" data-close="modalAdmin">Đóng</button>
       </div>
-    </div>
+    </form>
   </div>
 
   <!-- MODAL: THỐNG KÊ -->
@@ -856,7 +980,7 @@
         <div>• <strong style="color: var(--text-main);">Tìm kiếm kiểu Everything (Lọc từ rời rạc):</strong> Gõ nhiều từ khóa cách nhau bởi dấu cách (ví dụ: <code>bom cap 0m lac10</code>), không cần đúng thứ tự, hỗ trợ cả tiếng Việt có dấu lẫn không dấu trên toàn bộ 6 mục thông tin.</div>
         <div>• <strong style="color: var(--text-main);">Cập nhật nội dung thiết bị:</strong> Anh em có thể bấm nút <strong>Sửa</strong> ở từng dòng hoặc <strong>Thêm / Sửa thiết bị</strong>, <strong>Nhập KKS</strong> để bổ sung tên tiếng Việt, vị trí chi tiết và khu vực cho nhà máy.</div>
         <div>• <strong style="color: var(--text-main);">Copy nhanh mã KKS:</strong> Chạm trực tiếp vào ô mã KKS màu xanh trong bảng để sao chép vào bộ nhớ tạm.</div>
-        <div>• <strong style="color: var(--text-main);">Bảo mật hệ thống:</strong> Phần <strong>Cấu hình Link & Quyền</strong> (link Google Sheets, API Token) được khóa bằng mật khẩu Quản trị viên.</div>
+        <div>• <strong style="color: var(--text-main);">Bảo mật hệ thống:</strong> Phần <strong>Phân Quyền</strong> (link Google Sheets, API Token) được khóa bằng mật khẩu Quản trị viên.</div>
       </div>
       <div class="modal-actions">
         <button class="btn" data-close="modalHelp">Đóng</button>
@@ -869,10 +993,10 @@
   <script>
     class AppConfig {
       constructor() {
-        this.storageKey = 'qt1_tpp_config_v4';
-        this.securityEpoch = 3;
+        this.storageKey = 'qt1_tpp_config_v7';
+        this.securityEpoch = 6;
         this.defaults = {
-          securityEpoch: 3,
+          securityEpoch: 6,
           apiUrl: 'https://script.google.com/macros/s/AKfycbzBQ7KYjXQb3kR8DOIt9b_bv99XKn8tx6GWHapjyyCevhR0dA76OhIoYBx-cG_QCk2E/exec',
           apiToken: 'QT1_TPP_INTERNAL_2026',
           sheetUrl: 'https://docs.google.com/spreadsheets/d/1MThqHy04aD27G9lk054Ykq5997dnWpkGsuBTpaREmnk/edit?usp=sharing',
@@ -885,9 +1009,7 @@
 
       load() {
         try {
-          localStorage.removeItem('qt1_tpp_config_v1');
-          localStorage.removeItem('qt1_tpp_config_v2');
-          localStorage.removeItem('qt1_tpp_config_v3');
+          ['v1', 'v2', 'v3', 'v4', 'v5', 'v6'].forEach(v => localStorage.removeItem('qt1_tpp_config_' + v));
 
           const raw = localStorage.getItem(this.storageKey);
           if (!raw) {
@@ -1261,12 +1383,12 @@
       constructor(config) {
         this.config = config;
         this.themes = [
-          { id: 'ocean', name: 'Ánh Xanh Dương', swatch: '#4da3ff', base: '#071120', g1: 'rgba(37, 137, 255, 0.30)', g2: 'rgba(14, 196, 181, 0.20)', accent: '#4da3ff', soft: 'rgba(77, 163, 255, 0.24)', border: 'rgba(125, 190, 255, 0.58)' },
-          { id: 'emerald', name: 'Ánh Xanh Ngọc', swatch: '#2dd4bf', base: '#061718', g1: 'rgba(20, 184, 166, 0.28)', g2: 'rgba(56, 189, 248, 0.18)', accent: '#2dd4bf', soft: 'rgba(45, 212, 191, 0.22)', border: 'rgba(94, 234, 212, 0.55)' },
-          { id: 'violet', name: 'Ánh Tím Pha Lê', swatch: '#a78bfa', base: '#110b22', g1: 'rgba(139, 92, 246, 0.30)', g2: 'rgba(59, 130, 246, 0.20)', accent: '#a78bfa', soft: 'rgba(167, 139, 250, 0.24)', border: 'rgba(196, 181, 253, 0.55)' },
-          { id: 'amber', name: 'Ánh Vàng Hổ Phách', swatch: '#fbbf24', base: '#171107', g1: 'rgba(245, 158, 11, 0.26)', g2: 'rgba(234, 88, 12, 0.18)', accent: '#fbbf24', soft: 'rgba(251, 191, 36, 0.22)', border: 'rgba(253, 224, 71, 0.52)' },
-          { id: 'rose', name: 'Ánh Hồng Đỏ', swatch: '#fb7185', base: '#1a0a12', g1: 'rgba(244, 63, 94, 0.28)', g2: 'rgba(168, 85, 247, 0.18)', accent: '#fb7185', soft: 'rgba(251, 113, 133, 0.22)', border: 'rgba(253, 164, 175, 0.55)' },
-          { id: 'crystal', name: 'Pha Lê Trắng', swatch: '#e2e8f0', base: '#0c121c', g1: 'rgba(226, 232, 240, 0.20)', g2: 'rgba(148, 163, 184, 0.16)', accent: '#e2e8f0', soft: 'rgba(226, 232, 240, 0.18)', border: 'rgba(241, 245, 249, 0.50)' }
+          { id: 'ocean', name: 'Ánh Xanh Dương', swatch: '#66b3ff', base: '#081326', end: '#0d1f3c', o1: 'rgba(56, 152, 255, 0.44)', o2: 'rgba(20, 210, 190, 0.34)', o3: 'rgba(110, 135, 255, 0.30)', accent: '#66b3ff', soft: 'rgba(77, 163, 255, 0.26)', border: 'rgba(165, 212, 255, 0.65)' },
+          { id: 'emerald', name: 'Ánh Xanh Ngọc', swatch: '#34e0c8', base: '#061a1c', end: '#0b292c', o1: 'rgba(20, 196, 178, 0.42)', o2: 'rgba(56, 189, 248, 0.30)', o3: 'rgba(16, 185, 129, 0.28)', accent: '#34e0c8', soft: 'rgba(45, 212, 191, 0.24)', border: 'rgba(130, 242, 224, 0.62)' },
+          { id: 'violet', name: 'Ánh Tím Pha Lê', swatch: '#b69cff', base: '#120c26', end: '#1d143d', o1: 'rgba(145, 98, 255, 0.44)', o2: 'rgba(68, 138, 255, 0.30)', o3: 'rgba(216, 115, 255, 0.28)', accent: '#b69cff', soft: 'rgba(167, 139, 250, 0.26)', border: 'rgba(210, 196, 255, 0.62)' },
+          { id: 'amber', name: 'Ánh Vàng Hổ Phách', swatch: '#ffca42', base: '#1a1207', end: '#291d0c', o1: 'rgba(245, 166, 24, 0.40)', o2: 'rgba(234, 98, 28, 0.28)', o3: 'rgba(251, 191, 36, 0.26)', accent: '#ffca42', soft: 'rgba(251, 191, 36, 0.24)', border: 'rgba(253, 228, 115, 0.60)' },
+          { id: 'rose', name: 'Ánh Hồng Đỏ', swatch: '#ff8095', base: '#1d0b14', end: '#2e1220', o1: 'rgba(244, 72, 104, 0.42)', o2: 'rgba(176, 92, 255, 0.28)', o3: 'rgba(251, 113, 133, 0.28)', accent: '#ff8095', soft: 'rgba(251, 113, 133, 0.24)', border: 'rgba(253, 175, 188, 0.62)' },
+          { id: 'crystal', name: 'Pha Lê Trắng', swatch: '#edf2f7', base: '#0d1420', end: '#162133', o1: 'rgba(226, 232, 240, 0.32)', o2: 'rgba(148, 175, 210, 0.26)', o3: 'rgba(255, 255, 255, 0.22)', accent: '#edf2f7', soft: 'rgba(226, 232, 240, 0.22)', border: 'rgba(248, 250, 252, 0.58)' }
         ];
         this.apply(this.config.get('themeId'));
       }
@@ -1275,8 +1397,10 @@
         const t = this.themes.find(x => x.id === themeId) || this.themes[0];
         const root = document.documentElement.style;
         root.setProperty('--bg-base', t.base);
-        root.setProperty('--bg-glow-1', t.g1);
-        root.setProperty('--bg-glow-2', t.g2);
+        root.setProperty('--bg-grad-end', t.end);
+        root.setProperty('--orb-1', t.o1);
+        root.setProperty('--orb-2', t.o2);
+        root.setProperty('--orb-3', t.o3);
         root.setProperty('--accent', t.accent);
         root.setProperty('--accent-soft', t.soft);
         root.setProperty('--accent-border', t.border);
@@ -1618,13 +1742,13 @@
 
         const pct = total > 0 ? ((withLocation / total) * 100).toFixed(1) : '0.0';
         let html = `
-          <div style="padding: 10px 12px; border-radius: 12px; background: var(--glass-card); border: 1px solid var(--glass-border);">
+          <div style="padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.18);">
             <strong>Tổng số thiết bị trong chỉ mục:</strong> ${total.toLocaleString()} • <strong>Đã có mô tả vị trí:</strong> ${withLocation.toLocaleString()} (${pct}%)
           </div>
         `;
         Array.from(byArea.entries()).sort((a, b) => b[1] - a[1]).forEach(([area, count]) => {
           html += `
-            <div style="display:flex; justify-content:space-between; padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,0.05);">
+            <div style="display:flex; justify-content:space-between; padding: 9px 12px; border-radius: 12px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.10);">
               <span>${this.escapeHtml(area)}</span>
               <strong>${count.toLocaleString()} thiết bị</strong>
             </div>`;
@@ -1637,7 +1761,7 @@
         const activeId = this.config.get('themeId');
         grid.innerHTML = this.theme.themes.map(t => `
           <button class="theme-chip ${t.id === activeId ? 'active' : ''}" data-theme-id="${t.id}">
-            <span class="swatch" style="background:${t.swatch};"></span>
+            <span class="swatch" style="background:${t.swatch}; color:${t.swatch};"></span>
             <span>${t.name}</span>
           </button>
         `).join('');
