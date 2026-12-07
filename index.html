@@ -856,29 +856,32 @@
       <div class="modal-header">
         <div class="modal-title">
           <span id="editModalTitle">Thêm / Cập nhật thiết bị</span>
-          <button type="button" class="info-btn" data-hint="Nhập đầy đủ các thông tin thiết bị. Nếu mã KKS đã tồn tại trên Google Sheets, hệ thống sẽ tự động cập nhật thông tin mới." title="Ghi chú">i</button>
+          <button type="button" class="info-btn" id="btnEditModalHint" data-hint="Nhập đầy đủ các thông tin thiết bị. Nếu mã KKS đã tồn tại trên Google Sheets, hệ thống sẽ tự động cập nhật thông tin mới." title="Ghi chú">i</button>
         </div>
       </div>
 
       <div class="form-grid-2">
         <div class="field-group">
           <label class="field-label">Mã KKS <span class="req-star">*</span></label>
-          <input type="text" id="editKks" class="input-glass" placeholder="VD: 10HAC10AA101" autocomplete="off" />
+          <input type="text" id="editKks" class="input-glass" placeholder="" autocomplete="off" />
         </div>
         <div class="field-group">
           <label class="field-label">Khu vực</label>
-          <input type="text" id="editArea" class="input-glass" placeholder="VD: Lò hơi, Tuabin, BOP..." autocomplete="off" />
+          <select id="editAreaSelect" class="select-glass">
+            <option value="">-- Chọn khu vực --</option>
+          </select>
+          <input type="text" id="editAreaCustom" class="input-glass" style="display: none; margin-top: 4px;" placeholder="Nhập tên Khu vực mới..." autocomplete="off" />
         </div>
       </div>
 
       <div class="form-grid-2">
         <div class="field-group">
           <label class="field-label">Tên thiết bị theo tài liệu (Tiếng Anh)</label>
-          <input type="text" id="editNameEn" class="input-glass" placeholder="VD: Boiler Feedwater Control Valve" autocomplete="off" />
+          <input type="text" id="editNameEn" class="input-glass" placeholder="" autocomplete="off" />
         </div>
         <div class="field-group">
           <label class="field-label">Tên tiếng Việt</label>
-          <input type="text" id="editNameVi" class="input-glass" placeholder="VD: Van điều chỉnh nước cấp lò hơi" autocomplete="off" />
+          <input type="text" id="editNameVi" class="input-glass" placeholder="" autocomplete="off" />
         </div>
       </div>
 
@@ -887,7 +890,7 @@
           <span>Vị trí thiết bị + Mô tả chi tiết vị trí</span>
           <button type="button" class="info-btn" data-hint="Hãy thêm Cao độ/Tọa độ thiết bị nếu bạn biết, Cảm ơn" title="Ghi chú vị trí và cao độ">i</button>
         </label>
-        <textarea id="editLocation" class="textarea-glass" rows="3" placeholder="VD: Nhà lò hơi, cao độ +18.5m, trục B-C, gần cụm bơm cấp A"></textarea>
+        <textarea id="editLocation" class="textarea-glass" rows="3" placeholder="Hãy nhập mô tả chi tiết vị trí, chú ý nhập rõ Cao độ, Toạ độ."></textarea>
       </div>
 
       <div class="required-footnote">
@@ -898,6 +901,23 @@
       <div class="modal-actions">
         <button type="button" class="btn btn-primary" id="btnRequestSaveEquipment">Lưu</button>
         <button type="button" class="btn" data-close="modalEdit">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NHẬP TÊN KHU VỰC MỚI -->
+  <div class="modal-backdrop confirm-layer" id="modalNewArea">
+    <div class="glass-panel modal-box confirm-box" style="text-align: left;">
+      <div class="modal-header">
+        <div class="modal-title"><span>Thêm Khu vực mới</span></div>
+      </div>
+      <div class="field-group">
+        <label class="field-label">Tên Khu vực mới <span class="req-star">*</span></label>
+        <input type="text" id="newAreaInput" class="input-glass" placeholder="VD: Hệ thống Tro xỉ..." autocomplete="off" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="btnConfirmNewArea">Xác nhận</button>
+        <button type="button" class="btn" id="btnCancelNewArea">Hủy</button>
       </div>
     </div>
   </div>
@@ -1649,21 +1669,62 @@
         }
       }
 
-      refreshAreaDropdown() {
-        const select = document.getElementById('areaFilter');
-        const currentVal = select.value;
+      getSortedAreas() {
         const areas = new Set();
         this.store.ramRecords.forEach(r => {
-          if (r.area) areas.add(r.area);
+          const val = String(r.area || '').trim();
+          if (val && SearchEngine.normalize(val) !== 'khac') areas.add(val);
         });
+        return Array.from(areas).sort((a, b) => a.localeCompare(b, 'vi'));
+      }
+
+      refreshAreaDropdown(selectedEditArea = null) {
+        const sortedAreas = this.getSortedAreas();
+
+        const select = document.getElementById('areaFilter');
+        const currentVal = select.value;
         select.innerHTML = '<option value="">Tất cả khu vực</option>';
-        Array.from(areas).sort().forEach(area => {
+        sortedAreas.forEach(area => {
           const opt = document.createElement('option');
           opt.value = area;
           opt.textContent = area;
           select.appendChild(opt);
         });
-        select.value = currentVal;
+        if (currentVal && Array.from(select.options).some(o => o.value === currentVal)) {
+          select.value = currentVal;
+        }
+
+        const editSelect = document.getElementById('editAreaSelect');
+        if (editSelect) {
+          const prevEdit = selectedEditArea !== null ? selectedEditArea : editSelect.value;
+          editSelect.innerHTML = '<option value="">-- Chọn khu vực --</option>';
+          sortedAreas.forEach(area => {
+            const opt = document.createElement('option');
+            opt.value = area;
+            opt.textContent = area;
+            editSelect.appendChild(opt);
+          });
+          const otherOpt = document.createElement('option');
+          otherOpt.value = '__OTHER__';
+          otherOpt.textContent = 'Khác';
+          editSelect.appendChild(otherOpt);
+
+          if (prevEdit && Array.from(editSelect.options).some(o => o.value === prevEdit)) {
+            editSelect.value = prevEdit;
+          } else {
+            editSelect.value = '';
+          }
+        }
+      }
+
+      getCurrentEditAreaValue() {
+        const editSelect = document.getElementById('editAreaSelect');
+        const customInput = document.getElementById('editAreaCustom');
+        if (!editSelect) return '';
+        if (editSelect.value === '__OTHER__') {
+          return String(customInput ? customInput.value : '').trim();
+        }
+        return String(editSelect.value || '').trim();
       }
 
       runSearch() {
@@ -1743,15 +1804,58 @@
           this.toast('Chế độ Chỉ tra cứu: Hiện đang khóa quyền chỉnh sửa');
           return;
         }
+        const isAddNew = !kks;
         const existing = kks ? this.store.ramRecords.find(r => r.kks === kks) : null;
-        document.getElementById('editModalTitle').textContent = existing ? `Cập nhật thiết bị: ${existing.kks}` : 'Thêm thiết bị mới';
-        document.getElementById('editKks').value = existing ? existing.kks : '';
-        document.getElementById('editArea').value = existing ? existing.area : '';
-        document.getElementById('editNameEn').value = existing ? existing.nameEn : '';
-        document.getElementById('editNameVi').value = existing ? existing.nameVi : '';
-        document.getElementById('editLocation').value = existing ? existing.locationDetail : '';
+        document.getElementById('editModalTitle').textContent = existing
+          ? `Cập nhật thiết bị: ${existing.kks}`
+          : 'Thêm thiết bị mới';
+
+        const hintBtn = document.getElementById('btnEditModalHint');
+        if (hintBtn) {
+          hintBtn.setAttribute(
+            'data-hint',
+            isAddNew
+              ? 'Thêm thiết bị mới chưa có trên danh sách: để trống Mã KKS, Tên tiếng Anh, Tên tiếng Việt; chọn Khu vực (hoặc chọn Khác để tạo khu vực mới) và nhập rõ Cao độ, Tọa độ ở ô Vị trí.'
+              : 'Nhập đầy đủ các thông tin thiết bị. Nếu mã KKS đã tồn tại trên Google Sheets, hệ thống sẽ tự động cập nhật thông tin mới.'
+          );
+        }
+
+        const kksInput = document.getElementById('editKks');
+        kksInput.value = existing ? existing.kks : '';
+        kksInput.placeholder = isAddNew ? '' : 'VD: 10HAC10AA101';
+
+        const nameEnInput = document.getElementById('editNameEn');
+        nameEnInput.value = existing ? existing.nameEn : '';
+        nameEnInput.placeholder = isAddNew ? '' : 'VD: Boiler Feedwater Control Valve';
+
+        const nameViInput = document.getElementById('editNameVi');
+        nameViInput.value = existing ? existing.nameVi : '';
+        nameViInput.placeholder = isAddNew ? '' : 'VD: Van điều chỉnh nước cấp lò hơi';
+
+        const locInput = document.getElementById('editLocation');
+        locInput.value = existing ? existing.locationDetail : '';
+        locInput.placeholder = 'Hãy nhập mô tả chi tiết vị trí, chú ý nhập rõ Cao độ, Toạ độ.';
+
+        const customAreaInput = document.getElementById('editAreaCustom');
+        customAreaInput.value = '';
+        customAreaInput.style.display = 'none';
+
+        const areaVal = existing ? existing.area : '';
+        this.refreshAreaDropdown(areaVal);
+        const editSelect = document.getElementById('editAreaSelect');
+        if (areaVal && !Array.from(editSelect.options).some(o => o.value === areaVal)) {
+          const opt = document.createElement('option');
+          opt.value = areaVal;
+          opt.textContent = areaVal;
+          editSelect.insertBefore(opt, editSelect.querySelector('option[value="__OTHER__"]'));
+          editSelect.value = areaVal;
+        } else if (!areaVal) {
+          editSelect.value = '';
+        }
+
         this.pendingEquipmentToSave = null;
         this.closeModal('modalConfirmSave');
+        this.closeModal('modalNewArea');
         this.openModal('modalEdit');
       }
 
@@ -1762,7 +1866,7 @@
           nameEn: document.getElementById('editNameEn').value,
           nameVi: document.getElementById('editNameVi').value,
           locationDetail: document.getElementById('editLocation').value,
-          area: document.getElementById('editArea').value
+          area: this.getCurrentEditAreaValue()
         });
 
         if (!eq.kks) {
@@ -1950,6 +2054,73 @@
         document.getElementById('btnSyncDelta').addEventListener('click', () => this.syncData(false));
         document.getElementById('btnSyncFull').addEventListener('click', () => this.syncData(true));
         document.getElementById('btnOpenAdd').addEventListener('click', () => this.openEditModal(''));
+        document.getElementById('editAreaSelect').addEventListener('change', (e) => {
+          const val = e.target.value;
+          const customInput = document.getElementById('editAreaCustom');
+          if (val === '__OTHER__') {
+            customInput.style.display = 'block';
+            document.getElementById('newAreaInput').value = customInput.value.trim();
+            this.openModal('modalNewArea');
+            setTimeout(() => document.getElementById('newAreaInput').focus(), 40);
+          } else {
+            customInput.style.display = 'none';
+          }
+        });
+
+        document.getElementById('btnConfirmNewArea').addEventListener('click', () => {
+          const newArea = document.getElementById('newAreaInput').value.trim();
+          if (!newArea) {
+            this.toast('Vui lòng nhập tên Khu vực mới');
+            return;
+          }
+          const customInput = document.getElementById('editAreaCustom');
+          customInput.value = newArea;
+          customInput.style.display = 'block';
+
+          const editSelect = document.getElementById('editAreaSelect');
+          if (!Array.from(editSelect.options).some(o => o.value === newArea)) {
+            const opt = document.createElement('option');
+            opt.value = newArea;
+            opt.textContent = newArea;
+            editSelect.insertBefore(opt, editSelect.querySelector('option[value="__OTHER__"]'));
+          }
+          editSelect.value = newArea;
+
+          const filterSelect = document.getElementById('areaFilter');
+          if (!Array.from(filterSelect.options).some(o => o.value === newArea)) {
+            const fOpt = document.createElement('option');
+            fOpt.value = newArea;
+            fOpt.textContent = newArea;
+            filterSelect.appendChild(fOpt);
+          }
+
+          this.closeModal('modalNewArea');
+          this.toast(`Đã thêm khu vực "${newArea}"`);
+        });
+
+        document.getElementById('btnCancelNewArea').addEventListener('click', () => {
+          this.closeModal('modalNewArea');
+          const editSelect = document.getElementById('editAreaSelect');
+          const customInput = document.getElementById('editAreaCustom');
+          if (editSelect.value === '__OTHER__') {
+            editSelect.value = '';
+            customInput.value = '';
+            customInput.style.display = 'none';
+          }
+        });
+
+        const locField = document.getElementById('editLocation');
+        locField.addEventListener('focus', () => {
+          if (!locField.value) {
+            locField.setAttribute('placeholder', '');
+          }
+        });
+        locField.addEventListener('blur', () => {
+          if (!locField.value) {
+            locField.setAttribute('placeholder', 'Hãy nhập mô tả chi tiết vị trí, chú ý nhập rõ Cao độ, Toạ độ.');
+          }
+        });
+
         document.getElementById('btnRequestSaveEquipment').addEventListener('click', () => this.requestSaveEquipment());
         document.getElementById('btnConfirmSaveYes').addEventListener('click', () => this.confirmSaveEquipment());
         document.getElementById('btnConfirmSaveNo').addEventListener('click', () => {
