@@ -1,56 +1,2074 @@
-const CACHE_NAME = 'qt1-tpp-pwa-v10';
-const CORE_ASSETS = [
-  './',
-  './index.html',
-  './manifest.json'
-];
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0d0919" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="QT1 TPP" />
+  <title>Tìm kiếm vị trí thiết bị QT1 TPP</title>
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" href="https://drive.google.com/thumbnail?id=1gOzRE0cis3Cjl3JfYSykunXBsmQfP4Ip&sz=w256" />
+  <link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1gOzRE0cis3Cjl3JfYSykunXBsmQfP4Ip&sz=w256" />
+  <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  <style>
+    :root {
+      --bg-base: #0a1222;
+      --bg-grad-end: #141733;
+      --orb-1: rgba(88, 138, 255, 0.34);
+      --orb-2: rgba(168, 92, 245, 0.24);
+      --orb-3: rgba(32, 188, 198, 0.20);
+      --accent: #7ab4ff;
+      --accent-soft: rgba(122, 180, 255, 0.20);
+      --accent-border: rgba(180, 214, 255, 0.52);
+      --glass-surface: linear-gradient(150deg, rgba(255, 255, 255, 0.11) 0%, rgba(255, 255, 255, 0.045) 55%, rgba(255, 255, 255, 0.075) 100%);
+      --glass-modal: linear-gradient(155deg, rgba(24, 34, 58, 0.78) 0%, rgba(13, 20, 38, 0.74) 100%);
+      --glass-rim-top: rgba(255, 255, 255, 0.28);
+      --glass-rim-side: rgba(255, 255, 255, 0.15);
+      --glass-rim-bottom: rgba(255, 255, 255, 0.07);
+      --text-main: #f5f8ff;
+      --text-sub: #b7c8e2;
+      --danger: #ff6b7e;
+      --success: #45e6a2;
+      --warning: #ffd670;
+      --radius-lg: 22px;
+      --radius-md: 14px;
+      --radius-sm: 10px;
+      --font-system-stack: -apple-system, BlinkMacSystemFont, "SF Pro Display", "Segoe UI", Roboto, Inter, sans-serif;
+    }
 
-self.addEventListener('install', (event) => {
-  event.waitUntil(
-    caches.open(CACHE_NAME).then((cache) => cache.addAll(CORE_ASSETS))
-  );
-  self.skipWaiting();
-});
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(
-    caches.keys().then((keys) =>
-      Promise.all(
-        keys.filter((key) => key !== CACHE_NAME).map((key) => caches.delete(key))
-      )
-    )
-  );
-  self.clients.claim();
-});
+    html, body, button, input, select, textarea, table {
+      font-family: var(--font-system-stack);
+    }
 
-self.addEventListener('fetch', (event) => {
-  if (event.request.method !== 'GET') return;
-  const url = new URL(event.request.url);
+    html, body {
+      margin: 0;
+      padding: 0;
+      min-height: 100%;
+      color: var(--text-main);
+      background: linear-gradient(180deg, var(--bg-base) 0%, var(--bg-grad-end) 55%, var(--bg-base) 100%);
+      overflow-x: hidden;
+    }
 
-  if (url.hostname.includes('script.google.com') || url.hostname.includes('googleusercontent.com')) {
-    return;
-  }
+    /* Nền kính lỏng hòa quyện tràn viền qua thanh trạng thái */
+    .liquid-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      pointer-events: none;
+      overflow: hidden;
+    }
 
-  if (event.request.mode === 'navigate' || url.pathname.endsWith('index.html')) {
-    event.respondWith(
-      fetch(event.request, { cache: 'no-store' })
-        .then((networkRes) => {
-          const cloned = networkRes.clone();
-          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, cloned));
-          return networkRes;
-        })
-        .catch(() => caches.match(event.request))
-    );
-    return;
-  }
+    .liquid-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(78px);
+      opacity: 0.85;
+      animation: liquidFloat 18s ease-in-out infinite alternate;
+    }
 
-  event.respondWith(
-    fetch(event.request)
-      .then((networkRes) => {
-        const cloned = networkRes.clone();
-        caches.open(CACHE_NAME).then((cache) => cache.put(event.request, cloned));
-        return networkRes;
-      })
-      .catch(() => caches.match(event.request))
-  );
-});
+    .liquid-orb.orb-a {
+      width: 480px;
+      height: 480px;
+      top: -120px;
+      left: -90px;
+      background: var(--orb-1);
+    }
+
+    .liquid-orb.orb-b {
+      width: 440px;
+      height: 440px;
+      top: 22%;
+      right: -110px;
+      background: var(--orb-2);
+      animation-delay: -6s;
+    }
+
+    .liquid-orb.orb-c {
+      width: 520px;
+      height: 520px;
+      bottom: -150px;
+      left: 20%;
+      background: var(--orb-3);
+      animation-delay: -11s;
+    }
+
+    /* Lớp chuyển sắc mờ nhẹ ở mí trên để tràn viền mượt, không cắt mảng tối */
+    .top-edge-blend {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: calc(env(safe-area-inset-top, 0px) + 28px);
+      z-index: 2;
+      pointer-events: none;
+      background: linear-gradient(
+        180deg,
+        rgba(255, 255, 255, 0.05) 0%,
+        rgba(255, 255, 255, 0) 100%
+      );
+    }
+
+    @keyframes liquidFloat {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      50% { transform: translate3d(24px, -16px, 0) scale(1.05); }
+      100% { transform: translate3d(-16px, 20px, 0) scale(0.97); }
+    }
+
+    .app-shell {
+      position: relative;
+      z-index: 1;
+      max-width: 1380px;
+      margin: 0 auto;
+      padding-top: calc(env(safe-area-inset-top, 0px) + 2px);
+      padding-bottom: max(env(safe-area-inset-bottom, 16px), 16px);
+      padding-left: 14px;
+      padding-right: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    /* Tràn viền trên mượt mà, thu lại viền 2 bên trái/phải hài hòa trên điện thoại */
+    @media (max-width: 640px) {
+      .app-shell {
+        padding-top: calc(env(safe-area-inset-top, 0px) + 2px);
+        padding-left: 10px;
+        padding-right: 10px;
+        gap: 8px;
+      }
+
+      .glass-panel {
+        border-radius: 20px;
+      }
+    }
+
+    .glass-panel {
+      background: var(--glass-surface);
+      backdrop-filter: blur(26px) saturate(175%);
+      -webkit-backdrop-filter: blur(26px) saturate(175%);
+      border-top: 1px solid var(--glass-rim-top);
+      border-left: 1px solid var(--glass-rim-side);
+      border-right: 1px solid var(--glass-rim-side);
+      border-bottom: 1px solid var(--glass-rim-bottom);
+      box-shadow:
+        0 14px 34px rgba(3, 8, 20, 0.32),
+        inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      border-radius: var(--radius-lg);
+    }
+
+    .topbar {
+      padding: 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .topbar-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+    }
+
+    .brand-logo {
+      width: 42px;
+      height: 42px;
+      border-radius: 12px;
+      object-fit: cover;
+      border: 1px solid var(--glass-rim-top);
+      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.26);
+      background: rgba(13, 39, 77, 0.6);
+    }
+
+    .brand-title {
+      font-size: 1.04rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      font-weight: 600;
+      background: rgba(255, 255, 255, 0.09);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--glass-rim-side);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--success);
+      box-shadow: 0 0 8px var(--success);
+    }
+
+    .dot.busy {
+      background: var(--warning);
+      box-shadow: 0 0 8px var(--warning);
+    }
+
+    .dot.err {
+      background: var(--danger);
+      box-shadow: 0 0 8px var(--danger);
+    }
+
+    .ribbon-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 9px;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+    }
+
+    .ribbon-bar.collapsed {
+      display: none;
+    }
+
+    .btn {
+      appearance: none;
+      border-top: 1px solid var(--glass-rim-top);
+      border-left: 1px solid var(--glass-rim-side);
+      border-right: 1px solid var(--glass-rim-side);
+      border-bottom: 1px solid var(--glass-rim-bottom);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.06) 100%);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.14), inset 0 1px 0 rgba(255, 255, 255, 0.20);
+      color: var(--text-main);
+      padding: 8px 13px;
+      border-radius: var(--radius-md);
+      font-size: 0.83rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.15s cubic-bezier(0.22, 1, 0.36, 1), background 0.18s ease, border-color 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .btn:hover {
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.20) 0%, rgba(255, 255, 255, 0.10) 100%);
+      border-color: var(--accent-border);
+    }
+
+    .btn:active {
+      transform: scale(0.96);
+    }
+
+    .btn-primary {
+      background: linear-gradient(180deg, var(--accent-soft) 0%, rgba(255, 255, 255, 0.08) 100%);
+      border-color: var(--accent-border);
+      color: #ffffff;
+    }
+
+    .btn-danger {
+      background: linear-gradient(180deg, rgba(255, 107, 126, 0.26) 0%, rgba(255, 107, 126, 0.12) 100%);
+      border-color: rgba(255, 140, 152, 0.55);
+      color: #ffe0e4;
+    }
+
+    .btn-sm {
+      padding: 5px 11px;
+      font-size: 0.78rem;
+      border-radius: var(--radius-sm);
+    }
+
+    .btn-icon-sq {
+      width: 54px;
+      height: 44px;
+      padding: 0;
+      font-size: 1.15rem;
+      font-weight: 700;
+      border-radius: 14px;
+    }
+
+    .chevron-glyph {
+      font-size: 0.92rem;
+      line-height: 1;
+      opacity: 0.92;
+    }
+
+    .info-btn {
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      border: 1px solid var(--accent-border);
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      color: var(--accent);
+      font-size: 0.75rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .req-star {
+      color: #ff4d64;
+      font-weight: 700;
+    }
+
+    .input-glass, .select-glass, .textarea-glass {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.075);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-top: 1px solid rgba(255, 255, 255, 0.22);
+      border-left: 1px solid rgba(255, 255, 255, 0.13);
+      border-right: 1px solid rgba(255, 255, 255, 0.13);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.09);
+      box-shadow: inset 0 2px 6px rgba(4, 10, 24, 0.22);
+      border-radius: var(--radius-md);
+      color: var(--text-main);
+      padding: 10px 13px;
+      font-size: 0.92rem;
+      outline: none;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease, background 0.2s ease;
+    }
+
+    .select-glass option {
+      background: #10192e;
+      color: #f5f8ff;
+    }
+
+    .input-glass::placeholder, .textarea-glass::placeholder {
+      color: rgba(205, 222, 248, 0.65);
+    }
+
+    .input-glass::-webkit-search-decoration,
+    .input-glass::-webkit-search-cancel-button,
+    .input-glass::-webkit-search-results-button,
+    .input-glass::-webkit-search-results-decoration {
+      -webkit-appearance: none;
+    }
+
+    .input-glass:disabled, .select-glass:disabled {
+      opacity: 0.55;
+      cursor: not-allowed;
+    }
+
+    .input-glass:focus, .select-glass:focus, .textarea-glass:focus {
+      background: rgba(255, 255, 255, 0.11);
+      border-color: var(--accent-border);
+      box-shadow: 0 0 0 3px var(--accent-soft), inset 0 1px 2px rgba(255, 255, 255, 0.14);
+    }
+
+    .search-box {
+      padding: 13px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .search-grid {
+      display: grid;
+      grid-template-columns: 1fr 220px auto;
+      gap: 9px;
+      align-items: center;
+    }
+
+    @media (max-width: 760px) {
+      .search-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .search-input-wrap {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .search-input-wrap input {
+      padding-left: 36px;
+      padding-right: 34px;
+      font-size: 0.96rem;
+      height: 44px;
+    }
+
+    .search-icon {
+      position: absolute;
+      left: 12px;
+      color: var(--accent);
+      font-size: 1.02rem;
+      pointer-events: none;
+    }
+
+    .clear-search {
+      position: absolute;
+      right: 8px;
+      background: transparent;
+      border: none;
+      color: var(--text-sub);
+      font-size: 1rem;
+      cursor: pointer;
+      padding: 4px 8px;
+      display: none;
+    }
+
+    .meta-strip {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 0.79rem;
+      color: var(--text-sub);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .table-card {
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .table-scroll {
+      width: 100%;
+      overflow-x: auto;
+      max-height: 68vh;
+      overflow-y: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 860px;
+      font-size: 0.86rem;
+    }
+
+    thead th {
+      position: sticky;
+      top: 0;
+      z-index: 2;
+      background: rgba(16, 24, 44, 0.78);
+      backdrop-filter: blur(22px) saturate(160%);
+      -webkit-backdrop-filter: blur(22px) saturate(160%);
+      text-align: left;
+      padding: 11px 12px;
+      color: var(--accent);
+      font-weight: 700;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+      white-space: nowrap;
+    }
+
+    tbody tr {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+      transition: background 0.14s ease;
+    }
+
+    tbody tr:hover {
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    td {
+      padding: 10px 12px;
+      vertical-align: top;
+      line-height: 1.44;
+    }
+
+    .kks-badge {
+      display: inline-block;
+      font-weight: 700;
+      font-size: 0.83rem;
+      letter-spacing: 0.02em;
+      padding: 4px 9px;
+      border-radius: 9px;
+      background: linear-gradient(180deg, var(--accent-soft) 0%, rgba(255, 255, 255, 0.07) 100%);
+      border: 1px solid var(--accent-border);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      cursor: pointer;
+    }
+
+    .area-tag {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.76rem;
+      background: rgba(255, 255, 255, 0.10);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      white-space: nowrap;
+    }
+
+    .table-footer {
+      padding: 10px 14px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      border-top: 1px solid rgba(255, 255, 255, 0.11);
+      background: rgba(255, 255, 255, 0.025);
+      font-size: 0.82rem;
+      color: var(--text-sub);
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(4, 9, 20, 0.52);
+      backdrop-filter: blur(18px) saturate(150%);
+      -webkit-backdrop-filter: blur(18px) saturate(150%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-backdrop.confirm-layer {
+      z-index: 65;
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 760px;
+      max-height: 88vh;
+      overflow-y: auto;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 13px;
+      background: var(--glass-modal);
+      backdrop-filter: blur(34px) saturate(185%);
+      -webkit-backdrop-filter: blur(34px) saturate(185%);
+      border-top: 1px solid var(--glass-rim-top);
+      border-left: 1px solid var(--glass-rim-side);
+      border-right: 1px solid var(--glass-rim-side);
+      border-bottom: 1px solid var(--glass-rim-bottom);
+      border-radius: 24px;
+      animation: springPop 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .confirm-box {
+      max-width: 390px;
+      text-align: center;
+      padding: 20px 18px;
+      gap: 16px;
+    }
+
+    @keyframes springPop {
+      from { opacity: 0; transform: scale(0.95) translateY(8px); }
+      to { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.13);
+      padding-bottom: 10px;
+    }
+
+    .modal-title {
+      font-size: 1.02rem;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .modal-actions {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 8px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.13);
+    }
+
+    .required-footnote {
+      font-size: 0.78rem;
+      color: var(--text-sub);
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+
+    .form-grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    @media (max-width: 640px) {
+      .form-grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field-label {
+      font-size: 0.79rem;
+      font-weight: 600;
+      color: var(--text-sub);
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .theme-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 520px) {
+      .theme-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .theme-chip {
+      padding: 10px;
+      border-radius: 14px;
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      background: rgba(255, 255, 255, 0.07);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      color: var(--text-main);
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: transform 0.14s ease, border-color 0.2s ease, background 0.2s ease;
+    }
+
+    .theme-chip:active {
+      transform: scale(0.96);
+    }
+
+    .theme-chip.active {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .swatch {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      box-shadow: 0 0 8px currentColor;
+      flex-shrink: 0;
+    }
+
+    .lock-banner {
+      padding: 11px 13px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      font-size: 0.84rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 80;
+      padding: 10px 18px;
+      border-radius: 999px;
+      background: rgba(16, 28, 52, 0.84);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border: 1px solid var(--accent-border);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      color: #fff;
+      font-size: 0.84rem;
+      font-weight: 600;
+      max-width: 92vw;
+      text-align: center;
+      display: none;
+    }
+
+    .toast.show {
+      display: block;
+    }
+  </style>
+</head>
+<body>
+  <div class="liquid-backdrop" aria-hidden="true">
+    <div class="liquid-orb orb-a"></div>
+    <div class="liquid-orb orb-b"></div>
+    <div class="liquid-orb orb-c"></div>
+  </div>
+  <div class="top-edge-blend" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <header class="glass-panel topbar">
+      <div class="topbar-row">
+        <div class="brand">
+          <img
+            class="brand-logo"
+            src="https://drive.google.com/thumbnail?id=1gOzRE0cis3Cjl3JfYSykunXBsmQfP4Ip&sz=w256"
+            alt="Logo QT1 TPP"
+          />
+          <div>
+            <div class="brand-title">
+              <span>Tìm kiếm vị trí thiết bị QT1 TPP</span>
+              <button type="button" class="info-btn" id="btnHelpMain" title="Hướng dẫn sử dụng nhanh">i</button>
+            </div>
+            <div style="font-size: 0.77rem; color: var(--text-sub); margin-top: 2px;">
+              Nhà máy Nhiệt điện Quảng Trạch 1 • <span id="roleBadgeText">Chế độ: Cập nhật nội dung thiết bị</span>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; align-items: center; gap: 8px; flex-wrap: wrap;">
+          <button type="button" class="btn btn-primary btn-sm" id="btnInstallPwa" style="display: none;">Cài đặt App</button>
+          <div class="status-pill" id="syncStatusPill">
+            <span class="dot" id="syncDot"></span>
+            <span id="syncStatusText">Sẵn sàng</span>
+          </div>
+          <button type="button" class="btn btn-sm" id="btnToggleRibbon" aria-expanded="false">
+            <span id="toggleRibbonLabel">Mở rộng</span>
+            <span class="chevron-glyph" id="toggleRibbonArrow">⌄</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="ribbon-bar collapsed" id="ribbonBar">
+        <button type="button" class="btn btn-primary" id="btnSyncDelta">Đồng bộ mới</button>
+        <button type="button" class="btn" id="btnSyncFull">Nạp lại toàn bộ</button>
+        <button type="button" class="btn" id="btnOpenAdd">Thêm / Sửa thiết bị</button>
+        <button type="button" class="btn" id="btnOpenImport">Nhập KKS (Excel / Word / TXT / Paste)</button>
+        <button type="button" class="btn" id="btnOpenStats">Thống kê</button>
+        <button type="button" class="btn" id="btnOpenAdmin">Phân Quyền</button>
+        <button type="button" class="btn" id="btnOpenTheme">Giao diện</button>
+      </div>
+    </header>
+
+    <section class="glass-panel search-box" role="search">
+      <div class="search-grid">
+        <div class="search-input-wrap">
+          <span class="search-icon">⌕</span>
+          <input
+            type="search"
+            id="searchInput"
+            name="qt1_equipment_query"
+            class="input-glass"
+            placeholder="Gõ: mã KKS, tên tiếng Anh, tiếng Việt, vị trí, cao độ..."
+            autocomplete="one-time-code"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            inputmode="search"
+            enterkeyhint="search"
+            data-lpignore="true"
+            data-form-type="other"
+          />
+          <button type="button" class="clear-search" id="btnClearSearch" title="Xóa từ khóa">✕</button>
+        </div>
+
+        <select id="areaFilter" class="select-glass">
+          <option value="">Tất cả khu vực</option>
+        </select>
+
+        <button type="button" class="btn btn-primary" id="btnSearchNow" style="height: 44px;">Tìm kiếm</button>
+      </div>
+
+      <div class="meta-strip">
+        <span id="searchSummary">Đang khởi tạo bộ chỉ mục...</span>
+        <span id="perfMetrics">0 ms • 0 thiết bị trong bộ nhớ</span>
+      </div>
+    </section>
+
+    <section class="glass-panel table-card">
+      <div class="table-scroll" id="tableScroll">
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 64px;">STT</th>
+              <th style="width: 155px;">Mã KKS</th>
+              <th style="width: 230px;">Tên thiết bị (Tiếng Anh)</th>
+              <th style="width: 210px;">Tên tiếng Việt</th>
+              <th>Vị trí thiết bị + Mô tả chi tiết vị trí</th>
+              <th style="width: 150px;">Khu vực</th>
+              <th style="width: 84px;" id="colActionHeader">Thao tác</th>
+            </tr>
+          </thead>
+          <tbody id="equipmentTbody">
+            <tr>
+              <td colspan="7" style="text-align: center; padding: 28px; color: var(--text-sub);">
+                Đang nạp dữ liệu chỉ mục...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="table-footer">
+        <span id="pageInfo">Hiển thị 0 kết quả</span>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" class="btn btn-sm" id="btnLoadMore" style="display: none;">Tải thêm 100 dòng</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- MODAL: THÊM / SỬA THIẾT BỊ -->
+  <div class="modal-backdrop" id="modalEdit">
+    <div class="glass-panel modal-box">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span id="editModalTitle">Thêm / Cập nhật thiết bị</span>
+          <button type="button" class="info-btn" data-hint="Nhập đầy đủ các thông tin thiết bị. Nếu mã KKS đã tồn tại trên Google Sheets, hệ thống sẽ tự động cập nhật thông tin mới." title="Ghi chú">i</button>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field-group">
+          <label class="field-label">Mã KKS <span class="req-star">*</span></label>
+          <input type="text" id="editKks" class="input-glass" placeholder="VD: 10HAC10AA101" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Khu vực</label>
+          <input type="text" id="editArea" class="input-glass" placeholder="VD: Lò hơi, Tuabin, BOP..." autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field-group">
+          <label class="field-label">Tên thiết bị theo tài liệu (Tiếng Anh)</label>
+          <input type="text" id="editNameEn" class="input-glass" placeholder="VD: Boiler Feedwater Control Valve" autocomplete="off" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Tên tiếng Việt</label>
+          <input type="text" id="editNameVi" class="input-glass" placeholder="VD: Van điều chỉnh nước cấp lò hơi" autocomplete="off" />
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">
+          <span>Vị trí thiết bị + Mô tả chi tiết vị trí</span>
+          <button type="button" class="info-btn" data-hint="Hãy thêm Cao độ/Tọa độ thiết bị nếu bạn biết, Cảm ơn" title="Ghi chú vị trí và cao độ">i</button>
+        </label>
+        <textarea id="editLocation" class="textarea-glass" rows="3" placeholder="VD: Nhà lò hơi, cao độ +18.5m, trục B-C, gần cụm bơm cấp A"></textarea>
+      </div>
+
+      <div class="required-footnote">
+        <span class="req-star">*</span>
+        <span>: Trường thông tin bắt buộc nhập</span>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="btnRequestSaveEquipment">Lưu</button>
+        <button type="button" class="btn" data-close="modalEdit">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XÁC NHẬN LƯU 2 BƯỚC -->
+  <div class="modal-backdrop confirm-layer" id="modalConfirmSave">
+    <div class="glass-panel modal-box confirm-box">
+      <div style="font-size: 0.98rem; font-weight: 700; line-height: 1.45;">
+        Bạn xác nhận thông tin đúng chưa, lưu lại nhé?
+      </div>
+      <div style="display: flex; align-items: center; justify-content: center; gap: 18px;">
+        <button type="button" class="btn btn-primary btn-icon-sq" id="btnConfirmSaveYes" title="Đồng ý lưu">✓</button>
+        <button type="button" class="btn btn-danger btn-icon-sq" id="btnConfirmSaveNo" title="Không lưu">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: NHẬP KKS & TÊN TIẾNG ANH ĐA NGUỒN -->
+  <div class="modal-backdrop" id="modalImport">
+    <div class="glass-panel modal-box" style="max-width: 900px;">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span>Nhập danh mục KKS & Tên thiết bị (Excel / Word / TXT / Paste)</span>
+          <button type="button" class="info-btn" data-hint="Hỗ trợ chọn tệp .xlsx, .xls, .csv, .docx, .txt hoặc dán trực tiếp danh sách từ bảng/văn bản. Hệ thống tự tách mã KKS, kiểm tra trùng lặp và cho xem trước trước khi ghi." title="Ghi chú">i</button>
+        </div>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field-group">
+          <label class="field-label">Chọn tệp Excel / Word / TXT</label>
+          <input type="file" id="importFileInput" class="input-glass" accept=".xlsx,.xls,.csv,.docx,.txt" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Xử lý khi trùng mã KKS</label>
+          <select id="importDuplicateMode" class="select-glass">
+            <option value="overwrite">Ghi đè cập nhật thông tin mới</option>
+            <option value="skip">Bỏ qua mã KKS đã có</option>
+            <option value="append">Thêm mới tất cả</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Hoặc dán trực tiếp (Copy-Paste: KKS [Tab / - / ;] Tên tiếng Anh [Tab] Tên tiếng Việt [Tab] Vị trí [Tab] Khu vực)</label>
+        <textarea id="importPasteText" class="textarea-glass" rows="4" placeholder="10LAC10AP001&#9;Boiler Feed Pump A&#9;Bơm nước cấp A&#9;Nhà tuabin cao độ 0.0m&#9;Tuabin"></textarea>
+      </div>
+
+      <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+        <button type="button" class="btn" id="btnParsePreview">Phân tích & Xem trước</button>
+        <span id="importStatsText" style="font-size: 0.82rem; color: var(--text-sub); align-self: center;"></span>
+      </div>
+
+      <div class="table-scroll" style="max-height: 240px; border: 1px solid rgba(255, 255, 255, 0.16); border-radius: 14px;">
+        <table style="min-width: 680px;">
+          <thead>
+            <tr>
+              <th style="width: 95px;">Trạng thái</th>
+              <th style="width: 140px;">Mã KKS</th>
+              <th>Tên tiếng Anh</th>
+              <th>Tên tiếng Việt</th>
+              <th>Vị trí chi tiết</th>
+              <th>Khu vực</th>
+            </tr>
+          </thead>
+          <tbody id="importPreviewTbody">
+            <tr>
+              <td colspan="6" style="text-align: center; padding: 16px; color: var(--text-sub);">
+                Chưa có dữ liệu xem trước
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn btn-primary" id="btnCommitImport">Đẩy dữ liệu lên Google Sheets</button>
+        <button type="button" class="btn" data-close="modalImport">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: PHÂN QUYỀN & CẤU HÌNH HỆ THỐNG -->
+  <div class="modal-backdrop" id="modalAdmin">
+    <form class="glass-panel modal-box" autocomplete="off" onsubmit="return false;">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span>Phân Quyền & Cấu hình Hệ thống</span>
+          <button type="button" class="info-btn" data-hint="Anh em được phép thêm/sửa nội dung thiết bị; riêng phần cấu hình link Google Sheets, API Token và khóa hệ thống được bảo vệ bằng mật khẩu Quản trị." title="Ghi chú">i</button>
+        </div>
+      </div>
+
+      <div class="lock-banner" id="adminLockBanner">
+        <div>
+          <strong id="lockStateLabel">Trạng thái: Cấu hình hệ thống đang khóa</strong>
+          <div style="font-size: 0.78rem; color: var(--text-sub); margin-top: 2px;" id="lockStateDesc">
+            Nhập mật khẩu Quản trị để chỉnh sửa link Google Sheets, API Token hoặc khóa quyền sửa nội dung.
+          </div>
+        </div>
+        <div style="display: flex; gap: 8px; align-items: center;" id="unlockControls">
+          <input type="password" id="adminUnlockPass" class="input-glass" style="width: 170px; padding: 7px 10px;" placeholder="Mật khẩu Admin" autocomplete="new-password" />
+          <button type="button" class="btn btn-primary btn-sm" id="btnUnlockAdmin">Mở khóa</button>
+        </div>
+        <button type="button" class="btn btn-danger btn-sm" id="btnLockAdmin" style="display: none;">Khóa lại cấu hình</button>
+      </div>
+
+      <div id="adminProtectedFields" style="display: none; flex-direction: column; gap: 12px;">
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label class="field-label">Chế độ quyền thao tác trên thiết bị này</label>
+            <select id="cfgUserRole" class="select-glass">
+              <option value="editor">Cộng tác viên (Thêm & sửa toàn bộ nội dung thiết bị)</option>
+              <option value="admin">Quản trị viên (Mở sẵn cấu hình & toàn quyền)</option>
+              <option value="viewer">Chỉ tra cứu (Khóa thêm/sửa nội dung)</option>
+            </select>
+          </div>
+          <div class="field-group">
+            <label class="field-label">Đổi mật khẩu Quản trị trên thiết bị này</label>
+            <input type="password" id="cfgNewAdminPass" class="input-glass" placeholder="Để trống nếu giữ nguyên" autocomplete="new-password" />
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label">URL Google Apps Script Web App (/exec)</label>
+          <input type="text" id="cfgApiUrl" class="input-glass" autocomplete="off" />
+        </div>
+
+        <div class="form-grid-2">
+          <div class="field-group">
+            <label class="field-label">Mã bảo mật nội bộ (API Token)</label>
+            <input type="password" id="cfgApiToken" class="input-glass" autocomplete="new-password" />
+          </div>
+          <div class="field-group">
+            <label class="field-label">Link Google Sheets gốc tham chiếu</label>
+            <input type="text" id="cfgSheetUrl" class="input-glass" autocomplete="off" />
+          </div>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button type="button" class="btn" id="btnOpenSheetTab" style="display: none;">Mở Google Sheets</button>
+        <button type="button" class="btn btn-primary" id="btnSaveConfig" style="display: none;">Lưu cấu hình & Đồng bộ</button>
+        <button type="button" class="btn" data-close="modalAdmin">Đóng</button>
+      </div>
+    </form>
+  </div>
+
+  <!-- MODAL: THỐNG KÊ -->
+  <div class="modal-backdrop" id="modalStats">
+    <div class="glass-panel modal-box">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span>Thống kê Thiết bị theo Khu vực</span>
+          <button type="button" class="info-btn" data-hint="Thống kê tính trực tiếp từ bộ chỉ mục cục bộ và đồng bộ với các hàm f(x) trên tab Stats_FX của Google Sheets." title="Ghi chú">i</button>
+        </div>
+      </div>
+      <div id="statsContent" style="display: flex; flex-direction: column; gap: 8px; font-size: 0.9rem;"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close="modalStats">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: GIAO DIỆN LIQUID GLASS -->
+  <div class="modal-backdrop" id="modalTheme">
+    <div class="glass-panel modal-box" style="max-width: 520px;">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span>Chọn tông màu ánh phản chiếu Liquid Glass</span>
+          <button type="button" class="info-btn" data-hint="Thay đổi tông màu kính mờ độc lập hoàn toàn với lõi dữ liệu và bộ tìm kiếm." title="Ghi chú">i</button>
+        </div>
+      </div>
+      <div class="theme-grid" id="themeGrid"></div>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close="modalTheme">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL: HƯỚNG DẪN SỬ DỤNG NHANH -->
+  <div class="modal-backdrop" id="modalHelp">
+    <div class="glass-panel modal-box" style="max-width: 600px;">
+      <div class="modal-header">
+        <div class="modal-title"><span>Hướng dẫn sử dụng nhanh</span></div>
+      </div>
+      <div style="display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; line-height: 1.5; color: var(--text-sub);">
+        <div style="color: var(--text-main);">Chào anh em EVNers, ứng dụng này là của chúng ta, các anh em ghi chú càng chi tiết, thì sau này các anh em đi vị trí nào cũng dễ tìm, dễ làm việc. Cảm ơn sự hợp tác của anh em.</div>
+        <div>• <strong style="color: var(--text-main);">Tìm kiếm:</strong> Gõ nhiều từ khóa cách nhau bởi dấu cách (ví dụ: bom cap 0m lac10), không cần đúng thứ tự, hỗ trợ cả tiếng Việt có dấu lẫn không dấu trên toàn bộ 6 mục thông tin.</div>
+        <div>• <strong style="color: var(--text-main);">Cập nhật nội dung thiết bị:</strong> Anh em có thể bấm nút Sửa ở từng dòng hoặc Thêm / Sửa thiết bị, Nhập KKS để bổ sung tên tiếng Việt, vị trí chi tiết và khu vực cho nhà máy, chú ý bổ sung Cao độ/Vị trí cụ thể cho dễ tìm.</div>
+        <div>• <strong style="color: var(--text-main);">Copy nhanh mã KKS:</strong> Chạm trực tiếp vào ô mã KKS màu xanh trong bảng để sao chép vào bộ nhớ tạm.</div>
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn" data-close="modalHelp">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toastBox"></div>
+
+  <script>
+    class AppConfig {
+      constructor() {
+        this.storageKey = 'qt1_tpp_config_v11';
+        this.securityEpoch = 10;
+        this.defaults = {
+          securityEpoch: 10,
+          apiUrl: 'https://script.google.com/macros/s/AKfycbzBQ7KYjXQb3kR8DOIt9b_bv99XKn8tx6GWHapjyyCevhR0dA76OhIoYBx-cG_QCk2E/exec',
+          apiToken: 'QT1_TPP_INTERNAL_2026',
+          sheetUrl: 'https://docs.google.com/spreadsheets/d/1MThqHy04aD27G9lk054Ykq5997dnWpkGsuBTpaREmnk/edit?usp=sharing',
+          role: 'editor',
+          adminPass: 'QT1@2026',
+          themeId: 'ocean'
+        };
+        this.state = this.load();
+      }
+
+      load() {
+        try {
+          ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10'].forEach(v => localStorage.removeItem('qt1_tpp_config_' + v));
+
+          const raw = localStorage.getItem(this.storageKey);
+          if (!raw) {
+            const init = { ...this.defaults };
+            localStorage.setItem(this.storageKey, JSON.stringify(init));
+            return init;
+          }
+          const parsed = JSON.parse(raw);
+          if ((parsed.securityEpoch || 0) < this.securityEpoch) {
+            const resetState = {
+              ...this.defaults,
+              themeId: parsed.themeId || 'ocean',
+              role: 'editor'
+            };
+            localStorage.setItem(this.storageKey, JSON.stringify(resetState));
+            return resetState;
+          }
+          return { ...this.defaults, ...parsed };
+        } catch (_) {
+          return { ...this.defaults };
+        }
+      }
+
+      save(partial) {
+        this.state = { ...this.state, ...partial, securityEpoch: this.securityEpoch };
+        localStorage.setItem(this.storageKey, JSON.stringify(this.state));
+      }
+
+      get(key) {
+        return this.state[key];
+      }
+    }
+
+    class PermissionService {
+      constructor(config) {
+        this.config = config;
+        this.sessionUnlocked = false;
+      }
+
+      canWrite() {
+        const role = this.config.get('role');
+        return role === 'admin' || role === 'editor';
+      }
+
+      isAdminUnlocked() {
+        return this.sessionUnlocked || this.config.get('role') === 'admin';
+      }
+
+      verifyAndUnlock(inputPass) {
+        const savedPass = this.config.get('adminPass') || 'QT1@2026';
+        if (String(inputPass || '').trim() === savedPass) {
+          this.sessionUnlocked = true;
+          this.config.save({ role: 'admin' });
+          return true;
+        }
+        return false;
+      }
+
+      lockConfig() {
+        this.sessionUnlocked = false;
+        this.config.save({ role: 'editor' });
+      }
+    }
+
+    class Equipment {
+      constructor(raw = {}) {
+        this.stt = raw.stt || '';
+        this.kks = String(raw.kks || '').trim().toUpperCase();
+        this.nameEn = String(raw.nameEn || '').trim();
+        this.nameVi = String(raw.nameVi || '').trim();
+        this.locationDetail = String(raw.locationDetail || '').trim();
+        this.area = String(raw.area || '').trim();
+        this.updatedAt = raw.updatedAt || new Date().toISOString();
+      }
+
+      toIndexRecord() {
+        const joined = [this.kks, this.nameEn, this.nameVi, this.locationDetail, this.area].join(' ');
+        return {
+          stt: this.stt,
+          kks: this.kks,
+          nameEn: this.nameEn,
+          nameVi: this.nameVi,
+          locationDetail: this.locationDetail,
+          area: this.area,
+          updatedAt: this.updatedAt,
+          _areaNorm: SearchEngine.normalize(this.area),
+          _searchIndex: SearchEngine.normalize(joined)
+        };
+      }
+    }
+
+    class SearchEngine {
+      static normalize(text) {
+        return String(text || '')
+          .toLowerCase()
+          .normalize('NFD')
+          .replace(/[\u0300-\u036f]/g, '')
+          .replace(/đ/g, 'd')
+          .trim();
+      }
+
+      static filter(records, query, areaFilter = '', maxLimit = 5000) {
+        const t0 = performance.now();
+        const tokens = this.normalize(query).split(/\s+/).filter(Boolean);
+        const normArea = this.normalize(areaFilter);
+        const matchedList = [];
+
+        for (let i = 0; i < records.length; i++) {
+          const rec = records[i];
+          if (normArea && rec._areaNorm !== normArea) continue;
+
+          if (tokens.length > 0) {
+            let ok = true;
+            for (let j = 0; j < tokens.length; j++) {
+              if (!rec._searchIndex.includes(tokens[j])) {
+                ok = false;
+                break;
+              }
+            }
+            if (!ok) continue;
+          }
+
+          matchedList.push(rec);
+          if (matchedList.length >= maxLimit) break;
+        }
+
+        const elapsedMs = Math.max(1, Math.round(performance.now() - t0));
+        return { items: matchedList, elapsedMs };
+      }
+    }
+
+    class LocalIndexStore {
+      constructor() {
+        this.dbName = 'QT1_TPP_EquipmentDB';
+        this.storeName = 'equipments';
+        this.metaKey = 'qt1_tpp_last_sync_iso';
+        this.db = null;
+        this.ramRecords = [];
+        this.kksSet = new Set();
+      }
+
+      async open() {
+        if (this.db) return this.db;
+        return new Promise((resolve, reject) => {
+          const req = indexedDB.open(this.dbName, 1);
+          req.onupgradeneeded = (e) => {
+            const db = e.target.result;
+            if (!db.objectStoreNames.contains(this.storeName)) {
+              db.createObjectStore(this.storeName, { keyPath: 'kks' });
+            }
+          };
+          req.onsuccess = (e) => {
+            this.db = e.target.result;
+            resolve(this.db);
+          };
+          req.onerror = (e) => reject(e.target.error);
+        });
+      }
+
+      async loadAllIntoRam() {
+        await this.open();
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction(this.storeName, 'readonly');
+          const store = tx.objectStore(this.storeName);
+          const req = store.getAll();
+          req.onsuccess = () => {
+            const rows = req.result || [];
+            rows.sort((a, b) => (Number(a.stt) || 0) - (Number(b.stt) || 0));
+            this.ramRecords = rows;
+            this.kksSet = new Set(rows.map(r => r.kks));
+            resolve(rows);
+          };
+          req.onerror = (e) => reject(e.target.error);
+        });
+      }
+
+      async upsertMany(equipmentList, replaceAll = false) {
+        await this.open();
+        return new Promise((resolve, reject) => {
+          const tx = this.db.transaction(this.storeName, 'readwrite');
+          const store = tx.objectStore(this.storeName);
+          if (replaceAll) store.clear();
+
+          for (let i = 0; i < equipmentList.length; i++) {
+            const eq = equipmentList[i] instanceof Equipment
+              ? equipmentList[i]
+              : new Equipment(equipmentList[i]);
+            if (!eq.kks) continue;
+            store.put(eq.toIndexRecord());
+          }
+
+          tx.oncomplete = async () => {
+            await this.loadAllIntoRam();
+            resolve(this.ramRecords.length);
+          };
+          tx.onerror = (e) => reject(e.target.error);
+        });
+      }
+
+      getLastSync() {
+        return localStorage.getItem(this.metaKey) || '';
+      }
+
+      setLastSync(isoString) {
+        if (isoString) localStorage.setItem(this.metaKey, isoString);
+      }
+    }
+
+    class GoogleSheetAdapter {
+      constructor(config) {
+        this.config = config;
+      }
+
+      async fetchChunk(offset = 0, limit = 30000, since = '') {
+        const baseUrl = this.config.get('apiUrl');
+        const token = this.config.get('apiToken');
+        const url = new URL(baseUrl);
+        url.searchParams.set('action', 'sync');
+        url.searchParams.set('token', token);
+        url.searchParams.set('offset', String(offset));
+        url.searchParams.set('limit', String(limit));
+        if (since) url.searchParams.set('since', since);
+
+        const res = await fetch(url.toString(), { method: 'GET' });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Lỗi đọc dữ liệu từ Google Sheets');
+        return json.data;
+      }
+
+      async syncAll(store, fullReload = false, onProgress = null) {
+        const since = fullReload ? '' : store.getLastSync();
+        let offset = 0;
+        const limit = 30000;
+        let hasMore = true;
+        let latestServerTime = '';
+        let totalFetched = 0;
+        const buffer = [];
+
+        while (hasMore) {
+          const chunk = await this.fetchChunk(offset, limit, since);
+          latestServerTime = chunk.serverTime || latestServerTime;
+          if (Array.isArray(chunk.items) && chunk.items.length > 0) {
+            buffer.push(...chunk.items);
+            totalFetched += chunk.items.length;
+          }
+          if (onProgress) {
+            onProgress(totalFetched, chunk.total || totalFetched);
+          }
+          hasMore = Boolean(chunk.hasMore);
+          offset = chunk.nextOffset || (offset + limit);
+        }
+
+        if (fullReload) {
+          await store.upsertMany(buffer, true);
+        } else if (buffer.length > 0) {
+          await store.upsertMany(buffer, false);
+        }
+
+        if (latestServerTime) {
+          store.setLastSync(latestServerTime);
+        }
+        return totalFetched;
+      }
+
+      async upsertRecords(records, mode = 'overwrite') {
+        const baseUrl = this.config.get('apiUrl');
+        const token = this.config.get('apiToken');
+        const res = await fetch(baseUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'upsert',
+            token: token,
+            mode: mode,
+            records: records
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Lỗi ghi dữ liệu lên Google Sheets');
+        return json.data;
+      }
+    }
+
+    class BaseImportParser {
+      static normalizeRows(rawRows) {
+        const items = [];
+        for (let i = 0; i < rawRows.length; i++) {
+          const r = rawRows[i];
+          if (!r || r.length === 0) continue;
+          const cells = r.map(c => String(c || '').trim());
+          if (!cells.some(Boolean)) continue;
+
+          const headCheck = cells.join(' ').toLowerCase();
+          if (headCheck.includes('mã kks') || headCheck.includes('english name') || headCheck === 'stt kks') {
+            continue;
+          }
+
+          let idx = 0;
+          if (/^\d+$/.test(cells[0]) && cells.length >= 3) {
+            idx = 1;
+          }
+
+          const kks = (cells[idx] || '').toUpperCase().replace(/\s+/g, '');
+          if (!kks || kks.length < 3) continue;
+
+          items.push(new Equipment({
+            kks: kks,
+            nameEn: cells[idx + 1] || '',
+            nameVi: cells[idx + 2] || '',
+            locationDetail: cells[idx + 3] || '',
+            area: cells[idx + 4] || ''
+          }));
+        }
+        return items;
+      }
+    }
+
+    class TextPasteParser extends BaseImportParser {
+      static parse(text) {
+        const lines = String(text || '').split(/\r?\n/);
+        const rows = lines.map(line => {
+          const trimmed = line.trim();
+          if (!trimmed) return [];
+          if (trimmed.includes('\t')) return trimmed.split('\t');
+          if (trimmed.includes(';')) return trimmed.split(';');
+          if (trimmed.includes('|')) return trimmed.split('|');
+          if (trimmed.includes(' - ')) return trimmed.split(' - ');
+          const m = trimmed.match(/^([A-Za-z0-9._-]+)\s+(.+)$/);
+          return m ? [m[1], m[2]] : [trimmed];
+        });
+        return this.normalizeRows(rows);
+      }
+    }
+
+    class ExcelParser extends BaseImportParser {
+      static async parseFile(file) {
+        const buf = await file.arrayBuffer();
+        const wb = XLSX.read(buf, { type: 'array' });
+        const firstSheet = wb.Sheets[wb.SheetNames[0]];
+        const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+        return this.normalizeRows(rows);
+      }
+    }
+
+    class WordParser extends BaseImportParser {
+      static async parseFile(file) {
+        const buf = await file.arrayBuffer();
+        const result = await mammoth.convertToHtml({ arrayBuffer: buf });
+        const doc = new DOMParser().parseFromString(result.value, 'text/html');
+        const rows = [];
+
+        doc.querySelectorAll('table tr').forEach(tr => {
+          const cols = Array.from(tr.querySelectorAll('td, th')).map(td => td.textContent.trim());
+          if (cols.length >= 2) rows.push(cols);
+        });
+
+        if (rows.length === 0) {
+          doc.querySelectorAll('p, li').forEach(p => {
+            const txt = p.textContent.trim();
+            if (txt) {
+              const parsed = TextPasteParser.parse(txt);
+              parsed.forEach(item => rows.push([item.kks, item.nameEn, item.nameVi, item.locationDetail, item.area]));
+            }
+          });
+        }
+        return this.normalizeRows(rows);
+      }
+    }
+
+    class ThemeEngine {
+      constructor(config) {
+        this.config = config;
+        this.themes = [
+          { id: 'ocean', name: 'Ánh Xanh Dương', swatch: '#7ab4ff', base: '#0a1222', end: '#141733', o1: 'rgba(88, 138, 255, 0.34)', o2: 'rgba(168, 92, 245, 0.24)', o3: 'rgba(32, 188, 198, 0.20)', accent: '#7ab4ff', soft: 'rgba(122, 180, 255, 0.20)', border: 'rgba(180, 214, 255, 0.52)' },
+          { id: 'emerald', name: 'Ánh Xanh Ngọc', swatch: '#34e0c8', base: '#07171a', end: '#0e242b', o1: 'rgba(20, 196, 178, 0.34)', o2: 'rgba(56, 189, 248, 0.24)', o3: 'rgba(125, 92, 245, 0.20)', accent: '#34e0c8', soft: 'rgba(52, 224, 200, 0.20)', border: 'rgba(130, 242, 224, 0.52)' },
+          { id: 'violet', name: 'Ánh Tím Pha Lê', swatch: '#b69cff', base: '#120c26', end: '#1d143d', o1: 'rgba(145, 98, 255, 0.36)', o2: 'rgba(68, 138, 255, 0.24)', o3: 'rgba(216, 115, 255, 0.22)', accent: '#b69cff', soft: 'rgba(182, 156, 255, 0.22)', border: 'rgba(210, 196, 255, 0.52)' },
+          { id: 'amber', name: 'Ánh Vàng Hổ Phách', swatch: '#ffca42', base: '#161009', end: '#241914', o1: 'rgba(245, 166, 24, 0.32)', o2: 'rgba(185, 85, 145, 0.22)', o3: 'rgba(251, 191, 36, 0.20)', accent: '#ffca42', soft: 'rgba(255, 202, 66, 0.20)', border: 'rgba(253, 228, 115, 0.50)' },
+          { id: 'rose', name: 'Ánh Hồng Đỏ', swatch: '#ff8095', base: '#190b15', end: '#281124', o1: 'rgba(244, 72, 104, 0.34)', o2: 'rgba(155, 88, 245, 0.24)', o3: 'rgba(251, 113, 133, 0.22)', accent: '#ff8095', soft: 'rgba(255, 128, 149, 0.20)', border: 'rgba(253, 175, 188, 0.52)' },
+          { id: 'crystal', name: 'Pha Lê Trắng', swatch: '#edf2f7', base: '#0d1420', end: '#162033', o1: 'rgba(226, 232, 240, 0.24)', o2: 'rgba(148, 175, 210, 0.20)', o3: 'rgba(168, 130, 245, 0.18)', accent: '#edf2f7', soft: 'rgba(226, 232, 240, 0.18)', border: 'rgba(248, 250, 252, 0.48)' }
+        ];
+        this.apply(this.config.get('themeId'));
+      }
+
+      apply(themeId) {
+        const t = this.themes.find(x => x.id === themeId) || this.themes[0];
+        const root = document.documentElement.style;
+        root.setProperty('--bg-base', t.base);
+        root.setProperty('--bg-grad-end', t.end);
+        root.setProperty('--orb-1', t.o1);
+        root.setProperty('--orb-2', t.o2);
+        root.setProperty('--orb-3', t.o3);
+        root.setProperty('--accent', t.accent);
+        root.setProperty('--accent-soft', t.soft);
+        root.setProperty('--accent-border', t.border);
+        this.config.save({ themeId: t.id });
+      }
+    }
+
+    class AppController {
+      constructor() {
+        this.config = new AppConfig();
+        this.perm = new PermissionService(this.config);
+        this.store = new LocalIndexStore();
+        this.api = new GoogleSheetAdapter(this.config);
+        this.theme = new ThemeEngine(this.config);
+
+        this.currentMatches = [];
+        this.visibleCount = 100;
+        this.parsedImportItems = [];
+        this.pendingEquipmentToSave = null;
+        this.searchDebounce = null;
+        this.deferredPrompt = null;
+      }
+
+      async init() {
+        this.setRibbonCollapsed(true);
+        this.registerPwa();
+        this.bindEvents();
+        this.renderThemeGrid();
+        this.applyRolePermissions();
+
+        await this.store.loadAllIntoRam();
+        this.refreshAreaDropdown();
+        this.runSearch();
+
+        await this.syncData(false);
+      }
+
+      setRibbonCollapsed(collapsed) {
+        const bar = document.getElementById('ribbonBar');
+        const btn = document.getElementById('btnToggleRibbon');
+        const label = document.getElementById('toggleRibbonLabel');
+        const arrow = document.getElementById('toggleRibbonArrow');
+        if (!bar || !btn || !label || !arrow) return;
+
+        bar.classList.toggle('collapsed', collapsed);
+        btn.setAttribute('aria-expanded', String(!collapsed));
+        if (collapsed) {
+          label.textContent = 'Mở rộng';
+          arrow.textContent = '⌄';
+        } else {
+          label.textContent = 'Thu gọn';
+          arrow.textContent = '⌃';
+        }
+      }
+
+      registerPwa() {
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then((reg) => {
+            reg.update().catch(() => {});
+          }).catch(() => {});
+        }
+        window.addEventListener('beforeinstallprompt', (e) => {
+          e.preventDefault();
+          this.deferredPrompt = e;
+          const btn = document.getElementById('btnInstallPwa');
+          btn.style.display = 'inline-flex';
+        });
+      }
+
+      setStatus(mode, text) {
+        const dot = document.getElementById('syncDot');
+        const label = document.getElementById('syncStatusText');
+        dot.className = 'dot' + (mode === 'busy' ? ' busy' : mode === 'err' ? ' err' : '');
+        label.textContent = text;
+      }
+
+      toast(msg) {
+        const el = document.getElementById('toastBox');
+        el.textContent = msg;
+        el.classList.add('show');
+        clearTimeout(this._toastTimer);
+        this._toastTimer = setTimeout(() => el.classList.remove('show'), 2800);
+      }
+
+      applyRolePermissions() {
+        const canWrite = this.perm.canWrite();
+        const role = this.config.get('role');
+        document.getElementById('btnOpenAdd').style.display = canWrite ? 'inline-flex' : 'none';
+        document.getElementById('btnOpenImport').style.display = canWrite ? 'inline-flex' : 'none';
+        document.getElementById('colActionHeader').style.display = canWrite ? 'table-cell' : 'none';
+
+        const roleLabel = role === 'admin'
+          ? 'Chế độ: Quản trị viên (Đã mở cấu hình)'
+          : role === 'editor'
+            ? 'Chế độ: Cập nhật nội dung thiết bị'
+            : 'Chế độ: Chỉ tra cứu';
+        document.getElementById('roleBadgeText').textContent = roleLabel;
+        this.renderTable();
+      }
+
+      refreshAdminModalState() {
+        const unlocked = this.perm.isAdminUnlocked();
+        document.getElementById('adminProtectedFields').style.display = unlocked ? 'flex' : 'none';
+        document.getElementById('unlockControls').style.display = unlocked ? 'none' : 'flex';
+        document.getElementById('btnLockAdmin').style.display = unlocked ? 'inline-flex' : 'none';
+        document.getElementById('btnOpenSheetTab').style.display = unlocked ? 'inline-flex' : 'none';
+        document.getElementById('btnSaveConfig').style.display = unlocked ? 'inline-flex' : 'none';
+
+        document.getElementById('lockStateLabel').textContent = unlocked
+          ? 'Trạng thái: Đã mở khóa Cấu hình Hệ thống'
+          : 'Trạng thái: Cấu hình hệ thống đang khóa';
+        document.getElementById('lockStateDesc').textContent = unlocked
+          ? 'Bạn có thể chỉnh sửa URL Google Sheets, API Token, mật khẩu hoặc phân quyền.'
+          : 'Nhập mật khẩu Quản trị để chỉnh sửa link Google Sheets, API Token hoặc khóa quyền sửa nội dung.';
+
+        if (unlocked) {
+          document.getElementById('cfgApiUrl').value = this.config.get('apiUrl');
+          document.getElementById('cfgApiToken').value = this.config.get('apiToken');
+          document.getElementById('cfgSheetUrl').value = this.config.get('sheetUrl');
+          document.getElementById('cfgUserRole').value = this.config.get('role');
+          document.getElementById('cfgNewAdminPass').value = '';
+        }
+      }
+
+      async syncData(fullReload = false) {
+        try {
+          this.setStatus('busy', fullReload ? 'Đang nạp toàn bộ...' : 'Đang đồng bộ mới...');
+          const count = await this.api.syncAll(this.store, fullReload, (loaded, total) => {
+            this.setStatus('busy', `Đang tải ${loaded.toLocaleString()} / ${total.toLocaleString()}...`);
+          });
+          this.refreshAreaDropdown();
+          this.runSearch();
+          this.setStatus('ok', `Đã đồng bộ (${this.store.ramRecords.length.toLocaleString()} thiết bị)`);
+          if (count > 0) {
+            this.toast(`Đã cập nhật ${count.toLocaleString()} thiết bị từ Google Sheets`);
+          }
+        } catch (err) {
+          this.setStatus('err', 'Chế độ Offline (Dùng chỉ mục máy)');
+          this.toast('Không kết nối được Sheet: ' + err.message);
+        }
+      }
+
+      refreshAreaDropdown() {
+        const select = document.getElementById('areaFilter');
+        const currentVal = select.value;
+        const areas = new Set();
+        this.store.ramRecords.forEach(r => {
+          if (r.area) areas.add(r.area);
+        });
+        select.innerHTML = '<option value="">Tất cả khu vực</option>';
+        Array.from(areas).sort().forEach(area => {
+          const opt = document.createElement('option');
+          opt.value = area;
+          opt.textContent = area;
+          select.appendChild(opt);
+        });
+        select.value = currentVal;
+      }
+
+      runSearch() {
+        const query = document.getElementById('searchInput').value;
+        const area = document.getElementById('areaFilter').value;
+        document.getElementById('btnClearSearch').style.display = query ? 'block' : 'none';
+
+        const { items, elapsedMs } = SearchEngine.filter(this.store.ramRecords, query, area, 10000);
+        this.currentMatches = items;
+        this.visibleCount = 100;
+
+        document.getElementById('searchSummary').textContent =
+          query || area
+            ? `Tìm thấy ${items.length.toLocaleString()} kết quả phù hợp`
+            : `Hiển thị danh mục thiết bị toàn nhà máy`;
+        document.getElementById('perfMetrics').textContent =
+          `${elapsedMs} ms • ${this.store.ramRecords.length.toLocaleString()} thiết bị trong chỉ mục`;
+
+        this.renderTable();
+      }
+
+      renderTable() {
+        const tbody = document.getElementById('equipmentTbody');
+        const slice = this.currentMatches.slice(0, this.visibleCount);
+        const canWrite = this.perm.canWrite();
+        const colSpan = canWrite ? 7 : 6;
+
+        if (slice.length === 0) {
+          tbody.innerHTML = `
+            <tr>
+              <td colspan="${colSpan}" style="text-align: center; padding: 28px; color: var(--text-sub);">
+                Không tìm thấy thiết bị nào khớp từ khóa. Hãy thử gõ từ rời rạc ngắn gọn hơn hoặc bấm <strong>Đồng bộ mới</strong>.
+              </td>
+            </tr>`;
+          document.getElementById('pageInfo').textContent = 'Hiển thị 0 kết quả';
+          document.getElementById('btnLoadMore').style.display = 'none';
+          return;
+        }
+
+        const html = slice.map((item, idx) => `
+          <tr>
+            <td style="color: var(--text-sub); font-variant-numeric: tabular-nums;">${item.stt || (idx + 1)}</td>
+            <td><span class="kks-badge" data-copy="${this.escapeHtml(item.kks)}" title="Bấm để copy mã KKS">${this.escapeHtml(item.kks)}</span></td>
+            <td>${this.escapeHtml(item.nameEn)}</td>
+            <td>${this.escapeHtml(item.nameVi)}</td>
+            <td>${this.escapeHtml(item.locationDetail)}</td>
+            <td>${item.area ? `<span class="area-tag">${this.escapeHtml(item.area)}</span>` : ''}</td>
+            ${canWrite ? `<td><button type="button" class="btn btn-sm" data-edit-kks="${this.escapeHtml(item.kks)}">Sửa</button></td>` : ''}
+          </tr>
+        `).join('');
+
+        tbody.innerHTML = html;
+        document.getElementById('pageInfo').textContent =
+          `Đang hiển thị ${slice.length.toLocaleString()} / ${this.currentMatches.length.toLocaleString()} kết quả`;
+        document.getElementById('btnLoadMore').style.display =
+          this.visibleCount < this.currentMatches.length ? 'inline-flex' : 'none';
+      }
+
+      escapeHtml(str) {
+        return String(str || '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      openModal(id) {
+        document.getElementById(id).classList.add('open');
+      }
+
+      closeModal(id) {
+        document.getElementById(id).classList.remove('open');
+      }
+
+      openEditModal(kks = '') {
+        if (!this.perm.canWrite()) {
+          this.toast('Chế độ Chỉ tra cứu: Hiện đang khóa quyền chỉnh sửa');
+          return;
+        }
+        const existing = kks ? this.store.ramRecords.find(r => r.kks === kks) : null;
+        document.getElementById('editModalTitle').textContent = existing ? `Cập nhật thiết bị: ${existing.kks}` : 'Thêm thiết bị mới';
+        document.getElementById('editKks').value = existing ? existing.kks : '';
+        document.getElementById('editArea').value = existing ? existing.area : '';
+        document.getElementById('editNameEn').value = existing ? existing.nameEn : '';
+        document.getElementById('editNameVi').value = existing ? existing.nameVi : '';
+        document.getElementById('editLocation').value = existing ? existing.locationDetail : '';
+        this.pendingEquipmentToSave = null;
+        this.closeModal('modalConfirmSave');
+        this.openModal('modalEdit');
+      }
+
+      requestSaveEquipment() {
+        if (!this.perm.canWrite()) return;
+        const eq = new Equipment({
+          kks: document.getElementById('editKks').value,
+          nameEn: document.getElementById('editNameEn').value,
+          nameVi: document.getElementById('editNameVi').value,
+          locationDetail: document.getElementById('editLocation').value,
+          area: document.getElementById('editArea').value
+        });
+
+        if (!eq.kks) {
+          this.toast('Vui lòng nhập Mã KKS');
+          return;
+        }
+
+        this.pendingEquipmentToSave = eq;
+        this.openModal('modalConfirmSave');
+      }
+
+      async confirmSaveEquipment() {
+        const eq = this.pendingEquipmentToSave;
+        this.closeModal('modalConfirmSave');
+        if (!eq || !this.perm.canWrite()) return;
+
+        try {
+          this.setStatus('busy', 'Đang lưu lên Google Sheets...');
+          await this.api.upsertRecords([eq], 'overwrite');
+          await this.store.upsertMany([eq], false);
+          this.pendingEquipmentToSave = null;
+          this.refreshAreaDropdown();
+          this.runSearch();
+          this.closeModal('modalEdit');
+          this.setStatus('ok', `Đã lưu (${this.store.ramRecords.length.toLocaleString()} thiết bị)`);
+          this.toast(`Đã lưu thành công mã ${eq.kks}`);
+        } catch (err) {
+          this.setStatus('err', 'Lỗi lưu dữ liệu');
+          this.toast(err.message);
+        }
+      }
+
+      async handleImportPreview() {
+        const fileInput = document.getElementById('importFileInput');
+        const pasteText = document.getElementById('importPasteText').value;
+        let items = [];
+
+        try {
+          if (fileInput.files && fileInput.files[0]) {
+            const file = fileInput.files[0];
+            const name = file.name.toLowerCase();
+            if (name.endsWith('.xlsx') || name.endsWith('.xls') || name.endsWith('.csv')) {
+              items = await ExcelParser.parseFile(file);
+            } else if (name.endsWith('.docx')) {
+              items = await WordParser.parseFile(file);
+            } else {
+              const txt = await file.text();
+              items = TextPasteParser.parse(txt);
+            }
+          } else if (pasteText.trim()) {
+            items = TextPasteParser.parse(pasteText);
+          }
+
+          const uniqueMap = new Map();
+          items.forEach(it => uniqueMap.set(it.kks, it));
+          this.parsedImportItems = Array.from(uniqueMap.values());
+
+          let dupCount = 0;
+          const previewHtml = this.parsedImportItems.slice(0, 150).map(it => {
+            const isDup = this.store.kksSet.has(it.kks);
+            if (isDup) dupCount++;
+            return `
+              <tr>
+                <td>${isDup ? '<span style="color: var(--warning); font-weight: 700;">Trùng KKS</span>' : '<span style="color: var(--success); font-weight: 700;">Mới</span>'}</td>
+                <td><strong>${this.escapeHtml(it.kks)}</strong></td>
+                <td>${this.escapeHtml(it.nameEn)}</td>
+                <td>${this.escapeHtml(it.nameVi)}</td>
+                <td>${this.escapeHtml(it.locationDetail)}</td>
+                <td>${this.escapeHtml(it.area)}</td>
+              </tr>`;
+          }).join('');
+
+          document.getElementById('importPreviewTbody').innerHTML = previewHtml ||
+            '<tr><td colspan="6" style="text-align:center;padding:14px;">Không trích xuất được dòng KKS hợp lệ</td></tr>';
+          document.getElementById('importStatsText').textContent =
+            `Nhận diện ${this.parsedImportItems.length} mã KKS hợp lệ (Trùng: ${dupCount})`;
+        } catch (err) {
+          this.toast('Lỗi đọc dữ liệu nhập: ' + err.message);
+        }
+      }
+
+      async commitImport() {
+        if (!this.perm.canWrite()) return;
+        if (this.parsedImportItems.length === 0) {
+          this.toast('Vui lòng bấm Phân tích & Xem trước trước khi lưu');
+          return;
+        }
+        const mode = document.getElementById('importDuplicateMode').value;
+        try {
+          this.setStatus('busy', `Đang đẩy ${this.parsedImportItems.length} thiết bị...`);
+          const batchSize = 2000;
+          for (let i = 0; i < this.parsedImportItems.length; i += batchSize) {
+            const slice = this.parsedImportItems.slice(i, i + batchSize);
+            await this.api.upsertRecords(slice, mode);
+          }
+          await this.syncData(false);
+          this.closeModal('modalImport');
+          this.toast(`Đã nhập xong ${this.parsedImportItems.length} thiết bị lên Google Sheets`);
+        } catch (err) {
+          this.setStatus('err', 'Lỗi nhập danh mục');
+          this.toast(err.message);
+        }
+      }
+
+      renderStats() {
+        const total = this.store.ramRecords.length;
+        const byArea = new Map();
+        let withLocation = 0;
+
+        this.store.ramRecords.forEach(r => {
+          const area = r.area || 'Chưa phân khu vực';
+          byArea.set(area, (byArea.get(area) || 0) + 1);
+          if (r.locationDetail) withLocation++;
+        });
+
+        const pct = total > 0 ? ((withLocation / total) * 100).toFixed(1) : '0.0';
+        let html = `
+          <div style="padding: 10px 12px; border-radius: 14px; background: rgba(255, 255, 255, 0.09); border: 1px solid rgba(255, 255, 255, 0.16);">
+            <strong>Tổng số thiết bị trong chỉ mục:</strong> ${total.toLocaleString()} • <strong>Đã có mô tả vị trí:</strong> ${withLocation.toLocaleString()} (${pct}%)
+          </div>
+        `;
+        Array.from(byArea.entries()).sort((a, b) => b[1] - a[1]).forEach(([area, count]) => {
+          html += `
+            <div style="display:flex; justify-content:space-between; padding: 9px 12px; border-radius: 12px; background: rgba(255,255,255,0.06); border: 1px solid rgba(255,255,255,0.10);">
+              <span>${this.escapeHtml(area)}</span>
+              <strong>${count.toLocaleString()} thiết bị</strong>
+            </div>`;
+        });
+        document.getElementById('statsContent').innerHTML = html;
+      }
+
+      renderThemeGrid() {
+        const grid = document.getElementById('themeGrid');
+        const activeId = this.config.get('themeId');
+        grid.innerHTML = this.theme.themes.map(t => `
+          <button type="button" class="theme-chip ${t.id === activeId ? 'active' : ''}" data-theme-id="${t.id}">
+            <span class="swatch" style="background:${t.swatch}; color:${t.swatch};"></span>
+            <span>${t.name}</span>
+          </button>
+        `).join('');
+      }
+
+      bindEvents() {
+        document.addEventListener('visibilitychange', () => {
+          if (document.hidden) {
+            this.setRibbonCollapsed(true);
+          }
+        });
+        window.addEventListener('pagehide', () => {
+          this.setRibbonCollapsed(true);
+        });
+
+        document.getElementById('btnInstallPwa').addEventListener('click', async () => {
+          if (!this.deferredPrompt) return;
+          this.deferredPrompt.prompt();
+          await this.deferredPrompt.userChoice;
+          this.deferredPrompt = null;
+          document.getElementById('btnInstallPwa').style.display = 'none';
+        });
+
+        document.getElementById('btnToggleRibbon').addEventListener('click', () => {
+          const isCollapsed = document.getElementById('ribbonBar').classList.contains('collapsed');
+          this.setRibbonCollapsed(!isCollapsed);
+        });
+
+        document.getElementById('searchInput').addEventListener('input', () => {
+          clearTimeout(this.searchDebounce);
+          this.searchDebounce = setTimeout(() => this.runSearch(), 60);
+        });
+
+        document.getElementById('btnSearchNow').addEventListener('click', () => this.runSearch());
+        document.getElementById('areaFilter').addEventListener('change', () => this.runSearch());
+
+        document.getElementById('btnClearSearch').addEventListener('click', () => {
+          document.getElementById('searchInput').value = '';
+          this.runSearch();
+          document.getElementById('searchInput').focus();
+        });
+
+        document.getElementById('btnLoadMore').addEventListener('click', () => {
+          this.visibleCount += 100;
+          this.renderTable();
+        });
+
+        document.getElementById('btnSyncDelta').addEventListener('click', () => this.syncData(false));
+        document.getElementById('btnSyncFull').addEventListener('click', () => this.syncData(true));
+        document.getElementById('btnOpenAdd').addEventListener('click', () => this.openEditModal(''));
+        document.getElementById('btnRequestSaveEquipment').addEventListener('click', () => this.requestSaveEquipment());
+        document.getElementById('btnConfirmSaveYes').addEventListener('click', () => this.confirmSaveEquipment());
+        document.getElementById('btnConfirmSaveNo').addEventListener('click', () => {
+          this.pendingEquipmentToSave = null;
+          this.closeModal('modalConfirmSave');
+        });
+
+        document.getElementById('btnOpenImport').addEventListener('click', () => {
+          if (!this.perm.canWrite()) {
+            this.toast('Chế độ Chỉ tra cứu: Hiện đang khóa quyền nhập dữ liệu');
+            return;
+          }
+          this.parsedImportItems = [];
+          document.getElementById('importFileInput').value = '';
+          document.getElementById('importPasteText').value = '';
+          document.getElementById('importPreviewTbody').innerHTML =
+            '<tr><td colspan="6" style="text-align:center;padding:16px;color:var(--text-sub);">Chưa có dữ liệu xem trước</td></tr>';
+          document.getElementById('importStatsText').textContent = '';
+          this.openModal('modalImport');
+        });
+
+        document.getElementById('btnParsePreview').addEventListener('click', () => this.handleImportPreview());
+        document.getElementById('btnCommitImport').addEventListener('click', () => this.commitImport());
+
+        document.getElementById('btnOpenAdmin').addEventListener('click', () => {
+          document.getElementById('adminUnlockPass').value = '';
+          this.refreshAdminModalState();
+          this.openModal('modalAdmin');
+        });
+
+        document.getElementById('btnUnlockAdmin').addEventListener('click', () => {
+          const pass = document.getElementById('adminUnlockPass').value;
+          if (this.perm.verifyAndUnlock(pass)) {
+            this.refreshAdminModalState();
+            this.applyRolePermissions();
+            this.toast('Đã mở khóa Cấu hình Hệ thống');
+          } else {
+            this.toast('Mật khẩu Quản trị không đúng');
+          }
+        });
+
+        document.getElementById('btnLockAdmin').addEventListener('click', () => {
+          this.perm.lockConfig();
+          this.refreshAdminModalState();
+          this.applyRolePermissions();
+          this.toast('Đã khóa cấu hình hệ thống (Giữ quyền cập nhật nội dung)');
+        });
+
+        document.getElementById('btnSaveConfig').addEventListener('click', async () => {
+          if (!this.perm.isAdminUnlocked()) return;
+          const oldUrl = this.config.get('apiUrl');
+          const newUrl = document.getElementById('cfgApiUrl').value.trim();
+          const newPass = document.getElementById('cfgNewAdminPass').value.trim();
+          const updateObj = {
+            apiUrl: newUrl || oldUrl,
+            apiToken: document.getElementById('cfgApiToken').value.trim() || 'QT1_TPP_INTERNAL_2026',
+            sheetUrl: document.getElementById('cfgSheetUrl').value.trim(),
+            role: document.getElementById('cfgUserRole').value
+          };
+          if (newPass) {
+            updateObj.adminPass = newPass;
+          }
+          this.config.save(updateObj);
+          this.applyRolePermissions();
+          this.closeModal('modalAdmin');
+          await this.syncData(newUrl !== oldUrl);
+        });
+
+        document.getElementById('btnOpenSheetTab').addEventListener('click', () => {
+          const url = document.getElementById('cfgSheetUrl').value.trim();
+          if (url) window.open(url, '_blank');
+        });
+
+        document.getElementById('btnOpenStats').addEventListener('click', () => {
+          this.renderStats();
+          this.openModal('modalStats');
+        });
+
+        document.getElementById('btnOpenTheme').addEventListener('click', () => this.openModal('modalTheme'));
+        document.getElementById('btnHelpMain').addEventListener('click', () => this.openModal('modalHelp'));
+
+        document.getElementById('themeGrid').addEventListener('click', (e) => {
+          const chip = e.target.closest('[data-theme-id]');
+          if (!chip) return;
+          this.theme.apply(chip.dataset.themeId);
+          this.renderThemeGrid();
+        });
+
+        document.getElementById('equipmentTbody').addEventListener('click', (e) => {
+          const copyEl = e.target.closest('[data-copy]');
+          if (copyEl) {
+            navigator.clipboard?.writeText(copyEl.dataset.copy);
+            this.toast(`Đã sao chép KKS: ${copyEl.dataset.copy}`);
+            return;
+          }
+          const editBtn = e.target.closest('[data-edit-kks]');
+          if (editBtn) {
+            this.openEditModal(editBtn.dataset.editKks);
+          }
+        });
+
+        document.body.addEventListener('click', (e) => {
+          const closeId = e.target.getAttribute('data-close');
+          if (closeId) this.closeModal(closeId);
+          const hint = e.target.getAttribute('data-hint');
+          if (hint) this.toast(hint);
+        });
+      }
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      const app = new AppController();
+      app.init();
+    });
+  </script>
+</body>
+</html>
