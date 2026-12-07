@@ -100,22 +100,23 @@
       animation-delay: -11s;
     }
 
-    /* Dải hòa quyện chuyển sắc mềm từ mép trên cùng xuống nội dung */
+    /* Dải hòa quyện màu kéo mạnh từ mép trên xuống nội dung để triệt tiêu vạch cắt đậm */
     .top-edge-blend {
       position: fixed;
       top: 0;
       left: 0;
       right: 0;
-      height: calc(env(safe-area-inset-top, 0px) + 64px);
+      height: calc(env(safe-area-inset-top, 0px) + 148px);
       z-index: 2;
       pointer-events: none;
       background: linear-gradient(
         180deg,
         var(--orb-1) 0%,
-        rgba(255, 255, 255, 0.04) 48%,
+        var(--orb-2) 38%,
+        var(--accent-soft) 72%,
         rgba(255, 255, 255, 0) 100%
       );
-      opacity: 0.35;
+      opacity: 0.52;
     }
 
     @keyframes liquidFloat {
@@ -401,9 +402,21 @@
       align-items: center;
     }
 
+    .btn-search-submit {
+      height: 42px;
+      padding: 0 18px;
+    }
+
     @media (max-width: 760px) {
       .search-grid {
         grid-template-columns: 1fr;
+      }
+
+      .btn-search-submit {
+        width: auto;
+        min-width: 112px;
+        justify-self: center;
+        padding: 0 18px;
       }
     }
 
@@ -815,7 +828,7 @@
           <option value="">Tất cả khu vực</option>
         </select>
 
-        <button type="button" class="btn btn-primary" id="btnSearchNow" style="height: 44px;">Tìm kiếm</button>
+        <button type="button" class="btn btn-primary btn-search-submit" id="btnSearchNow">Tìm kiếm</button>
       </div>
 
       <div class="meta-strip">
@@ -1106,10 +1119,10 @@
   <script>
     class AppConfig {
       constructor() {
-        this.storageKey = 'qt1_tpp_config_v12';
-        this.securityEpoch = 11;
+        this.storageKey = 'qt1_tpp_config_v13';
+        this.securityEpoch = 12;
         this.defaults = {
-          securityEpoch: 11,
+          securityEpoch: 12,
           apiUrl: 'https://script.google.com/macros/s/AKfycbzBQ7KYjXQb3kR8DOIt9b_bv99XKn8tx6GWHapjyyCevhR0dA76OhIoYBx-cG_QCk2E/exec',
           apiToken: 'QT1_TPP_INTERNAL_2026',
           sheetUrl: 'https://docs.google.com/spreadsheets/d/1MThqHy04aD27G9lk054Ykq5997dnWpkGsuBTpaREmnk/edit?usp=sharing',
@@ -1122,7 +1135,7 @@
 
       load() {
         try {
-          ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11'].forEach(v => localStorage.removeItem('qt1_tpp_config_' + v));
+          ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11', 'v12'].forEach(v => localStorage.removeItem('qt1_tpp_config_' + v));
 
           const raw = localStorage.getItem(this.storageKey);
           if (!raw) {
