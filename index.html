@@ -757,7 +757,7 @@
           <div>
             <div class="brand-title">
               <span>Tìm kiếm vị trí thiết bị QT1 TPP</span>
-              <button type="button" class="info-btn" id="btnHelpMain" title="Hướng dẫn sử dụng">i</button>
+              <button type="button" class="info-btn" id="btnHelpMain" title="Hướng dẫn sử dụng nhanh">i</button>
             </div>
             <div style="font-size: 0.77rem; color: var(--text-sub); margin-top: 2px;">
               Nhà máy Nhiệt điện Quảng Trạch 1 • <span id="roleBadgeText">Chế độ: Cập nhật nội dung thiết bị</span>
@@ -1083,17 +1083,17 @@
     </div>
   </div>
 
-  <!-- MODAL: HƯỚNG DẪN NHANH -->
+  <!-- MODAL: HƯỚNG DẪN SỬ DỤNG NHANH -->
   <div class="modal-backdrop" id="modalHelp">
     <div class="glass-panel modal-box" style="max-width: 600px;">
       <div class="modal-header">
         <div class="modal-title"><span>Hướng dẫn sử dụng nhanh</span></div>
       </div>
       <div style="display: flex; flex-direction: column; gap: 8px; font-size: 0.88rem; line-height: 1.5; color: var(--text-sub);">
-        <div>• <strong style="color: var(--text-main);">Tìm kiếm kiểu Everything (Lọc từ rời rạc):</strong> Gõ nhiều từ khóa cách nhau bởi dấu cách (ví dụ: <code>bom cap 0m lac10</code>), không cần đúng thứ tự, hỗ trợ cả tiếng Việt có dấu lẫn không dấu trên toàn bộ 6 mục thông tin.</div>
-        <div>• <strong style="color: var(--text-main);">Cập nhật nội dung thiết bị:</strong> Anh em có thể bấm nút <strong>Sửa</strong> ở từng dòng hoặc <strong>Thêm / Sửa thiết bị</strong>, <strong>Nhập KKS</strong> để bổ sung tên tiếng Việt, vị trí chi tiết và khu vực cho nhà máy.</div>
+        <div style="color: var(--text-main);">Chào anh em EVNers, ứng dụng này là của chúng ta, các anh em ghi chú càng chi tiết, thì sau này các anh em đi vị trí nào cũng dễ tìm, dễ làm việc. Cảm ơn sự hợp tác của anh em.</div>
+        <div>• <strong style="color: var(--text-main);">Tìm kiếm:</strong> Gõ nhiều từ khóa cách nhau bởi dấu cách (ví dụ: bom cap 0m lac10), không cần đúng thứ tự, hỗ trợ cả tiếng Việt có dấu lẫn không dấu trên toàn bộ 6 mục thông tin.</div>
+        <div>• <strong style="color: var(--text-main);">Cập nhật nội dung thiết bị:</strong> Anh em có thể bấm nút Sửa ở từng dòng hoặc Thêm / Sửa thiết bị, Nhập KKS để bổ sung tên tiếng Việt, vị trí chi tiết và khu vực cho nhà máy, chú ý bổ sung Cao độ/Vị trí cụ thể cho dễ tìm.</div>
         <div>• <strong style="color: var(--text-main);">Copy nhanh mã KKS:</strong> Chạm trực tiếp vào ô mã KKS màu xanh trong bảng để sao chép vào bộ nhớ tạm.</div>
-        <div>• <strong style="color: var(--text-main);">Bảo mật hệ thống:</strong> Phần <strong>Phân Quyền</strong> (link Google Sheets, API Token) được khóa bằng mật khẩu Quản trị viên.</div>
       </div>
       <div class="modal-actions">
         <button type="button" class="btn" data-close="modalHelp">Đóng</button>
@@ -1106,10 +1106,10 @@
   <script>
     class AppConfig {
       constructor() {
-        this.storageKey = 'qt1_tpp_config_v9';
-        this.securityEpoch = 8;
+        this.storageKey = 'qt1_tpp_config_v10';
+        this.securityEpoch = 9;
         this.defaults = {
-          securityEpoch: 8,
+          securityEpoch: 9,
           apiUrl: 'https://script.google.com/macros/s/AKfycbzBQ7KYjXQb3kR8DOIt9b_bv99XKn8tx6GWHapjyyCevhR0dA76OhIoYBx-cG_QCk2E/exec',
           apiToken: 'QT1_TPP_INTERNAL_2026',
           sheetUrl: 'https://docs.google.com/spreadsheets/d/1MThqHy04aD27G9lk054Ykq5997dnWpkGsuBTpaREmnk/edit?usp=sharing',
@@ -1122,7 +1122,7 @@
 
       load() {
         try {
-          ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8'].forEach(v => localStorage.removeItem('qt1_tpp_config_' + v));
+          ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9'].forEach(v => localStorage.removeItem('qt1_tpp_config_' + v));
 
           const raw = localStorage.getItem(this.storageKey);
           if (!raw) {
