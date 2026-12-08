@@ -638,8 +638,10 @@
     .table-scroll {
       width: 100%;
       overflow-x: auto;
-      max-height: 68vh;
       overflow-y: auto;
+      max-height: 70vh;
+      -webkit-overflow-scrolling: touch;
+      touch-action: pan-x pan-y;
     }
 
     table {
@@ -2328,7 +2330,7 @@
 
         const { items, elapsedMs } = SearchEngine.filter(this.store.ramRecords, query, area, 10000);
         this.currentMatches = items;
-        this.visibleCount = 100;
+        this.visibleCount = Math.min(200, items.length || 100);
 
         const totalCount = this.store.ramRecords.length;
         document.getElementById('searchSummary').textContent =
@@ -2748,9 +2750,21 @@
         });
 
         document.getElementById('btnLoadMore').addEventListener('click', () => {
-          this.visibleCount += 100;
+          this.visibleCount += 150;
           this.renderTable();
         });
+
+        const tableScrollEl = document.getElementById('tableScroll');
+        if (tableScrollEl) {
+          tableScrollEl.addEventListener('scroll', () => {
+            if (this.visibleCount >= this.currentMatches.length) return;
+            const remaining = tableScrollEl.scrollHeight - (tableScrollEl.scrollTop + tableScrollEl.clientHeight);
+            if (remaining < 180) {
+              this.visibleCount += 150;
+              this.renderTable();
+            }
+          }, { passive: true });
+        }
 
         document.getElementById('btnSyncDelta').addEventListener('click', () => this.syncData(false));
         document.getElementById('btnSyncFull').addEventListener('click', () => this.syncData(true));
