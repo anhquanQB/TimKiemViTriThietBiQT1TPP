@@ -4009,6 +4009,7 @@
 
         const { items, elapsedMs } = SearchEngine.filter(this.store.ramRecords, query, area, 300000);
         this.currentMatches = items;
+        this._tableRenderLimit = 250;
 
         const totalCount = this.store.ramRecords.length;
         document.getElementById('searchSummary').textContent =
@@ -4019,11 +4020,12 @@
 
       renderTable() {
         const tbody = document.getElementById('equipmentTbody');
-        const slice = this.currentMatches;
+        const renderLimit = Math.min(this.currentMatches.length, this._tableRenderLimit || 250);
+        const slice = this.currentMatches.slice(0, renderLimit);
         const canWrite = this.perm.canWrite();
         const colSpan = canWrite ? 7 : 6;
 
-        if (slice.length === 0) {
+        if (this.currentMatches.length === 0) {
           tbody.innerHTML = `
             <tr>
               <td colspan="${colSpan}" style="text-align: center; padding: 28px; color: var(--text-sub);">
@@ -4394,7 +4396,7 @@
         const mode = document.getElementById('importDuplicateMode').value;
         try {
           this.setStatus('busy', `Đang đẩy ${this.parsedImportItems.length} thiết bị...`);
-          const batchSize = 2000;
+          const batchSize = 500;
           for (let i = 0; i < this.parsedImportItems.length; i += batchSize) {
             const slice = this.parsedImportItems.slice(i, i + batchSize);
             await this.api.upsertRecords(slice, mode);
@@ -4549,7 +4551,7 @@
 
         document.getElementById('searchInput').addEventListener('input', () => {
           clearTimeout(this.searchDebounce);
-          this.searchDebounce = setTimeout(() => this.runSearch(), 60);
+          this.searchDebounce = setTimeout(() => this.runSearch(), 140);
         });
 
         document.getElementById('btnSearchNow').addEventListener('click', () => this.runSearch());
@@ -4560,6 +4562,18 @@
           this.runSearch();
           document.getElementById('searchInput').focus();
         });
+
+        const tScroll = document.getElementById('tableScroll');
+        if (tScroll) {
+          tScroll.addEventListener('scroll', () => {
+            const curLim = this._tableRenderLimit || 250;
+            if (curLim >= this.currentMatches.length) return;
+            if (tScroll.scrollHeight - (tScroll.scrollTop + tScroll.clientHeight) < 220) {
+              this._tableRenderLimit = Math.min(this.currentMatches.length, curLim + 250);
+              this.renderTable();
+            }
+          }, { passive: true });
+        }
 
         document.getElementById('btnSyncAllDesktop')?.addEventListener('click', () => this.triggerUnifiedSync());
         document.getElementById('btnSyncAllMobile')?.addEventListener('click', () => this.triggerUnifiedSync());
