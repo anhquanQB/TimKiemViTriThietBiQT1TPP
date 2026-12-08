@@ -9,10 +9,11 @@
   <meta name="apple-mobile-web-app-title" content="QT1 TPP" />
   <title>Tìm kiếm vị trí thiết bị QT1 TPP</title>
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" href="https://drive.google.com/thumbnail?id=1gOzRE0cis3Cjl3JfYSykunXBsmQfP4Ip&sz=w256" />
-  <link rel="apple-touch-icon" href="https://drive.google.com/thumbnail?id=1gOzRE0cis3Cjl3JfYSykunXBsmQfP4Ip&sz=w256" />
+  <link rel="icon" type="image/png" href="./Logo.png" />
+  <link rel="apple-touch-icon" href="./Logo.png" />
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/mammoth@1.8.0/mammoth.browser.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.min.js"></script>
   <style>
     :root {
       --bg-base: #0c1226;
@@ -148,14 +149,17 @@
       position: relative;
       z-index: 1;
       max-width: 1380px;
+      height: 100dvh;
+      max-height: 100dvh;
       margin: 0 auto;
       padding-top: calc(env(safe-area-inset-top, 0px) + 6px);
-      padding-bottom: max(env(safe-area-inset-bottom, 16px), 16px);
+      padding-bottom: max(env(safe-area-inset-bottom, 10px), 10px);
       padding-left: 14px;
       padding-right: 14px;
       display: flex;
       flex-direction: column;
-      gap: 10px;
+      gap: 9px;
+      overflow: hidden;
     }
 
     /* Giữ tràn viền trên mượt mà, thu gọn viền trái/phải cân đối trên điện thoại */
@@ -283,15 +287,42 @@
       animation: spinClockwise 0.85s linear infinite;
     }
 
-    /* Trên điện thoại iOS/Android: ẩn nút icon Đồng bộ mới (dùng kéo từ trên xuống để làm mới) và đẩy nút Thu gọn/Mở rộng sát lề phải */
+    .btn-sync-icon.mobile-only {
+      display: none;
+    }
+
+    /* Trên điện thoại iOS/Android: nút icon mũi tên xoay tròn đặt sau dòng Đã đồng bộ (... thiết bị), nút Thu gọn/Mở rộng sát lề phải */
     @media (max-width: 768px), (pointer: coarse) {
-      .btn-sync-icon {
+      .btn-sync-icon.desktop-only {
         display: none !important;
+      }
+
+      .btn-sync-icon.mobile-only {
+        display: inline-flex !important;
+        width: 27px;
+        height: 27px;
       }
 
       .topbar-controls {
         width: 100%;
         justify-content: space-between;
+      }
+
+      .ribbon-bar {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, auto));
+        justify-content: center;
+        justify-items: center;
+        gap: 8px 10px;
+      }
+
+      .ribbon-bar.collapsed {
+        display: none;
+      }
+
+      .ribbon-bar #btnOpenAdd {
+        grid-column: 1 / -1;
+        justify-self: center;
       }
     }
 
@@ -545,13 +576,13 @@
     }
 
     .app-splash-frame {
-      width: 112px;
-      height: 112px;
-      padding: 6px;
+      width: 120px;
+      height: 120px;
+      padding: 0;
       border-radius: 26px;
-      background: #ffffff;
-      border: 2.5px solid #4a78b8;
-      box-shadow: 0 12px 28px rgba(18, 42, 78, 0.14);
+      background: transparent;
+      border: none;
+      box-shadow: none;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -630,16 +661,19 @@
     }
 
     .table-card {
+      flex: 1 1 auto;
+      min-height: 150px;
       overflow: hidden;
       display: flex;
       flex-direction: column;
     }
 
     .table-scroll {
+      flex: 1 1 auto;
+      min-height: 0;
       width: 100%;
       overflow-x: auto;
       overflow-y: auto;
-      max-height: 70vh;
       -webkit-overflow-scrolling: touch;
       touch-action: pan-x pan-y;
     }
@@ -1204,6 +1238,163 @@
       color: #b7ffdf;
     }
 
+
+    /* Trạng thái thiết bị chờ duyệt xóa */
+    tr.row-pending-delete td:not(.col-action-cell) {
+      color: rgba(178, 190, 210, 0.56) !important;
+      text-decoration: line-through;
+      text-decoration-thickness: 1.5px;
+      text-decoration-color: rgba(215, 224, 240, 0.65);
+    }
+
+    tr.row-pending-delete .kks-badge,
+    tr.row-pending-delete .area-tag,
+    tr.row-pending-delete .loc-desc-text {
+      color: rgba(178, 190, 210, 0.58) !important;
+      text-decoration: line-through;
+      opacity: 0.72;
+    }
+
+    .col-action-cell {
+      text-decoration: none !important;
+    }
+
+    .action-stack {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 3px;
+    }
+
+    .pending-delete-note {
+      font-size: 0.68rem;
+      line-height: 1.25;
+      color: var(--warning);
+      font-weight: 500;
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    /* Ô tròn hiện/ẩn mật khẩu */
+    .pass-toggle-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.74rem;
+      color: var(--accent);
+      cursor: pointer;
+      user-select: none;
+      margin-left: auto;
+    }
+
+    .round-check {
+      appearance: none;
+      -webkit-appearance: none;
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      border: 1.5px solid var(--accent-border);
+      background: rgba(255, 255, 255, 0.08);
+      display: inline-grid;
+      place-content: center;
+      cursor: pointer;
+      margin: 0;
+      flex-shrink: 0;
+      transition: background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .round-check::before {
+      content: "";
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      transform: scale(0);
+      transition: transform 0.14s ease;
+      background: var(--accent);
+    }
+
+    .round-check:checked {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    .round-check:checked::before {
+      transform: scale(1);
+    }
+
+    .modal-actions-split {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding-top: 10px;
+      border-top: 1px solid rgba(255, 255, 255, 0.13);
+    }
+
+    /* Màn hình khóa bảo trì toàn ứng dụng */
+    .maintenance-screen {
+      position: fixed;
+      inset: 0;
+      z-index: 98;
+      background: radial-gradient(circle at 20% 15%, rgba(96, 142, 255, 0.25), transparent 55%),
+                  linear-gradient(180deg, #0b1224 0%, #151836 100%);
+      backdrop-filter: blur(28px) saturate(175%);
+      -webkit-backdrop-filter: blur(28px) saturate(175%);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .maintenance-screen.open {
+      display: flex;
+    }
+
+    .maintenance-card {
+      width: 100%;
+      max-width: 480px;
+      padding: 24px 20px;
+      text-align: center;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .maintenance-logo {
+      width: 78px;
+      height: 78px;
+      border-radius: 20px;
+      object-fit: cover;
+      box-shadow: 0 10px 26px rgba(0, 0, 0, 0.35);
+    }
+
+    .maintenance-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--warning);
+      line-height: 1.35;
+    }
+
+    .maintenance-body {
+      font-size: 0.92rem;
+      color: var(--text-main);
+      line-height: 1.55;
+      white-space: pre-line;
+    }
+
+    .maintenance-resume {
+      padding: 10px 14px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--accent-border);
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--accent);
+      line-height: 1.45;
+    }
+
     .toast {
       position: fixed;
       top: calc(env(safe-area-inset-top, 0px) + 12px);
@@ -1234,7 +1425,7 @@
   <div class="app-splash-screen" id="appSplashScreen" aria-hidden="true">
     <div class="app-splash-frame">
       <img
-        src="https://drive.google.com/thumbnail?id=1gOzRE0cis3Cjl3JfYSykunXBsmQfP4Ip&sz=w256"
+        src="./Logo.png"
         alt="Logo QT1 TPP"
       />
     </div>
@@ -1257,7 +1448,7 @@
         <div class="brand">
           <img
             class="brand-logo"
-            src="https://drive.google.com/thumbnail?id=1gOzRE0cis3Cjl3JfYSykunXBsmQfP4Ip&sz=w256"
+            src="./Logo.png"
             alt="Logo QT1 TPP"
           />
           <div>
@@ -1273,7 +1464,7 @@
 
         <div class="topbar-controls">
           <div class="topbar-status-group">
-            <button type="button" class="btn-sync-icon" id="btnSyncDelta" title="Đồng bộ mới" aria-label="Đồng bộ mới">
+            <button type="button" class="btn-sync-icon desktop-only" id="btnSyncAllDesktop" title="Đồng bộ dữ liệu & cập nhật mới nhất" aria-label="Đồng bộ dữ liệu & cập nhật mới nhất">
               <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
                 <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
                 <polyline points="21 3 21 9 15 9"/>
@@ -1283,6 +1474,12 @@
               <span class="dot" id="syncDot"></span>
               <span id="syncStatusText">Sẵn sàng</span>
             </div>
+            <button type="button" class="btn-sync-icon mobile-only" id="btnSyncAllMobile" title="Đồng bộ dữ liệu & cập nhật mới nhất" aria-label="Đồng bộ dữ liệu & cập nhật mới nhất">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M21 12a9 9 0 1 1-2.64-6.36"/>
+                <polyline points="21 3 21 9 15 9"/>
+              </svg>
+            </button>
             <button type="button" class="btn btn-primary btn-sm" id="btnInstallPwa" style="display: none;">Cài đặt App</button>
           </div>
           <button type="button" class="btn btn-sm btn-hex-toggle" id="btnToggleRibbon" aria-expanded="false">
@@ -1293,12 +1490,11 @@
       </div>
 
       <div class="ribbon-bar collapsed" id="ribbonBar">
-        <button type="button" class="btn" id="btnSyncFull">Nạp lại toàn bộ</button>
         <button type="button" class="btn btn-primary" id="btnOpenAdd">+ Thêm thiết bị mới</button>
         <button type="button" class="btn" id="btnOpenStats">Thống kê</button>
         <button type="button" class="btn" id="btnOpenFeedback">Hộp góp ý</button>
-        <button type="button" class="btn" id="btnOpenAdmin">Phân Quyền</button>
         <button type="button" class="btn" id="btnOpenTheme">Giao diện</button>
+        <button type="button" class="btn" id="btnOpenAdmin">Phân Quyền</button>
       </div>
     </header>
 
@@ -1362,9 +1558,6 @@
 
       <div class="table-footer">
         <span id="pageInfo">Hiển thị 0 kết quả</span>
-        <div style="display: flex; gap: 8px;">
-          <button type="button" class="btn btn-sm" id="btnLoadMore" style="display: none;">Tải thêm 100 dòng</button>
-        </div>
       </div>
     </section>
   </div>
@@ -1425,9 +1618,14 @@
         <span>: Trường thông tin bắt buộc nhập</span>
       </div>
 
-      <div class="modal-actions">
-        <button type="button" class="btn btn-primary" id="btnRequestSaveEquipment">Lưu</button>
-        <button type="button" class="btn" data-close="modalEdit">Đóng</button>
+      <div class="modal-actions-split">
+        <div>
+          <button type="button" class="btn btn-danger" id="btnRequestDeleteEquipment" style="display: none;">- Xóa thiết bị</button>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; margin-left: auto;">
+          <button type="button" class="btn btn-primary" id="btnRequestSaveEquipment">Lưu</button>
+          <button type="button" class="btn" data-close="modalEdit">Đóng</button>
+        </div>
       </div>
     </div>
   </div>
@@ -1462,6 +1660,32 @@
     </div>
   </div>
 
+  <!-- MODAL XÁC NHẬN XÓA THIẾT BỊ -->
+  <div class="modal-backdrop confirm-layer" id="modalConfirmDelete">
+    <div class="glass-panel modal-box confirm-box">
+      <div style="font-size: 0.98rem; font-weight: 700; line-height: 1.45;">
+        Bạn có chắc chắn xóa thiết bị không?
+      </div>
+      <div style="display: flex; align-items: center; justify-content: center; gap: 18px;">
+        <button type="button" class="btn btn-primary btn-icon-sq" id="btnConfirmDeleteYes" title="Đồng ý xóa">✓</button>
+        <button type="button" class="btn btn-danger btn-icon-sq" id="btnConfirmDeleteNo" title="Không xóa">✕</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL XÁC NHẬN KHÔI PHỤC THIẾT BỊ -->
+  <div class="modal-backdrop confirm-layer" id="modalConfirmRestore">
+    <div class="glass-panel modal-box confirm-box">
+      <div style="font-size: 0.98rem; font-weight: 700; line-height: 1.45;">
+        Bạn có chắc chắn muốn khôi phục thiết bị này không?
+      </div>
+      <div style="display: flex; align-items: center; justify-content: center; gap: 18px;">
+        <button type="button" class="btn btn-primary btn-icon-sq" id="btnConfirmRestoreYes" title="Đồng ý khôi phục">✓</button>
+        <button type="button" class="btn btn-danger btn-icon-sq" id="btnConfirmRestoreNo" title="Giữ nguyên">✕</button>
+      </div>
+    </div>
+  </div>
+
   <!-- MODAL: NHẬP KKS & TÊN TIẾNG ANH ĐA NGUỒN -->
   <div class="modal-backdrop" id="modalImport">
     <div class="glass-panel modal-box" style="max-width: 900px;">
@@ -1474,8 +1698,8 @@
 
       <div class="form-grid-2">
         <div class="field-group">
-          <label class="field-label">Chọn tệp Excel / Word / TXT</label>
-          <input type="file" id="importFileInput" class="input-glass" accept=".xlsx,.xls,.csv,.docx,.txt" />
+          <label class="field-label">Chọn tệp Excel / Word / PDF / TXT</label>
+          <input type="file" id="importFileInput" class="input-glass" accept=".xlsx,.xls,.csv,.docx,.pdf,.txt" />
         </div>
         <div class="field-group">
           <label class="field-label">Xử lý khi trùng mã KKS</label>
@@ -1574,7 +1798,13 @@
             </select>
           </div>
           <div class="field-group">
-            <label class="field-label">Đổi mật khẩu Quản trị trên thiết bị này</label>
+            <label class="field-label" style="width: 100%;">
+              <span>Đổi mật khẩu Quản trị trên thiết bị này</span>
+              <span class="pass-toggle-label">
+                <input type="checkbox" class="round-check" id="chkShowAdminPass" />
+                <span>Hiện</span>
+              </span>
+            </label>
             <input type="password" id="cfgNewAdminPass" class="input-glass" placeholder="Để trống nếu giữ nguyên" autocomplete="new-password" />
           </div>
         </div>
@@ -1586,7 +1816,13 @@
 
         <div class="form-grid-2">
           <div class="field-group">
-            <label class="field-label">Mã bảo mật nội bộ (API Token)</label>
+            <label class="field-label" style="width: 100%;">
+              <span>Mã bảo mật nội bộ (API Token)</span>
+              <span class="pass-toggle-label">
+                <input type="checkbox" class="round-check" id="chkShowApiToken" />
+                <span>Hiện</span>
+              </span>
+            </label>
             <input type="password" id="cfgApiToken" class="input-glass" autocomplete="new-password" />
           </div>
           <div class="field-group">
@@ -1597,7 +1833,10 @@
 
         <div class="field-group" style="padding-top: 6px; border-top: 1px solid rgba(255, 255, 255, 0.12);">
           <label class="field-label">Công cụ Quản trị viên (Chỉ hiển thị khi mở khóa Admin)</label>
-          <button type="button" class="btn btn-primary" id="btnOpenImport" style="width: 100%;">Nhập KKS (Excel / Word / TXT / Paste)</button>
+          <div class="form-grid-2">
+            <button type="button" class="btn btn-primary" id="btnOpenImport" style="width: 100%;">Nhập KKS (Excel / Word / PDF / TXT)</button>
+            <button type="button" class="btn" id="btnOpenMaintenance" style="width: 100%;">Thông báo bảo trì</button>
+          </div>
         </div>
       </div>
 
@@ -1777,15 +2016,72 @@
     </div>
   </div>
 
+  <!-- MODAL: THÔNG BÁO & KHÓA BẢO TRÌ (ADMIN) -->
+  <div class="modal-backdrop" id="modalMaintenance">
+    <div class="glass-panel modal-box" style="max-width: 560px;">
+      <div class="modal-header">
+        <div class="modal-title">
+          <span>Thông báo bảo trì hệ thống</span>
+          <button type="button" class="info-btn" data-hint="Cài đặt thời gian bắt đầu bảo trì (đến giây) và thời gian mở lại. Khi kích hoạt, toàn bộ người dùng trên PC, iOS và Android sẽ tự động khóa vào màn hình chờ bảo trì đúng giờ hẹn và tự mở lại khi hết giờ (hoặc khi Admin bấm Đưa ứng dụng hoạt động trở lại)." title="Ghi chú">i</button>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Tiêu đề thông báo <span class="req-star">*</span></label>
+        <input type="text" id="mntTitle" class="input-glass" placeholder="VD: THÔNG BÁO BẢO TRÌ & CẬP NHẬT DỮ LIỆU" autocomplete="off" />
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Nội dung thông báo <span class="req-star">*</span></label>
+        <textarea id="mntContent" class="textarea-glass" rows="3" placeholder="VD: Hệ thống đang nâng cấp tính năng và chuẩn hóa dữ liệu thiết bị nhà máy QT1..."></textarea>
+      </div>
+
+      <div class="form-grid-2">
+        <div class="field-group">
+          <label class="field-label">Ngày giờ thông báo (bắt đầu khóa) <span class="req-star">*</span></label>
+          <input type="datetime-local" step="1" id="mntStartTime" class="input-glass" />
+        </div>
+        <div class="field-group">
+          <label class="field-label">Ngày giờ ứng dụng hoạt động trở lại <span class="req-star">*</span></label>
+          <input type="datetime-local" step="1" id="mntEndTime" class="input-glass" />
+        </div>
+      </div>
+
+      <div class="modal-actions-split">
+        <div>
+          <button type="button" class="btn btn-primary" id="btnResumeAppNow">Đưa ứng dụng hoạt động trở lại</button>
+        </div>
+        <div style="display: flex; align-items: center; gap: 8px; margin-left: auto;">
+          <button type="button" class="btn btn-danger" id="btnActivateMaintenance">Kích hoạt</button>
+          <button type="button" class="btn" data-close="modalMaintenance">Hủy</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MÀN HÌNH CHỜ KHÓA BẢO TRÌ TOÀN ỨNG DỤNG -->
+  <div class="maintenance-screen" id="maintenanceLockScreen" aria-live="assertive">
+    <div class="glass-panel maintenance-card">
+      <img class="maintenance-logo" src="./Logo.png" alt="Logo QT1 TPP" />
+      <div class="maintenance-title" id="mntLockTitle">THÔNG BÁO BẢO TRÌ HỆ THỐNG</div>
+      <div class="maintenance-body" id="mntLockBody">Hệ thống đang được bảo trì để nâng cấp và cập nhật dữ liệu.</div>
+      <div class="maintenance-resume" id="mntLockResume">Hẹn anh em quay trở lại dùng ứng dụng vào --/--/---- --:--:--</div>
+      <div style="display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px;">
+        <button type="button" class="btn btn-sm" id="btnMntCheckAgain">Kiểm tra lại trạng thái</button>
+        <button type="button" class="btn btn-sm" id="btnMntAdminUnlock">Quản trị viên</button>
+      </div>
+    </div>
+  </div>
+
   <div class="toast" id="toastBox"></div>
 
   <script>
     class AppConfig {
       constructor() {
-        this.storageKey = 'qt1_tpp_config_v15';
-        this.securityEpoch = 14;
+        this.storageKey = 'qt1_tpp_config_v16';
+        this.securityEpoch = 16;
         this.defaults = {
-          securityEpoch: 14,
+          securityEpoch: 16,
           apiUrl: 'https://script.google.com/macros/s/AKfycbzBQ7KYjXQb3kR8DOIt9b_bv99XKn8tx6GWHapjyyCevhR0dA76OhIoYBx-cG_QCk2E/exec',
           apiToken: 'QT1_TPP_INTERNAL_2026',
           sheetUrl: 'https://docs.google.com/spreadsheets/d/1MThqHy04aD27G9lk054Ykq5997dnWpkGsuBTpaREmnk/edit?usp=sharing',
@@ -1799,7 +2095,7 @@
 
       load() {
         try {
-          ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11', 'v12', 'v13', 'v14'].forEach(v => localStorage.removeItem('qt1_tpp_config_' + v));
+          ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11', 'v12', 'v13', 'v14', 'v15'].forEach(v => localStorage.removeItem('qt1_tpp_config_' + v));
 
           const raw = localStorage.getItem(this.storageKey);
           if (!raw) {
@@ -1893,6 +2189,7 @@
         this.nameVi = String(raw.nameVi || '').trim();
         this.locationDetail = String(raw.locationDetail || '').trim();
         this.area = String(raw.area || '').trim();
+        this.pendingDelete = Boolean(raw.pendingDelete);
         this.updatedAt = raw.updatedAt || new Date().toISOString();
       }
 
@@ -1906,6 +2203,7 @@
           nameVi: this.nameVi,
           locationDetail: this.locationDetail,
           area: this.area,
+          pendingDelete: this.pendingDelete,
           updatedAt: this.updatedAt,
           _areaNorm: SearchEngine.normalize(this.area),
           _searchIndex: SearchEngine.normalize(joined)
@@ -2061,12 +2359,16 @@
         const limit = 30000;
         let hasMore = true;
         let latestServerTime = '';
+        let latestPendingDeletes = [];
+        let latestMaintenance = null;
         let totalFetched = 0;
         const buffer = [];
 
         while (hasMore) {
           const chunk = await this.fetchChunk(offset, limit, since);
           latestServerTime = chunk.serverTime || latestServerTime;
+          if (Array.isArray(chunk.pendingDeletes)) latestPendingDeletes = chunk.pendingDeletes;
+          if (chunk.maintenance) latestMaintenance = chunk.maintenance;
           if (Array.isArray(chunk.items) && chunk.items.length > 0) {
             buffer.push(...chunk.items);
             totalFetched += chunk.items.length;
@@ -2087,7 +2389,11 @@
         if (latestServerTime) {
           store.setLastSync(latestServerTime);
         }
-        return totalFetched;
+        return {
+          count: totalFetched,
+          pendingDeletes: Array.isArray(latestPendingDeletes) ? latestPendingDeletes : [],
+          maintenance: latestMaintenance || null
+        };
       }
 
       async upsertRecords(records, mode = 'overwrite') {
@@ -2125,36 +2431,119 @@
         if (!json.ok) throw new Error(json.error || 'Lỗi gửi góp ý lên tab Gop_Y_Ung_Dung');
         return json.data;
       }
+
+      async requestDeleteEquipment(kks) {
+        const res = await fetch(this.config.get('apiUrl'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'delete_request',
+            token: this.config.get('apiToken'),
+            kks: kks
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Lỗi gửi yêu cầu xóa thiết bị');
+        return json.data;
+      }
+
+      async cancelDeleteEquipment(kks) {
+        const res = await fetch(this.config.get('apiUrl'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'delete_cancel',
+            token: this.config.get('apiToken'),
+            kks: kks
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Lỗi khôi phục thiết bị');
+        return json.data;
+      }
+
+      async saveMaintenanceConfig(maintenance) {
+        const res = await fetch(this.config.get('apiUrl'), {
+          method: 'POST',
+          headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+          body: JSON.stringify({
+            action: 'maintenance_set',
+            token: this.config.get('apiToken'),
+            maintenance: maintenance
+          })
+        });
+        const json = await res.json();
+        if (!json.ok) throw new Error(json.error || 'Lỗi lưu cấu hình bảo trì');
+        return json.data;
+      }
     }
 
     class BaseImportParser {
+      static cleanKksCandidate(raw) {
+        return String(raw || '')
+          .toUpperCase()
+          .replace(/[\u200B-\u200D\uFEFF\s]+/g, '')
+          .replace(/^[^0-9A-Z]+|[^0-9A-Z]+$/g, '');
+      }
+
+      static isFlexibleKks(code) {
+        if (!code || code.length < 6 || code.length > 36) return false;
+        if (KksSyntaxValidator.isValid(code)) return true;
+        return /^[0-9]{1,2}(?:[\/\-][0-9]{1,2})?[A-Z]{2,5}[0-9]{1,3}(?:[\/\-][0-9]{1,3})?[A-Z]{1,4}[0-9]{1,5}(?:[\/\-][0-9A-Z]+|[A-Z0-9\-]*)$/.test(code);
+      }
+
       static normalizeRows(rawRows) {
         const items = [];
         for (let i = 0; i < rawRows.length; i++) {
           const r = rawRows[i];
           if (!r || r.length === 0) continue;
-          const cells = r.map(c => String(c || '').trim());
+          const cells = r.map(c => String(c || '').replace(/\s+/g, ' ').trim());
           if (!cells.some(Boolean)) continue;
 
           const headCheck = cells.join(' ').toLowerCase();
-          if (headCheck.includes('mã kks') || headCheck.includes('english name') || headCheck === 'stt kks') {
+          if (
+            headCheck.includes('mã kks') ||
+            headCheck.includes('ma kks') ||
+            headCheck.includes('english name') ||
+            headCheck.includes('service / description') ||
+            headCheck === 'stt kks'
+          ) {
             continue;
           }
 
-          let idx = 0;
-          if (/^\d+$/.test(cells[0]) && cells.length >= 3) {
-            idx = 1;
+          let kksCol = -1;
+          let detectedKks = '';
+          for (let c = 0; c < cells.length; c++) {
+            const cand = this.cleanKksCandidate(cells[c]);
+            if (this.isFlexibleKks(cand)) {
+              kksCol = c;
+              detectedKks = cand;
+              break;
+            }
           }
 
-          const kks = (cells[idx] || '').toUpperCase().replace(/\s+/g, '');
-          if (!kks || kks.length < 3) continue;
+          if (kksCol === -1) {
+            let idx = 0;
+            if (/^\d+$/.test(cells[0]) && cells.length >= 3) idx = 1;
+            const fallback = this.cleanKksCandidate(cells[idx]);
+            if (!fallback || fallback.length < 6 || !/[0-9]/.test(fallback) || !/[A-Z]/.test(fallback)) {
+              continue;
+            }
+            kksCol = idx;
+            detectedKks = fallback;
+          }
+
+          const remaining = [];
+          for (let c = kksCol + 1; c < cells.length; c++) {
+            if (cells[c]) remaining.push(cells[c]);
+          }
 
           items.push(new Equipment({
-            kks: kks,
-            nameEn: cells[idx + 1] || '',
-            nameVi: cells[idx + 2] || '',
-            locationDetail: cells[idx + 3] || '',
-            area: cells[idx + 4] || ''
+            kks: detectedKks,
+            nameEn: remaining[0] || '',
+            nameVi: remaining[1] || '',
+            locationDetail: remaining[2] || '',
+            area: remaining[3] || ''
           }));
         }
         return items;
@@ -2182,8 +2571,54 @@
       static async parseFile(file) {
         const buf = await file.arrayBuffer();
         const wb = XLSX.read(buf, { type: 'array' });
-        const firstSheet = wb.Sheets[wb.SheetNames[0]];
-        const rows = XLSX.utils.sheet_to_json(firstSheet, { header: 1, defval: '' });
+        const allItems = [];
+        for (let s = 0; s < wb.SheetNames.length; s++) {
+          const sheetName = wb.SheetNames[s];
+          const sheet = wb.Sheets[sheetName];
+          const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+          const parsed = this.normalizeRows(rows);
+          allItems.push(...parsed);
+        }
+        return allItems;
+      }
+    }
+
+    class PdfParser extends BaseImportParser {
+      static async parseFile(file) {
+        if (typeof pdfjsLib === 'undefined') {
+          throw new Error('Trình duyệt chưa nạp thư viện đọc PDF');
+        }
+        pdfjsLib.GlobalWorkerOptions.workerSrc =
+          'https://cdn.jsdelivr.net/npm/pdfjs-dist@3.11.174/build/pdf.worker.min.js';
+        const buf = await file.arrayBuffer();
+        const pdf = await pdfjsLib.getDocument({ data: buf }).promise;
+        const rows = [];
+
+        for (let p = 1; p <= pdf.numPages; p++) {
+          const page = await pdf.getPage(p);
+          const textContent = await page.getTextContent();
+          const lineMap = new Map();
+
+          textContent.items.forEach(item => {
+            const str = String(item.str || '').trim();
+            if (!str) return;
+            const y = Math.round((item.transform[5] || 0) / 4) * 4;
+            const x = item.transform[4] || 0;
+            if (!lineMap.has(y)) lineMap.set(y, []);
+            lineMap.get(y).push({ x, str });
+          });
+
+          const sortedYs = Array.from(lineMap.keys()).sort((a, b) => b - a);
+          sortedYs.forEach(y => {
+            const parts = lineMap.get(y).sort((a, b) => a.x - b.x).map(i => i.str);
+            if (parts.length >= 2) {
+              rows.push(parts);
+            } else if (parts.length === 1) {
+              const m = parts[0].match(/^([0-9A-Z\/\-]{7,36})\s+(.+)$/i);
+              if (m) rows.push([m[1], m[2]]);
+            }
+          });
+        }
         return this.normalizeRows(rows);
       }
     }
@@ -3159,7 +3594,128 @@
       }
     }
 
-    class AppController {
+    class MaintenanceController {
+      constructor(appCtrl) {
+        this.app = appCtrl;
+        this.storageKey = 'qt1_tpp_maintenance_v1';
+        this.state = this.loadLocal();
+        this.timer = null;
+      }
+
+      loadLocal() {
+        try {
+          const raw = localStorage.getItem(this.storageKey);
+          return raw ? JSON.parse(raw) : {
+            active: false,
+            title: '',
+            content: '',
+            startTime: '',
+            endTime: ''
+          };
+        } catch (_) {
+          return { active: false, title: '', content: '', startTime: '', endTime: '' };
+        }
+      }
+
+      saveLocal(cfg) {
+        this.state = { ...this.state, ...cfg };
+        try {
+          localStorage.setItem(this.storageKey, JSON.stringify(this.state));
+        } catch (_) {}
+      }
+
+      parseDateTime(str) {
+        if (!str) return NaN;
+        const normalized = String(str).trim().replace(' ', 'T');
+        const dt = new Date(normalized);
+        return dt.getTime();
+      }
+
+      formatDisplayVn(str) {
+        if (!str) return '--/--/---- --:--:--';
+        const d = new Date(String(str).trim().replace(' ', 'T'));
+        if (isNaN(d.getTime())) return str;
+        const pad = n => String(n).padStart(2, '0');
+        return `${pad(d.getDate())}/${pad(d.getMonth() + 1)}/${d.getFullYear()} ${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      }
+
+      toInputDateTime(str) {
+        if (!str) return '';
+        const d = new Date(String(str).trim().replace(' ', 'T'));
+        if (isNaN(d.getTime())) return '';
+        const pad = n => String(n).padStart(2, '0');
+        return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+      }
+
+      applyRemoteConfig(remoteCfg) {
+        if (!remoteCfg || typeof remoteCfg !== 'object') return;
+        this.saveLocal({
+          active: Boolean(remoteCfg.active),
+          title: String(remoteCfg.title || ''),
+          content: String(remoteCfg.content || ''),
+          startTime: String(remoteCfg.startTime || ''),
+          endTime: String(remoteCfg.endTime || '')
+        });
+        this.evaluateNow();
+      }
+
+      startWatcher() {
+        clearInterval(this.timer);
+        this.evaluateNow();
+        this.timer = setInterval(() => this.evaluateNow(), 1000);
+      }
+
+      evaluateNow() {
+        const lockEl = document.getElementById('maintenanceLockScreen');
+        if (!lockEl) return;
+        if (!this.state || !this.state.active) {
+          lockEl.classList.remove('open');
+          return;
+        }
+
+        const now = Date.now();
+        const startMs = this.parseDateTime(this.state.startTime);
+        const endMs = this.parseDateTime(this.state.endTime);
+
+        if (!isNaN(endMs) && now >= endMs) {
+          // Hết thời gian bảo trì -> tự động mở lại ứng dụng
+          this.saveLocal({ active: false });
+          lockEl.classList.remove('open');
+          return;
+        }
+
+        const shouldLock = isNaN(startMs) ? true : (now >= startMs);
+        if (shouldLock) {
+          // Đóng mọi modal đang mở để thoát hẳn ra màn hình chờ bảo trì
+          document.querySelectorAll('.modal-backdrop.open, .note-popup-backdrop.open, .map-fullscreen-backdrop.open')
+            .forEach(m => m.classList.remove('open'));
+          document.getElementById('mntLockTitle').textContent =
+            this.state.title || 'THÔNG BÁO BẢO TRÌ HỆ THỐNG';
+          document.getElementById('mntLockBody').textContent =
+            this.state.content || 'Ứng dụng đang trong thời gian bảo trì và cập nhật dữ liệu.';
+          document.getElementById('mntLockResume').textContent =
+            `Hẹn anh em quay trở lại dùng ứng dụng vào ${this.formatDisplayVn(this.state.endTime)}`;
+          lockEl.classList.add('open');
+        } else {
+          lockEl.classList.remove('open');
+        }
+      }
+
+      openAdminModal() {
+        const now = new Date();
+        const later = new Date(now.getTime() + 30 * 60000);
+        const pad = n => String(n).padStart(2, '0');
+        const fmt = d => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}T${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+
+        document.getElementById('mntTitle').value = this.state.title || 'THÔNG BÁO BẢO TRÌ ỨNG DỤNG';
+        document.getElementById('mntContent').value = this.state.content || '';
+        document.getElementById('mntStartTime').value = this.toInputDateTime(this.state.startTime) || fmt(now);
+        document.getElementById('mntEndTime').value = this.toInputDateTime(this.state.endTime) || fmt(later);
+        this.app.openModal('modalMaintenance');
+      }
+    }
+
+        class AppController {
       constructor() {
         this.config = new AppConfig();
         this.perm = new PermissionService(this.config);
@@ -3168,13 +3724,16 @@
         this.theme = new ThemeEngine(this.config);
 
         this.currentMatches = [];
-        this.visibleCount = 100;
         this.parsedImportItems = [];
         this.pendingEquipmentToSave = null;
+        this.pendingDeleteTargetKks = '';
+        this.pendingRestoreTargetKks = '';
+        this.pendingDeleteSet = new Set(this.loadPendingDeleteLocal());
         this.searchDebounce = null;
         this.deferredPrompt = null;
         this.autoMixTimer = null;
         this.mapNavigator = null;
+        this.maintenanceCtrl = new MaintenanceController(this);
         this.mixScheduler = new TransitionMixScheduler(
           this.theme.themes.map(t => t.id),
           [
@@ -3188,8 +3747,24 @@
         );
       }
 
+      loadPendingDeleteLocal() {
+        try {
+          const raw = localStorage.getItem('qt1_tpp_pending_deletes_v1');
+          return raw ? JSON.parse(raw) : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      savePendingDeleteLocal() {
+        try {
+          localStorage.setItem('qt1_tpp_pending_deletes_v1', JSON.stringify(Array.from(this.pendingDeleteSet)));
+        } catch (_) {}
+      }
+
       async init() {
         this.setRibbonCollapsed(true);
+        this.maintenanceCtrl.startWatcher();
         this.registerPwa();
         this.placeholderMgr = new ResponsivePlaceholderManager(document.getElementById('searchInput'));
         this.placeholderMgr.attach();
@@ -3255,12 +3830,15 @@
       setStatus(mode, text) {
         const dot = document.getElementById('syncDot');
         const label = document.getElementById('syncStatusText');
-        const syncIconBtn = document.getElementById('btnSyncDelta');
+        const syncBtns = [
+          document.getElementById('btnSyncAllDesktop'),
+          document.getElementById('btnSyncAllMobile')
+        ];
         dot.className = 'dot' + (mode === 'busy' ? ' busy' : mode === 'err' ? ' err' : '');
         label.textContent = text;
-        if (syncIconBtn) {
-          syncIconBtn.classList.toggle('spinning', mode === 'busy');
-        }
+        syncBtns.forEach(btn => {
+          if (btn) btn.classList.toggle('spinning', mode === 'busy');
+        });
       }
 
       toast(msg) {
@@ -3315,18 +3893,35 @@
         }
       }
 
-      async syncData(fullReload = false) {
+      async triggerUnifiedSync() {
+        if ('serviceWorker' in navigator) {
+          navigator.serviceWorker.getRegistration().then(reg => {
+            if (reg) reg.update().catch(() => {});
+          }).catch(() => {});
+        }
+        await this.syncData(true);
+      }
+
+      async syncData(fullReload = true) {
         try {
-          this.setStatus('busy', fullReload ? 'Đang nạp toàn bộ...' : 'Đang đồng bộ mới...');
-          const count = await this.api.syncAll(this.store, fullReload, (loaded, total) => {
+          this.setStatus('busy', 'Đang đồng bộ mới...');
+          const syncRes = await this.api.syncAll(this.store, fullReload, (loaded, total) => {
             this.setStatus('busy', `Đang tải ${loaded.toLocaleString()} / ${total.toLocaleString()}...`);
           });
+          const count = typeof syncRes === 'number' ? syncRes : (syncRes.count || 0);
+          if (syncRes && Array.isArray(syncRes.pendingDeletes)) {
+            this.pendingDeleteSet = new Set(syncRes.pendingDeletes.map(k => String(k).trim().toUpperCase()));
+            this.savePendingDeleteLocal();
+          }
+          if (syncRes && syncRes.maintenance) {
+            this.maintenanceCtrl.applyRemoteConfig(syncRes.maintenance);
+          }
           await this.syncMapRoutesFromServer();
           this.refreshAreaDropdown();
           this.runSearch();
           this.setStatus('ok', `Đã đồng bộ (${this.store.ramRecords.length.toLocaleString()} thiết bị)`);
           if (count > 0) {
-            this.toast(`Đã cập nhật ${count.toLocaleString()} thiết bị từ Google Sheets`);
+            this.toast(`Đã đồng bộ ${count.toLocaleString()} thiết bị mới nhất`);
           }
         } catch (err) {
           this.setStatus('err', 'Chế độ Offline (Dùng chỉ mục máy)');
@@ -3412,9 +4007,8 @@
         const area = document.getElementById('areaFilter').value;
         document.getElementById('btnClearSearch').style.display = query ? 'block' : 'none';
 
-        const { items, elapsedMs } = SearchEngine.filter(this.store.ramRecords, query, area, 10000);
+        const { items, elapsedMs } = SearchEngine.filter(this.store.ramRecords, query, area, 300000);
         this.currentMatches = items;
-        this.visibleCount = Math.min(200, items.length || 100);
 
         const totalCount = this.store.ramRecords.length;
         document.getElementById('searchSummary').textContent =
@@ -3425,7 +4019,7 @@
 
       renderTable() {
         const tbody = document.getElementById('equipmentTbody');
-        const slice = this.currentMatches.slice(0, this.visibleCount);
+        const slice = this.currentMatches;
         const canWrite = this.perm.canWrite();
         const colSpan = canWrite ? 7 : 6;
 
@@ -3433,31 +4027,42 @@
           tbody.innerHTML = `
             <tr>
               <td colspan="${colSpan}" style="text-align: center; padding: 28px; color: var(--text-sub);">
-                Không tìm thấy thiết bị nào khớp từ khóa. Hãy thử gõ từ rời rạc ngắn gọn hơn hoặc bấm <strong>Đồng bộ mới</strong>.
+                Không tìm thấy thiết bị nào khớp từ khóa. Hãy thử gõ từ rời rạc ngắn gọn hơn hoặc bấm biểu tượng đồng bộ.
               </td>
             </tr>`;
           document.getElementById('pageInfo').textContent = 'Hiển thị 0 kết quả';
-          document.getElementById('btnLoadMore').style.display = 'none';
           return;
         }
 
-        const html = slice.map((item, idx) => `
-          <tr>
-            <td style="color: var(--text-sub); font-variant-numeric: tabular-nums;">${item.stt || (idx + 1)}</td>
-            <td><span class="kks-badge" data-copy="${this.escapeHtml(item.kks)}" title="Bấm để copy mã KKS">${this.escapeHtml(item.kks)}</span></td>
-            <td>${this.escapeHtml(item.nameEn)}</td>
-            <td>${this.escapeHtml(item.nameVi)}</td>
-            <td>${this.renderLocationCell(item)}</td>
-            <td>${item.area ? `<span class="area-tag">${this.escapeHtml(item.area)}</span>` : ''}</td>
-            ${canWrite ? `<td><button type="button" class="btn btn-sm" data-edit-kks="${this.escapeHtml(item.kks)}">Sửa</button></td>` : ''}
-          </tr>
-        `).join('');
+        const html = slice.map((item, idx) => {
+          const isPendingDel = this.pendingDeleteSet.has(item.kks) || Boolean(item.pendingDelete);
+          const actionHtml = canWrite
+            ? (isPendingDel
+              ? `<td class="col-action-cell">
+                   <div class="action-stack">
+                     <button type="button" class="btn btn-sm btn-danger" data-restore-kks="${this.escapeHtml(item.kks)}">Hủy xóa thiết bị</button>
+                     <span class="pending-delete-note">Đang chờ phê duyệt hủy</span>
+                   </div>
+                 </td>`
+              : `<td class="col-action-cell"><button type="button" class="btn btn-sm" data-edit-kks="${this.escapeHtml(item.kks)}">Sửa</button></td>`)
+            : '';
+
+          return `
+            <tr class="${isPendingDel ? 'row-pending-delete' : ''}">
+              <td style="color: var(--text-sub); font-variant-numeric: tabular-nums;">${item.stt || (idx + 1)}</td>
+              <td><span class="kks-badge" data-copy="${this.escapeHtml(item.kks)}" title="Bấm để copy mã KKS">${this.escapeHtml(item.kks)}</span></td>
+              <td>${this.escapeHtml(item.nameEn)}</td>
+              <td>${this.escapeHtml(item.nameVi)}</td>
+              <td>${this.renderLocationCell(item)}</td>
+              <td>${item.area ? `<span class="area-tag">${this.escapeHtml(item.area)}</span>` : ''}</td>
+              ${actionHtml}
+            </tr>
+          `;
+        }).join('');
 
         tbody.innerHTML = html;
         document.getElementById('pageInfo').textContent =
           `Đang hiển thị ${slice.length.toLocaleString()} / ${this.currentMatches.length.toLocaleString()} kết quả`;
-        document.getElementById('btnLoadMore').style.display =
-          this.visibleCount < this.currentMatches.length ? 'inline-flex' : 'none';
       }
 
       renderLocationCell(item) {
@@ -3615,10 +4220,68 @@
           editSelect.value = '';
         }
 
+        const delBtn = document.getElementById('btnRequestDeleteEquipment');
+        if (delBtn) {
+          delBtn.style.display = existing ? 'inline-flex' : 'none';
+          delBtn.dataset.targetKks = existing ? existing.kks : '';
+        }
+
         this.pendingEquipmentToSave = null;
         this.closeModal('modalConfirmSave');
+        this.closeModal('modalConfirmDelete');
         this.closeModal('modalNewArea');
         this.openModal('modalEdit');
+      }
+
+      requestDeleteCurrentEquipment() {
+        const delBtn = document.getElementById('btnRequestDeleteEquipment');
+        const kks = delBtn ? delBtn.dataset.targetKks : '';
+        if (!kks) return;
+        this.pendingDeleteTargetKks = kks;
+        this.openModal('modalConfirmDelete');
+      }
+
+      async confirmDeleteEquipment() {
+        const kks = this.pendingDeleteTargetKks;
+        this.closeModal('modalConfirmDelete');
+        if (!kks) return;
+
+        this.pendingDeleteSet.add(kks);
+        this.savePendingDeleteLocal();
+        this.closeModal('modalEdit');
+        this.renderTable();
+        this.toast('Đã xóa thiết bị, chờ quản trị viên phê duyệt');
+
+        try {
+          await this.api.requestDeleteEquipment(kks);
+        } catch (err) {
+          this.toast('Đã ghi nhận trên máy, lỗi đồng bộ Sheet: ' + err.message);
+        }
+      }
+
+      requestRestoreEquipment(kks) {
+        if (!kks) return;
+        this.pendingRestoreTargetKks = kks;
+        this.openModal('modalConfirmRestore');
+      }
+
+      async confirmRestoreEquipment() {
+        const kks = this.pendingRestoreTargetKks;
+        this.closeModal('modalConfirmRestore');
+        if (!kks) return;
+
+        this.pendingDeleteSet.delete(kks);
+        this.savePendingDeleteLocal();
+        const rec = this.store.ramRecords.find(r => r.kks === kks);
+        if (rec) rec.pendingDelete = false;
+        this.renderTable();
+        this.toast(`Đã khôi phục thiết bị ${kks}`);
+
+        try {
+          await this.api.cancelDeleteEquipment(kks);
+        } catch (err) {
+          this.toast('Đã khôi phục trên máy, lỗi đồng bộ Sheet: ' + err.message);
+        }
       }
 
       requestSaveEquipment() {
@@ -3674,6 +4337,8 @@
               items = await ExcelParser.parseFile(file);
             } else if (name.endsWith('.docx')) {
               items = await WordParser.parseFile(file);
+            } else if (name.endsWith('.pdf')) {
+              items = await PdfParser.parseFile(file);
             } else {
               const txt = await file.text();
               items = TextPasteParser.parse(txt);
@@ -3685,7 +4350,7 @@
           const uniqueMap = new Map();
           let invalidSyntaxCount = 0;
           items.forEach(it => {
-            if (KksSyntaxValidator.isValid(it.kks)) {
+            if (BaseImportParser.isFlexibleKks(it.kks)) {
               uniqueMap.set(it.kks, it);
             } else {
               invalidSyntaxCount++;
@@ -3896,26 +4561,84 @@
           document.getElementById('searchInput').focus();
         });
 
-        document.getElementById('btnLoadMore').addEventListener('click', () => {
-          this.visibleCount += 150;
-          this.renderTable();
+        document.getElementById('btnSyncAllDesktop')?.addEventListener('click', () => this.triggerUnifiedSync());
+        document.getElementById('btnSyncAllMobile')?.addEventListener('click', () => this.triggerUnifiedSync());
+        document.getElementById('btnOpenAdd').addEventListener('click', () => this.openEditModal(''));
+        document.getElementById('btnRequestDeleteEquipment')?.addEventListener('click', () => this.requestDeleteCurrentEquipment());
+        document.getElementById('btnConfirmDeleteYes')?.addEventListener('click', () => this.confirmDeleteEquipment());
+        document.getElementById('btnConfirmDeleteNo')?.addEventListener('click', () => {
+          this.pendingDeleteTargetKks = '';
+          this.closeModal('modalConfirmDelete');
+        });
+        document.getElementById('btnConfirmRestoreYes')?.addEventListener('click', () => this.confirmRestoreEquipment());
+        document.getElementById('btnConfirmRestoreNo')?.addEventListener('click', () => {
+          this.pendingRestoreTargetKks = '';
+          this.closeModal('modalConfirmRestore');
         });
 
-        const tableScrollEl = document.getElementById('tableScroll');
-        if (tableScrollEl) {
-          tableScrollEl.addEventListener('scroll', () => {
-            if (this.visibleCount >= this.currentMatches.length) return;
-            const remaining = tableScrollEl.scrollHeight - (tableScrollEl.scrollTop + tableScrollEl.clientHeight);
-            if (remaining < 180) {
-              this.visibleCount += 150;
-              this.renderTable();
-            }
-          }, { passive: true });
-        }
+        document.getElementById('chkShowAdminPass')?.addEventListener('change', (e) => {
+          const inp = document.getElementById('cfgNewAdminPass');
+          if (inp) inp.type = e.target.checked ? 'text' : 'password';
+        });
+        document.getElementById('chkShowApiToken')?.addEventListener('change', (e) => {
+          const inp = document.getElementById('cfgApiToken');
+          if (inp) inp.type = e.target.checked ? 'text' : 'password';
+        });
 
-        document.getElementById('btnSyncDelta').addEventListener('click', () => this.syncData(false));
-        document.getElementById('btnSyncFull').addEventListener('click', () => this.syncData(true));
-        document.getElementById('btnOpenAdd').addEventListener('click', () => this.openEditModal(''));
+        document.getElementById('btnOpenMaintenance')?.addEventListener('click', () => {
+          if (!this.perm.isAdminUnlocked()) {
+            this.toast('Tính năng chỉ dành cho Quản trị viên (Admin)');
+            return;
+          }
+          this.maintenanceCtrl.openAdminModal();
+        });
+
+        document.getElementById('btnActivateMaintenance')?.addEventListener('click', async () => {
+          if (!this.perm.isAdminUnlocked()) return;
+          const title = document.getElementById('mntTitle').value.trim();
+          const content = document.getElementById('mntContent').value.trim();
+          const startTime = document.getElementById('mntStartTime').value;
+          const endTime = document.getElementById('mntEndTime').value;
+          if (!title || !content || !startTime || !endTime) {
+            this.toast('Vui lòng nhập đầy đủ Tiêu đề, Nội dung và Ngày giờ bảo trì');
+            return;
+          }
+          const cfg = { active: true, title, content, startTime, endTime };
+          this.maintenanceCtrl.applyRemoteConfig(cfg);
+          this.closeModal('modalMaintenance');
+          this.closeModal('modalAdmin');
+          this.toast('Đã kích hoạt và gửi thông báo bảo trì tới toàn bộ thiết bị');
+          try {
+            await this.api.saveMaintenanceConfig(cfg);
+          } catch (err) {
+            this.toast('Lỗi đồng bộ lịch bảo trì lên Sheet: ' + err.message);
+          }
+        });
+
+        document.getElementById('btnResumeAppNow')?.addEventListener('click', async () => {
+          if (!this.perm.isAdminUnlocked()) return;
+          const cfg = { active: false, title: '', content: '', startTime: '', endTime: '' };
+          this.maintenanceCtrl.applyRemoteConfig(cfg);
+          this.closeModal('modalMaintenance');
+          this.toast('Đã đưa ứng dụng hoạt động trở lại bình thường');
+          try {
+            await this.api.saveMaintenanceConfig(cfg);
+          } catch (err) {
+            this.toast('Lỗi cập nhật trạng thái lên Sheet: ' + err.message);
+          }
+        });
+
+        document.getElementById('btnMntCheckAgain')?.addEventListener('click', async () => {
+          await this.syncData(true);
+          this.maintenanceCtrl.evaluateNow();
+        });
+
+        document.getElementById('btnMntAdminUnlock')?.addEventListener('click', () => {
+          document.getElementById('maintenanceLockScreen').classList.remove('open');
+          document.getElementById('adminUnlockPass').value = '';
+          this.refreshAdminModalState();
+          this.openModal('modalAdmin');
+        });
         document.getElementById('editAreaSelect').addEventListener('change', (e) => {
           const val = e.target.value;
           const customInput = document.getElementById('editAreaCustom');
@@ -3997,6 +4720,14 @@
 
         document.getElementById('btnOpenAdmin').addEventListener('click', () => {
           document.getElementById('adminUnlockPass').value = '';
+          const c1 = document.getElementById('chkShowAdminPass');
+          const c2 = document.getElementById('chkShowApiToken');
+          const i1 = document.getElementById('cfgNewAdminPass');
+          const i2 = document.getElementById('cfgApiToken');
+          if (c1) c1.checked = false;
+          if (c2) c2.checked = false;
+          if (i1) i1.type = 'password';
+          if (i2) i2.type = 'password';
           this.refreshAdminModalState();
           this.openModal('modalAdmin');
         });
@@ -4079,6 +4810,11 @@
           const editBtn = e.target.closest('[data-edit-kks]');
           if (editBtn) {
             this.openEditModal(editBtn.dataset.editKks);
+            return;
+          }
+          const restoreBtn = e.target.closest('[data-restore-kks]');
+          if (restoreBtn) {
+            this.requestRestoreEquipment(restoreBtn.dataset.restoreKks);
           }
         });
 
@@ -4117,6 +4853,13 @@
       const app = new AppController();
       app.init();
     });
+  </script>
+
+  <script>
+    setTimeout(function() {
+      var sp = document.getElementById('appSplashScreen');
+      if (sp) { sp.classList.add('hidden'); sp.style.display = 'none'; }
+    }, 2500);
   </script>
 </body>
 </html>
