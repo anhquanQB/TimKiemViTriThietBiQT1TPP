@@ -1,8 +1,9 @@
-const CACHE_NAME = 'qt1-tpp-pwa-v14';
+const CACHE_NAME = 'qt1-tpp-pwa-v16';
 const CORE_ASSETS = [
   './',
   './index.html',
-  './manifest.json'
+  './manifest.json',
+  './Logo.png'
 ];
 
 self.addEventListener('install', (event) => {
