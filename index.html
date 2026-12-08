@@ -2212,10 +2212,10 @@
   <script>
     class AppConfig {
       constructor() {
-        this.storageKey = 'qt1_tpp_config_v17';
-        this.securityEpoch = 17;
+        this.storageKey = 'qt1_tpp_config_v18';
+        this.securityEpoch = 18;
         this.defaults = {
-          securityEpoch: 17,
+          securityEpoch: 18,
           apiUrl: 'https://script.google.com/macros/s/AKfycbzBQ7KYjXQb3kR8DOIt9b_bv99XKn8tx6GWHapjyyCevhR0dA76OhIoYBx-cG_QCk2E/exec',
           apiToken: 'QT1_TPP_INTERNAL_2026',
           sheetUrl: 'https://docs.google.com/spreadsheets/d/1MThqHy04aD27G9lk054Ykq5997dnWpkGsuBTpaREmnk/edit?usp=sharing',
@@ -2229,7 +2229,7 @@
 
       load() {
         try {
-          ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11', 'v12', 'v13', 'v14', 'v15', 'v16'].forEach(v => localStorage.removeItem('qt1_tpp_config_' + v));
+          ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11', 'v12', 'v13', 'v14', 'v15', 'v16', 'v17'].forEach(v => localStorage.removeItem('qt1_tpp_config_' + v));
 
           const raw = localStorage.getItem(this.storageKey);
           if (!raw) {
@@ -2636,8 +2636,24 @@
       }
 
       static isUnitNoise(val) {
-        const s = String(val || '').trim().toUpperCase();
-        return s === 'COMMON' || /^UNIT\s*#?\s*[0-9]+$/.test(s) || /^U[12]$/.test(s);
+        const s = String(val || '').replace(/\s+/g, ' ').trim().toUpperCase();
+        if (!s) return false;
+        return s === 'COMMON' || /^UNIT\s*#?\s*[0-9]+$/.test(s) || /^U[12]$/.test(s) || /^UNIT[0-9]+$/.test(s);
+      }
+
+      static isInstrumentTypeNoise(val) {
+        const s = String(val || '').replace(/\s+/g, ' ').trim().toUpperCase();
+        if (!s) return false;
+        const exactCodes = new Set([
+          'PI','PT','PG','PDIT','PDT','PIT','TIT','TE','TI','TS','FIT','FE','FI','LIT','LT','LI','LS',
+          'PS','DPIS','DPS','XV','FCV','LCV','TCV','PCV','AOV','MOV','SOV','SV','ZS','ZT','ZI','YI','YT','YS',
+          'DIAPHRAGM','DIAPHRAGM SEAL','BOURDON','ULTRASONIC','GUIDED WAVE RADAR','NON-CONTACT RADAR',
+          'NON-CONTACT RADAR TYPE','MAGNETIC FLOW','MAGNETIC FLOW TRANSMITTER','BIMETAL','RTD','RTD (PT100Ω)',
+          'T/C(K TYPE)','THERMOCOUPLE','CAPACITANCE','FLOAT','TURBINE','VORTEX','CORIOLIS','ORIFICE','VENTURI'
+        ]);
+        if (exactCodes.has(s)) return true;
+        if (/^VEQU[-_A-Z0-9\s]+$/.test(s) && !s.includes('TẦNG') && !s.includes('NHÀ')) return true;
+        return false;
       }
 
       static detectHeaderColumns(rawRows) {
@@ -2733,15 +2749,17 @@
           } else {
             const remaining = [];
             for (let c = kksCol + 1; c < cells.length; c++) {
-              if (!cells[c]) continue;
-              if (remaining.length === 0 && this.isUnitNoise(cells[c])) continue;
-              remaining.push(cells[c]);
+              const cellVal = cells[c];
+              if (!cellVal) continue;
+              if (this.isUnitNoise(cellVal)) continue;
+              if (onlyTwoCols && this.isInstrumentTypeNoise(cellVal) && remaining.length >= 1) continue;
+              remaining.push(cellVal);
             }
             nameEn = remaining[0] || '';
             if (!onlyTwoCols) {
               nameVi = remaining[1] || '';
-              locationDetail = remaining[2] || '';
-              area = remaining[3] || '';
+              locationDetail = (remaining[2] && !this.isInstrumentTypeNoise(remaining[2])) ? remaining[2] : '';
+              area = (remaining[3] && !this.isInstrumentTypeNoise(remaining[3])) ? remaining[3] : '';
             }
           }
 
