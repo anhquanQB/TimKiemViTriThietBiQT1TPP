@@ -10,13 +10,13 @@
   "orientation": "any",
   "icons": [
     {
-      "src": "https://drive.google.com/thumbnail?id=1gOzRE0cis3Cjl3JfYSykunXBsmQfP4Ip&sz=w192",
+      "src": "./Logo.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any maskable"
     },
     {
-      "src": "https://drive.google.com/thumbnail?id=1gOzRE0cis3Cjl3JfYSykunXBsmQfP4Ip&sz=w512",
+      "src": "./Logo.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
