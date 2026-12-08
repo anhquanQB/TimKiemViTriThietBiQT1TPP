@@ -317,12 +317,40 @@
       }
 
       .ribbon-bar.collapsed {
-        display: none;
+        display: flex;
+        justify-content: flex-start;
+        padding-top: 4px;
+        border-top: none;
+      }
+
+      .ribbon-bar.collapsed > .btn:not(#btnOpenSearchPopup) {
+        display: none !important;
       }
 
       .ribbon-bar #btnOpenAdd {
         grid-column: 1 / -1;
         justify-self: center;
+        order: 1;
+      }
+
+      .ribbon-bar #btnOpenStats {
+        order: 2;
+      }
+
+      .ribbon-bar #btnOpenFeedback {
+        order: 3;
+      }
+
+      .ribbon-bar #btnOpenSearchPopup {
+        order: 4;
+      }
+
+      .ribbon-bar #btnOpenTheme {
+        order: 5;
+      }
+
+      .ribbon-bar #btnOpenAdmin {
+        order: 6;
       }
     }
 
@@ -370,7 +398,95 @@
     }
 
     .ribbon-bar.collapsed {
+      padding-top: 4px;
+      border-top: none;
+    }
+
+    .ribbon-bar.collapsed > .btn:not(#btnOpenSearchPopup) {
       display: none;
+    }
+
+    .btn-loupe-only {
+      width: 40px;
+      height: 36px;
+      padding: 0;
+      border-radius: 13px;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .btn-loupe-only svg {
+      width: 17px;
+      height: 17px;
+      display: block;
+    }
+
+    /* Pop-up Tìm kiếm nền trong suốt nhìn xuyên kết quả bên dưới */
+    .search-popup-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 48;
+      background: rgba(6, 12, 26, 0.16);
+      backdrop-filter: none;
+      -webkit-backdrop-filter: none;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding-top: calc(env(safe-area-inset-top, 0px) + 74px);
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+
+    .search-popup-backdrop.open {
+      display: flex;
+    }
+
+    .search-popup-card {
+      width: 100%;
+      max-width: 780px;
+      padding: 13px 14px;
+      border-radius: 22px;
+      background: linear-gradient(155deg, rgba(16, 26, 48, 0.56) 0%, rgba(10, 18, 36, 0.48) 100%);
+      backdrop-filter: blur(14px) saturate(155%);
+      -webkit-backdrop-filter: blur(14px) saturate(155%);
+      border-top: 1px solid var(--glass-rim-top);
+      border-left: 1px solid var(--glass-rim-side);
+      border-right: 1px solid var(--glass-rim-side);
+      border-bottom: 1px solid var(--glass-rim-bottom);
+      box-shadow: 0 14px 34px rgba(2, 6, 18, 0.34), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      animation: springPop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .search-popup-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .active-filter-chip {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--text-main);
+      max-width: 55vw;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      cursor: pointer;
+    }
+
+    .active-filter-chip.show {
+      display: inline-flex;
     }
 
     .btn {
@@ -952,7 +1068,7 @@
     .note-popup-backdrop {
       position: fixed;
       inset: 0;
-      z-index: 75;
+      z-index: 120;
       background: rgba(4, 9, 20, 0.36);
       backdrop-filter: blur(10px) saturate(140%);
       -webkit-backdrop-filter: blur(10px) saturate(140%);
@@ -1490,6 +1606,9 @@
       </div>
 
       <div class="ribbon-bar collapsed" id="ribbonBar">
+        <button type="button" class="btn btn-primary btn-loupe-only" id="btnOpenSearchPopup" title="Mở tìm kiếm thiết bị" aria-label="Mở tìm kiếm thiết bị">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><line x1="16" y1="16" x2="21" y2="21"/></svg>
+        </button>
         <button type="button" class="btn btn-primary" id="btnOpenAdd">+ Thêm thiết bị mới</button>
         <button type="button" class="btn" id="btnOpenStats">Thống kê</button>
         <button type="button" class="btn" id="btnOpenFeedback">Hộp góp ý</button>
@@ -1497,40 +1616,6 @@
         <button type="button" class="btn" id="btnOpenAdmin">Phân Quyền</button>
       </div>
     </header>
-
-    <section class="glass-panel search-box" role="search">
-      <div class="search-grid">
-        <div class="search-input-wrap">
-          <span class="search-icon">⌕</span>
-          <input
-            type="search"
-            id="searchInput"
-            name="qt1_equipment_query"
-            class="input-glass"
-            placeholder="Gõ: mã KKS, tên tiếng Anh, tiếng Việt, vị trí, cao độ..."
-            autocomplete="one-time-code"
-            autocorrect="off"
-            autocapitalize="off"
-            spellcheck="false"
-            inputmode="search"
-            enterkeyhint="search"
-            data-lpignore="true"
-            data-form-type="other"
-          />
-          <button type="button" class="clear-search" id="btnClearSearch" title="Xóa từ khóa">✕</button>
-        </div>
-
-        <select id="areaFilter" class="select-glass">
-          <option value="">Tất cả khu vực</option>
-        </select>
-
-        <button type="button" class="btn btn-primary btn-search-submit" id="btnSearchNow"><span class="btn-search-loupe" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><line x1="16" y1="16" x2="21" y2="21"/></svg></span><span>Tìm kiếm</span></button>
-      </div>
-
-      <div class="meta-strip">
-        <span id="searchSummary">Đang khởi tạo bộ chỉ mục...</span>
-      </div>
-    </section>
 
     <section class="glass-panel table-card">
       <div class="table-scroll" id="tableScroll">
@@ -1560,6 +1645,46 @@
         <span id="pageInfo">Hiển thị 0 kết quả</span>
       </div>
     </section>
+  </div>
+
+  <!-- POP-UP TÌM KIẾM NỀN TRONG SUỐT -->
+  <div class="search-popup-backdrop" id="modalSearchPopup" role="search">
+    <div class="search-popup-card">
+      <div class="search-popup-top">
+        <span style="font-size: 0.84rem; font-weight: 700; color: var(--accent);">Tra cứu thiết bị QT1 TPP</span>
+        <button type="button" class="btn btn-sm" id="btnCloseSearchPopup">Đóng</button>
+      </div>
+      <div class="search-grid">
+        <div class="search-input-wrap">
+          <span class="search-icon">⌕</span>
+          <input
+            type="search"
+            id="searchInput"
+            name="qt1_equipment_query"
+            class="input-glass"
+            placeholder="Gõ: mã KKS, tên tiếng Anh, tiếng Việt, vị trí, cao độ..."
+            autocomplete="one-time-code"
+            autocorrect="off"
+            autocapitalize="off"
+            spellcheck="false"
+            inputmode="search"
+            enterkeyhint="search"
+            data-lpignore="true"
+            data-form-type="other"
+          />
+          <button type="button" class="clear-search" id="btnClearSearch" title="Xóa từ khóa">✕</button>
+        </div>
+
+        <select id="areaFilter" class="select-glass">
+          <option value="">Tất cả khu vực</option>
+        </select>
+
+        <button type="button" class="btn btn-primary btn-search-submit" id="btnSearchNow"><span class="btn-search-loupe" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="6.5"/><line x1="16" y1="16" x2="21" y2="21"/></svg></span><span>Tìm kiếm</span></button>
+      </div>
+      <div class="meta-strip">
+        <span id="searchSummary">Đang khởi tạo bộ chỉ mục...</span>
+      </div>
+    </div>
   </div>
 
   <!-- MODAL: THÊM / SỬA THIẾT BỊ -->
@@ -1702,13 +1827,21 @@
           <input type="file" id="importFileInput" class="input-glass" accept=".xlsx,.xls,.csv,.docx,.pdf,.txt" />
         </div>
         <div class="field-group">
-          <label class="field-label">Xử lý khi trùng mã KKS</label>
-          <select id="importDuplicateMode" class="select-glass">
-            <option value="overwrite">Ghi đè cập nhật thông tin mới</option>
-            <option value="skip">Bỏ qua mã KKS đã có</option>
-            <option value="append">Thêm mới tất cả</option>
+          <label class="field-label">Chế độ cột nhập dữ liệu</label>
+          <select id="importColumnMode" class="select-glass">
+            <option value="kks_en_only">Chỉ nhập 2 cột: Mã KKS + Tên tiếng Anh (Description)</option>
+            <option value="full_5_cols">Nhập đầy đủ 5 cột (KKS, Tên Anh, Tên Việt, Vị trí, Khu vực)</option>
           </select>
         </div>
+      </div>
+
+      <div class="field-group">
+        <label class="field-label">Xử lý khi trùng mã KKS</label>
+        <select id="importDuplicateMode" class="select-glass">
+          <option value="overwrite">Ghi đè cập nhật thông tin mới</option>
+          <option value="skip">Bỏ qua mã KKS đã có</option>
+          <option value="append">Thêm mới tất cả</option>
+        </select>
       </div>
 
       <div class="field-group">
@@ -1837,6 +1970,7 @@
             <button type="button" class="btn btn-primary" id="btnOpenImport" style="width: 100%;">Nhập KKS (Excel / Word / PDF / TXT)</button>
             <button type="button" class="btn" id="btnOpenMaintenance" style="width: 100%;">Thông báo bảo trì</button>
           </div>
+          <button type="button" class="btn btn-danger btn-sm" id="btnBulkClearLocArea" style="width: 100%; margin-top: 6px;">Xóa hàng loạt cột Vị trí & Khu vực (các dòng nhập nhầm)</button>
         </div>
       </div>
 
@@ -2078,10 +2212,10 @@
   <script>
     class AppConfig {
       constructor() {
-        this.storageKey = 'qt1_tpp_config_v16';
-        this.securityEpoch = 16;
+        this.storageKey = 'qt1_tpp_config_v17';
+        this.securityEpoch = 17;
         this.defaults = {
-          securityEpoch: 16,
+          securityEpoch: 17,
           apiUrl: 'https://script.google.com/macros/s/AKfycbzBQ7KYjXQb3kR8DOIt9b_bv99XKn8tx6GWHapjyyCevhR0dA76OhIoYBx-cG_QCk2E/exec',
           apiToken: 'QT1_TPP_INTERNAL_2026',
           sheetUrl: 'https://docs.google.com/spreadsheets/d/1MThqHy04aD27G9lk054Ykq5997dnWpkGsuBTpaREmnk/edit?usp=sharing',
@@ -2095,7 +2229,7 @@
 
       load() {
         try {
-          ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11', 'v12', 'v13', 'v14', 'v15'].forEach(v => localStorage.removeItem('qt1_tpp_config_' + v));
+          ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11', 'v12', 'v13', 'v14', 'v15', 'v16'].forEach(v => localStorage.removeItem('qt1_tpp_config_' + v));
 
           const raw = localStorage.getItem(this.storageKey);
           if (!raw) {
@@ -2302,25 +2436,34 @@
 
       async upsertMany(equipmentList, replaceAll = false) {
         await this.open();
-        return new Promise((resolve, reject) => {
-          const tx = this.db.transaction(this.storeName, 'readwrite');
-          const store = tx.objectStore(this.storeName);
-          if (replaceAll) store.clear();
-
-          for (let i = 0; i < equipmentList.length; i++) {
-            const eq = equipmentList[i] instanceof Equipment
-              ? equipmentList[i]
-              : new Equipment(equipmentList[i]);
-            if (!eq.kks) continue;
-            store.put(eq.toIndexRecord());
+        if (replaceAll) {
+          await new Promise((resolve, reject) => {
+            const tx = this.db.transaction(this.storeName, 'readwrite');
+            tx.objectStore(this.storeName).clear();
+            tx.oncomplete = () => resolve();
+            tx.onerror = (e) => reject(e.target.error);
+          });
+        }
+        const chunkSize = 3000;
+        for (let offset = 0; offset < equipmentList.length; offset += chunkSize) {
+          const slice = equipmentList.slice(offset, offset + chunkSize);
+          await new Promise((resolve, reject) => {
+            const tx = this.db.transaction(this.storeName, 'readwrite');
+            const store = tx.objectStore(this.storeName);
+            for (let i = 0; i < slice.length; i++) {
+              const eq = slice[i] instanceof Equipment ? slice[i] : new Equipment(slice[i]);
+              if (!eq.kks) continue;
+              store.put(eq.toIndexRecord());
+            }
+            tx.oncomplete = () => resolve();
+            tx.onerror = (e) => reject(e.target.error);
+          });
+          if (equipmentList.length > chunkSize) {
+            await new Promise(r => setTimeout(r, 0));
           }
-
-          tx.oncomplete = async () => {
-            await this.loadAllIntoRam();
-            resolve(this.ramRecords.length);
-          };
-          tx.onerror = (e) => reject(e.target.error);
-        });
+        }
+        await this.loadAllIntoRam();
+        return this.ramRecords.length;
       }
 
       getLastSync() {
@@ -2492,8 +2635,48 @@
         return /^[0-9]{1,2}(?:[\/\-][0-9]{1,2})?[A-Z]{2,5}[0-9]{1,3}(?:[\/\-][0-9]{1,3})?[A-Z]{1,4}[0-9]{1,5}(?:[\/\-][0-9A-Z]+|[A-Z0-9\-]*)$/.test(code);
       }
 
-      static normalizeRows(rawRows) {
+      static isUnitNoise(val) {
+        const s = String(val || '').trim().toUpperCase();
+        return s === 'COMMON' || /^UNIT\s*#?\s*[0-9]+$/.test(s) || /^U[12]$/.test(s);
+      }
+
+      static detectHeaderColumns(rawRows) {
+        let kksCol = -1;
+        let descCol = -1;
+        let nameViCol = -1;
+        let locCol = -1;
+        let areaCol = -1;
+
+        for (let i = 0; i < Math.min(12, rawRows.length); i++) {
+          const r = rawRows[i];
+          if (!Array.isArray(r)) continue;
+          for (let c = 0; c < r.length; c++) {
+            const h = String(r[c] || '').replace(/\s+/g, ' ').trim().toLowerCase();
+            if (!h) continue;
+            if (kksCol === -1 && (h === 'mã kks' || h === 'ma kks' || h === 'inst list tag' || h === 'full_label' || h === 'tag number' || h === 'kks code' || h === 'kks')) {
+              kksCol = c;
+            } else if (descCol === -1 && (h === 'description' || h.includes('tên thiết bị theo tài liệu') || h.includes('tên tiếng anh') || h === 'english name' || h === 'service')) {
+              descCol = c;
+            } else if (nameViCol === -1 && (h === 'tên tiếng việt' || h === 'ten tieng viet')) {
+              nameViCol = c;
+            } else if (locCol === -1 && (h.includes('vị trí thiết bị') || h.includes('mô tả chi tiết vị trí'))) {
+              locCol = c;
+            } else if (areaCol === -1 && (h === 'khu vực' || h === 'khu vuc')) {
+              areaCol = c;
+            }
+          }
+          if (kksCol !== -1 && descCol !== -1) {
+            return { kksCol, descCol, nameViCol, locCol, areaCol };
+          }
+        }
+        return null;
+      }
+
+      static normalizeRows(rawRows, columnMode = 'kks_en_only') {
         const items = [];
+        const headerMap = this.detectHeaderColumns(rawRows);
+        const onlyTwoCols = columnMode === 'kks_en_only';
+
         for (let i = 0; i < rawRows.length; i++) {
           const r = rawRows[i];
           if (!r || r.length === 0) continue;
@@ -2504,6 +2687,8 @@
           if (
             headCheck.includes('mã kks') ||
             headCheck.includes('ma kks') ||
+            headCheck.includes('inst list tag') ||
+            headCheck.includes('full_label') ||
             headCheck.includes('english name') ||
             headCheck.includes('service / description') ||
             headCheck === 'stt kks'
@@ -2511,39 +2696,61 @@
             continue;
           }
 
-          let kksCol = -1;
+          let kksCol = headerMap ? headerMap.kksCol : -1;
           let detectedKks = '';
-          for (let c = 0; c < cells.length; c++) {
-            const cand = this.cleanKksCandidate(cells[c]);
-            if (this.isFlexibleKks(cand)) {
-              kksCol = c;
-              detectedKks = cand;
-              break;
+
+          if (kksCol >= 0 && kksCol < cells.length) {
+            const cand = this.cleanKksCandidate(cells[kksCol]);
+            if (this.isFlexibleKks(cand)) detectedKks = cand;
+          }
+
+          if (!detectedKks) {
+            kksCol = -1;
+            for (let c = 0; c < cells.length; c++) {
+              const cand = this.cleanKksCandidate(cells[c]);
+              if (this.isFlexibleKks(cand)) {
+                kksCol = c;
+                detectedKks = cand;
+                break;
+              }
             }
           }
 
-          if (kksCol === -1) {
-            let idx = 0;
-            if (/^\d+$/.test(cells[0]) && cells.length >= 3) idx = 1;
-            const fallback = this.cleanKksCandidate(cells[idx]);
-            if (!fallback || fallback.length < 6 || !/[0-9]/.test(fallback) || !/[A-Z]/.test(fallback)) {
-              continue;
-            }
-            kksCol = idx;
-            detectedKks = fallback;
-          }
+          if (!detectedKks || kksCol === -1) continue;
 
-          const remaining = [];
-          for (let c = kksCol + 1; c < cells.length; c++) {
-            if (cells[c]) remaining.push(cells[c]);
+          let nameEn = '';
+          let nameVi = '';
+          let locationDetail = '';
+          let area = '';
+
+          if (headerMap && headerMap.descCol >= 0 && headerMap.descCol < cells.length) {
+            nameEn = cells[headerMap.descCol] || '';
+            if (!onlyTwoCols) {
+              nameVi = (headerMap.nameViCol >= 0 ? cells[headerMap.nameViCol] : '') || '';
+              locationDetail = (headerMap.locCol >= 0 ? cells[headerMap.locCol] : '') || '';
+              area = (headerMap.areaCol >= 0 ? cells[headerMap.areaCol] : '') || '';
+            }
+          } else {
+            const remaining = [];
+            for (let c = kksCol + 1; c < cells.length; c++) {
+              if (!cells[c]) continue;
+              if (remaining.length === 0 && this.isUnitNoise(cells[c])) continue;
+              remaining.push(cells[c]);
+            }
+            nameEn = remaining[0] || '';
+            if (!onlyTwoCols) {
+              nameVi = remaining[1] || '';
+              locationDetail = remaining[2] || '';
+              area = remaining[3] || '';
+            }
           }
 
           items.push(new Equipment({
             kks: detectedKks,
-            nameEn: remaining[0] || '',
-            nameVi: remaining[1] || '',
-            locationDetail: remaining[2] || '',
-            area: remaining[3] || ''
+            nameEn: nameEn,
+            nameVi: onlyTwoCols ? '' : nameVi,
+            locationDetail: onlyTwoCols ? '' : locationDetail,
+            area: onlyTwoCols ? '' : area
           }));
         }
         return items;
@@ -2551,7 +2758,7 @@
     }
 
     class TextPasteParser extends BaseImportParser {
-      static parse(text) {
+      static parse(text, columnMode = 'kks_en_only') {
         const lines = String(text || '').split(/\r?\n/);
         const rows = lines.map(line => {
           const trimmed = line.trim();
@@ -2563,12 +2770,12 @@
           const m = trimmed.match(/^([A-Za-z0-9._-]+)\s+(.+)$/);
           return m ? [m[1], m[2]] : [trimmed];
         });
-        return this.normalizeRows(rows);
+        return this.normalizeRows(rows, columnMode);
       }
     }
 
     class ExcelParser extends BaseImportParser {
-      static async parseFile(file) {
+      static async parseFile(file, columnMode = 'kks_en_only') {
         const buf = await file.arrayBuffer();
         const wb = XLSX.read(buf, { type: 'array' });
         const allItems = [];
@@ -2576,7 +2783,7 @@
           const sheetName = wb.SheetNames[s];
           const sheet = wb.Sheets[sheetName];
           const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
-          const parsed = this.normalizeRows(rows);
+          const parsed = this.normalizeRows(rows, columnMode);
           allItems.push(...parsed);
         }
         return allItems;
@@ -2584,7 +2791,7 @@
     }
 
     class PdfParser extends BaseImportParser {
-      static async parseFile(file) {
+      static async parseFile(file, columnMode = 'kks_en_only') {
         if (typeof pdfjsLib === 'undefined') {
           throw new Error('Trình duyệt chưa nạp thư viện đọc PDF');
         }
@@ -2619,12 +2826,12 @@
             }
           });
         }
-        return this.normalizeRows(rows);
+        return this.normalizeRows(rows, columnMode);
       }
     }
 
     class WordParser extends BaseImportParser {
-      static async parseFile(file) {
+      static async parseFile(file, columnMode = 'kks_en_only') {
         const buf = await file.arrayBuffer();
         const result = await mammoth.convertToHtml({ arrayBuffer: buf });
         const doc = new DOMParser().parseFromString(result.value, 'text/html');
@@ -2644,7 +2851,7 @@
             }
           });
         }
-        return this.normalizeRows(rows);
+        return this.normalizeRows(rows, columnMode);
       }
     }
 
@@ -4147,6 +4354,7 @@
         const titleEl = document.getElementById('notePopupTitle');
         const bodyEl = document.getElementById('notePopupBody');
         if (!box || !bodyEl) return;
+        box.style.zIndex = '140';
         if (titleEl) titleEl.textContent = title;
         if (isHtml) {
           bodyEl.innerHTML = content;
@@ -4329,6 +4537,7 @@
       async handleImportPreview() {
         const fileInput = document.getElementById('importFileInput');
         const pasteText = document.getElementById('importPasteText').value;
+        const columnMode = document.getElementById('importColumnMode')?.value || 'kks_en_only';
         let items = [];
 
         try {
@@ -4336,17 +4545,17 @@
             const file = fileInput.files[0];
             const name = file.name.toLowerCase();
             if (name.endsWith('.xlsx') || name.endsWith('.xls') || name.endsWith('.csv')) {
-              items = await ExcelParser.parseFile(file);
+              items = await ExcelParser.parseFile(file, columnMode);
             } else if (name.endsWith('.docx')) {
-              items = await WordParser.parseFile(file);
+              items = await WordParser.parseFile(file, columnMode);
             } else if (name.endsWith('.pdf')) {
-              items = await PdfParser.parseFile(file);
+              items = await PdfParser.parseFile(file, columnMode);
             } else {
               const txt = await file.text();
-              items = TextPasteParser.parse(txt);
+              items = TextPasteParser.parse(txt, columnMode);
             }
           } else if (pasteText.trim()) {
-            items = TextPasteParser.parse(pasteText);
+            items = TextPasteParser.parse(pasteText, columnMode);
           }
 
           const uniqueMap = new Map();
@@ -4549,13 +4758,58 @@
           this.setRibbonCollapsed(!isCollapsed);
         });
 
-        document.getElementById('searchInput').addEventListener('input', () => {
-          clearTimeout(this.searchDebounce);
-          this.searchDebounce = setTimeout(() => this.runSearch(), 140);
+        document.getElementById('btnOpenSearchPopup')?.addEventListener('click', () => {
+          this.openModal('modalSearchPopup');
+          setTimeout(() => document.getElementById('searchInput')?.focus(), 40);
         });
 
-        document.getElementById('btnSearchNow').addEventListener('click', () => this.runSearch());
+        document.getElementById('btnCloseSearchPopup')?.addEventListener('click', () => {
+          this.closeModal('modalSearchPopup');
+        });
+
+        document.getElementById('modalSearchPopup')?.addEventListener('click', (e) => {
+          if (e.target.id === 'modalSearchPopup') {
+            this.closeModal('modalSearchPopup');
+          }
+        });
+
+        document.getElementById('searchInput').addEventListener('input', () => {
+          clearTimeout(this.searchDebounce);
+          this.searchDebounce = setTimeout(() => this.runSearch(), 160);
+        });
+
+        document.getElementById('btnSearchNow').addEventListener('click', () => {
+          this.runSearch();
+          this.closeModal('modalSearchPopup');
+        });
         document.getElementById('areaFilter').addEventListener('change', () => this.runSearch());
+
+        document.getElementById('btnBulkClearLocArea')?.addEventListener('click', async () => {
+          if (!this.perm.isAdminUnlocked()) {
+            this.toast('Tính năng chỉ dành cho Quản trị viên (Admin)');
+            return;
+          }
+          const ok = window.confirm('Xác nhận xóa hàng loạt nội dung ở 2 cột Vị trí thiết bị và Khu vực cho các dòng mới nhập nhầm (giữ nguyên các dòng mẫu chuẩn có Tên tiếng Việt)?');
+          if (!ok) return;
+          try {
+            this.setStatus('busy', 'Đang xóa hàng loạt Vị trí & Khu vực...');
+            const res = await fetch(this.config.get('apiUrl'), {
+              method: 'POST',
+              headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+              body: JSON.stringify({
+                action: 'bulk_clear_loc_area',
+                token: this.config.get('apiToken')
+              })
+            });
+            const json = await res.json();
+            if (!json.ok) throw new Error(json.error || 'Lỗi xóa hàng loạt');
+            await this.syncData(true);
+            this.toast(`Đã làm sạch Vị trí & Khu vực cho ${(json.data && json.data.cleared) || 0} dòng`);
+          } catch (err) {
+            this.setStatus('err', 'Lỗi xóa hàng loạt');
+            this.toast(err.message);
+          }
+        });
 
         document.getElementById('btnClearSearch').addEventListener('click', () => {
           document.getElementById('searchInput').value = '';
