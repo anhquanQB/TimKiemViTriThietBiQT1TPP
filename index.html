@@ -979,6 +979,231 @@
       justify-content: flex-end;
     }
 
+
+    /* === MODULE BẢN ĐỒ VỊ TRÍ & DẪN ĐƯỜNG ĐA TẦNG (OOP TÁCH BẠCH) === */
+    .loc-cell-wrap {
+      display: inline-flex;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .loc-pin-btn {
+      position: relative;
+      width: 28px;
+      height: 32px;
+      padding: 0;
+      margin-top: 1px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      border-radius: 9px;
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.14) 0%, rgba(255, 255, 255, 0.05) 100%);
+      box-shadow: 0 3px 10px rgba(0, 0, 0, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      color: var(--accent);
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      transition: transform 0.14s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .loc-pin-btn.has-map {
+      border-color: rgba(69, 230, 162, 0.58);
+      background: linear-gradient(180deg, rgba(69, 230, 162, 0.22) 0%, rgba(255, 255, 255, 0.06) 100%);
+      color: #6df2ba;
+    }
+
+    .loc-pin-btn:hover {
+      border-color: var(--accent-border);
+      background: var(--accent-soft);
+    }
+
+    .loc-pin-btn:active {
+      transform: scale(0.94);
+    }
+
+    .loc-pin-btn svg {
+      width: 16px;
+      height: 16px;
+      display: block;
+    }
+
+    .loc-unmapped-x {
+      position: absolute;
+      bottom: -3px;
+      left: 50%;
+      transform: translateX(-50%);
+      font-size: 9px;
+      font-weight: 800;
+      line-height: 1;
+      color: #b0b8c8;
+      background: rgba(18, 24, 38, 0.92);
+      border: 1px solid rgba(176, 184, 200, 0.45);
+      border-radius: 999px;
+      padding: 0 3px;
+      pointer-events: none;
+    }
+
+    .loc-desc-text {
+      flex: 1;
+      min-width: 0;
+      word-break: break-word;
+    }
+
+    .map-fullscreen-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 92;
+      background: linear-gradient(180deg, rgba(8, 14, 28, 0.96) 0%, rgba(15, 20, 42, 0.97) 100%);
+      backdrop-filter: blur(28px) saturate(180%);
+      -webkit-backdrop-filter: blur(28px) saturate(180%);
+      display: none;
+      flex-direction: column;
+      padding-top: calc(env(safe-area-inset-top, 0px) + 8px);
+      padding-bottom: max(env(safe-area-inset-bottom, 12px), 12px);
+      padding-left: 10px;
+      padding-right: 10px;
+      gap: 8px;
+      overflow: hidden;
+    }
+
+    .map-fullscreen-backdrop.open {
+      display: flex;
+    }
+
+    .map-top-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 10px 12px;
+      flex-wrap: wrap;
+    }
+
+    .map-equip-heading {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+      min-width: 0;
+    }
+
+    .map-equip-kks {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--accent);
+      letter-spacing: 0.02em;
+    }
+
+    .map-equip-sub {
+      font-size: 0.77rem;
+      color: var(--text-sub);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 68vw;
+    }
+
+    .map-floor-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 12px;
+      flex-wrap: wrap;
+    }
+
+    .map-floor-bar select,
+    .map-floor-bar input {
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      height: 36px;
+    }
+
+    .map-telemetry-strip {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 7px;
+    }
+
+    @media (max-width: 680px) {
+      .map-telemetry-strip {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .map-stat-tile {
+      padding: 7px 10px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .map-stat-label {
+      font-size: 0.7rem;
+      color: var(--text-sub);
+    }
+
+    .map-stat-val {
+      font-size: 0.86rem;
+      font-weight: 700;
+      color: var(--text-main);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .map-canvas-wrap {
+      position: relative;
+      flex: 1;
+      min-height: 220px;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      background: rgba(6, 12, 24, 0.72);
+    }
+
+    .map-canvas-wrap canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      touch-action: none;
+    }
+
+    .map-mode-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.74rem;
+      font-weight: 700;
+      background: rgba(12, 22, 42, 0.86);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
+      pointer-events: none;
+    }
+
+    .map-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 9px 10px;
+      overflow-x: auto;
+      flex-wrap: nowrap;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .map-toolbar .btn {
+      padding: 7px 11px;
+      font-size: 0.79rem;
+      flex-shrink: 0;
+    }
+
+    .map-toolbar .btn.active-tool {
+      border-color: var(--success);
+      background: rgba(69, 230, 162, 0.22);
+      color: #b7ffdf;
+    }
+
     .toast {
       position: fixed;
       top: calc(env(safe-area-inset-top, 0px) + 12px);
@@ -1486,6 +1711,66 @@
       <div class="note-popup-actions">
         <button type="button" class="btn btn-sm" id="btnCloseNotePopup">Đóng</button>
       </div>
+    </div>
+  </div>
+
+  <!-- MÀN HÌNH DẪN ĐƯỜNG & ĐÀO TẠO BẢN ĐỒ ĐA TẦNG FULL MÀN HÌNH -->
+  <div class="map-fullscreen-backdrop" id="modalFullMap" role="dialog" aria-modal="true" aria-labelledby="mapTitleKks">
+    <div class="glass-panel map-top-bar">
+      <div class="map-equip-heading">
+        <div class="map-equip-kks" id="mapTitleKks">Bản đồ vị trí thiết bị</div>
+        <div class="map-equip-sub" id="mapSubtitleInfo">Đang tải thông tin thiết bị...</div>
+      </div>
+      <div style="display: flex; align-items: center; gap: 6px;">
+        <button type="button" class="info-btn" data-hint="Tầng & Cao độ tách biệt từng lớp để các tầng chồng nhau không nhiễu. Chọn 'Đào tạo' rồi chạm/bước trên lưới để ghi lộ trình, 'Ghim vị trí' đặt điểm thiết bị, 'Dẫn đường' mô phỏng/theo dõi bước đi tới mục tiêu, và 'Lưu / Đồng bộ' để lưu máy + tab Map_Routes trên Google Sheets." title="Hướng dẫn bản đồ đa tầng">i</button>
+        <button type="button" class="btn btn-danger btn-sm" id="btnCloseFullMap">Tắt bản đồ</button>
+      </div>
+    </div>
+
+    <div class="glass-panel map-floor-bar">
+      <label class="field-label" style="margin: 0;">Lớp / Tầng:</label>
+      <select id="mapFloorSelect" class="select-glass" style="width: 145px;">
+        <option value="Tầng 1 (+0.0m)">Tầng 1 (+0.0m)</option>
+        <option value="Tầng 2 (+4.5m)">Tầng 2 (+4.5m)</option>
+        <option value="Tầng 3 (+9.0m)">Tầng 3 (+9.0m)</option>
+        <option value="Tầng 4 (+13.5m)">Tầng 4 (+13.5m)</option>
+      </select>
+      <input type="text" id="mapFloorCustomName" class="input-glass" style="flex: 1; min-width: 140px;" placeholder="Đặt / sửa tên tầng & cao độ (VD: Cao độ +7.5m Gian lò)..." autocomplete="off" />
+      <button type="button" class="btn btn-sm" id="btnApplyFloorName">Đặt tên tầng</button>
+      <button type="button" class="btn btn-sm" id="btnExportMapCsv">Xuất bản đồ CSV</button>
+    </div>
+
+    <div class="map-telemetry-strip">
+      <div class="map-stat-tile">
+        <span class="map-stat-label">Tầng & Cao độ</span>
+        <span class="map-stat-val" id="mapStatFloor">Tầng 1 (+0.0m)</span>
+      </div>
+      <div class="map-stat-tile">
+        <span class="map-stat-label">Khoảng cách tới ghim</span>
+        <span class="map-stat-val" id="mapStatDistance">-- m</span>
+      </div>
+      <div class="map-stat-tile">
+        <span class="map-stat-label">Chênh lệch cao độ</span>
+        <span class="map-stat-val" id="mapStatElev">0.0 m</span>
+      </div>
+      <div class="map-stat-tile">
+        <span class="map-stat-label">Tọa độ (X, Y) / Điểm</span>
+        <span class="map-stat-val" id="mapStatCoord">0.0, 0.0 • 0đ</span>
+      </div>
+    </div>
+
+    <div class="glass-panel map-canvas-wrap">
+      <canvas id="slamMapCanvas"></canvas>
+      <div class="map-mode-badge" id="mapModeBadge">Chế độ: Dẫn đường</div>
+    </div>
+
+    <div class="glass-panel map-toolbar">
+      <button type="button" class="btn btn-primary active-tool" id="btnMapToolNav">Dẫn đường</button>
+      <button type="button" class="btn" id="btnMapToolTrain">Đào tạo</button>
+      <button type="button" class="btn" id="btnMapToolPin">Ghim vị trí</button>
+      <button type="button" class="btn" id="btnMapStepSim">Bước đi (+1m)</button>
+      <button type="button" class="btn" id="btnMapClearFloor">Xóa tầng này</button>
+      <button type="button" class="btn btn-primary" id="btnMapSaveAll">Lưu bản đồ</button>
     </div>
   </div>
 
@@ -2094,6 +2379,503 @@
       }
     }
 
+
+    class MapRouteStore {
+      constructor() {
+        this.storageKey = 'qt1_tpp_slam_map_routes_v1';
+        this.mapData = this.loadAll();
+      }
+
+      loadAll() {
+        try {
+          const raw = localStorage.getItem(this.storageKey);
+          return raw ? JSON.parse(raw) : {};
+        } catch (_) {
+          return {};
+        }
+      }
+
+      saveAll() {
+        try {
+          localStorage.setItem(this.storageKey, JSON.stringify(this.mapData));
+        } catch (_) {}
+      }
+
+      getRouteEntry(kks) {
+        const key = String(kks || '').trim().toUpperCase();
+        return this.mapData[key] || null;
+      }
+
+      hasRoute(kks) {
+        const entry = this.getRouteEntry(kks);
+        if (!entry || !entry.floors) return false;
+        return Object.values(entry.floors).some(f =>
+          (Array.isArray(f.points) && f.points.length > 0) || Boolean(f.pin)
+        );
+      }
+
+      saveRouteEntry(kks, entry) {
+        const key = String(kks || '').trim().toUpperCase();
+        if (!key) return;
+        this.mapData[key] = {
+          ...entry,
+          kks: key,
+          updatedAt: new Date().toLocaleString('sv-SE', { timeZone: 'Asia/Ho_Chi_Minh' })
+        };
+        this.saveAll();
+      }
+
+      mergeRemoteRoutes(items = []) {
+        if (!Array.isArray(items) || items.length === 0) return;
+        items.forEach(row => {
+          const kks = String(row.kks || '').trim().toUpperCase();
+          if (!kks) return;
+          const floorName = String(row.floorName || 'Tầng 1 (+0.0m)').trim();
+          let parsedPts = [];
+          try {
+            const p = JSON.parse(row.routeJson || '[]');
+            if (Array.isArray(p)) parsedPts = p;
+          } catch (_) {}
+          let pin = null;
+          if (row.pinCoord) {
+            const parts = String(row.pinCoord).split(',').map(v => parseFloat(v.trim()));
+            if (parts.length >= 2 && !isNaN(parts[0]) && !isNaN(parts[1])) {
+              pin = { x: parts[0], y: parts[1], z: isNaN(parts[2]) ? 0 : parts[2] };
+            }
+          }
+          const current = this.mapData[kks] || { kks, activeFloor: floorName, floors: {} };
+          current.floors[floorName] = {
+            name: floorName,
+            elevationM: pin ? pin.z : 0,
+            points: parsedPts,
+            pin: pin
+          };
+          current.activeFloor = floorName;
+          current.updatedAt = row.updatedAt || current.updatedAt;
+          this.mapData[kks] = current;
+        });
+        this.saveAll();
+      }
+    }
+
+    class MultiFloorMapNavigator {
+      constructor(appCtrl) {
+        this.app = appCtrl;
+        this.routeStore = new MapRouteStore();
+        this.backdrop = document.getElementById('modalFullMap');
+        this.canvas = document.getElementById('slamMapCanvas');
+        this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
+
+        this.activeEquipment = null;
+        this.currentFloorKey = 'Tầng 1 (+0.0m)';
+        this.toolMode = 'navigate'; // 'navigate' | 'train' | 'pin'
+        this.userPos = { x: 0, y: 0, z: 0 };
+        this.headingRad = 0;
+        this.workingEntry = null;
+      }
+
+      parseElevation(floorLabel) {
+        const m = String(floorLabel || '').match(/([+-]?\d+(?:\.\d+)?)\s*m/i);
+        return m ? parseFloat(m[1]) : 0;
+      }
+
+      openForEquipment(equipment) {
+        if (!equipment || !equipment.kks) return;
+        this.activeEquipment = equipment;
+        const saved = this.routeStore.getRouteEntry(equipment.kks);
+        if (saved && saved.floors && Object.keys(saved.floors).length > 0) {
+          this.workingEntry = JSON.parse(JSON.stringify(saved));
+          this.currentFloorKey = saved.activeFloor || Object.keys(saved.floors)[0];
+        } else {
+          const defaultFloor = 'Tầng 1 (+0.0m)';
+          this.workingEntry = {
+            kks: equipment.kks,
+            activeFloor: defaultFloor,
+            floors: {
+              [defaultFloor]: {
+                name: defaultFloor,
+                elevationM: 0,
+                points: [],
+                pin: null
+              }
+            }
+          };
+          this.currentFloorKey = defaultFloor;
+        }
+
+        const floorSelect = document.getElementById('mapFloorSelect');
+        if (floorSelect) {
+          if (!Array.from(floorSelect.options).some(o => o.value === this.currentFloorKey)) {
+            const opt = document.createElement('option');
+            opt.value = this.currentFloorKey;
+            opt.textContent = this.currentFloorKey;
+            floorSelect.appendChild(opt);
+          }
+          floorSelect.value = this.currentFloorKey;
+        }
+
+        const customInput = document.getElementById('mapFloorCustomName');
+        if (customInput) customInput.value = this.currentFloorKey;
+
+        const floorObj = this.getCurrentFloor();
+        if (floorObj.points.length > 0) {
+          const lastPt = floorObj.points[floorObj.points.length - 1];
+          this.userPos = { x: lastPt.x, y: lastPt.y, z: floorObj.elevationM || 0 };
+        } else {
+          this.userPos = { x: 0, y: 0, z: floorObj.elevationM || 0 };
+        }
+
+        document.getElementById('mapTitleKks').textContent = `${equipment.kks} • Bản đồ vị trí`;
+        document.getElementById('mapSubtitleInfo').textContent =
+          `${equipment.nameEn || equipment.nameVi || 'Thiết bị'} — ${equipment.locationDetail || 'Chưa có mô tả chữ'}`;
+
+        this.setToolMode('navigate');
+        this.backdrop.classList.add('open');
+        setTimeout(() => {
+          this.resizeCanvas();
+          this.updateTelemetryAndDraw();
+        }, 40);
+      }
+
+      close() {
+        if (this.backdrop) this.backdrop.classList.remove('open');
+        this.activeEquipment = null;
+      }
+
+      getCurrentFloor() {
+        if (!this.workingEntry.floors[this.currentFloorKey]) {
+          this.workingEntry.floors[this.currentFloorKey] = {
+            name: this.currentFloorKey,
+            elevationM: this.parseElevation(this.currentFloorKey),
+            points: [],
+            pin: null
+          };
+        }
+        return this.workingEntry.floors[this.currentFloorKey];
+      }
+
+      switchFloor(newFloorName) {
+        const clean = String(newFloorName || '').trim() || 'Tầng 1 (+0.0m)';
+        this.currentFloorKey = clean;
+        this.workingEntry.activeFloor = clean;
+        const floorObj = this.getCurrentFloor();
+        this.userPos = { x: 0, y: 0, z: floorObj.elevationM || 0 };
+        const customInput = document.getElementById('mapFloorCustomName');
+        if (customInput) customInput.value = clean;
+        this.updateTelemetryAndDraw();
+      }
+
+      renameCurrentFloor() {
+        const input = document.getElementById('mapFloorCustomName');
+        const newName = String(input ? input.value : '').trim();
+        if (!newName) {
+          this.app.toast('Vui lòng nhập tên tầng / cao độ');
+          return;
+        }
+        const oldKey = this.currentFloorKey;
+        const oldData = this.getCurrentFloor();
+        if (oldKey !== newName) {
+          delete this.workingEntry.floors[oldKey];
+          this.workingEntry.floors[newName] = {
+            ...oldData,
+            name: newName,
+            elevationM: this.parseElevation(newName)
+          };
+          this.currentFloorKey = newName;
+          this.workingEntry.activeFloor = newName;
+          const sel = document.getElementById('mapFloorSelect');
+          if (sel) {
+            if (!Array.from(sel.options).some(o => o.value === newName)) {
+              const opt = document.createElement('option');
+              opt.value = newName;
+              opt.textContent = newName;
+              sel.appendChild(opt);
+            }
+            sel.value = newName;
+          }
+        }
+        this.updateTelemetryAndDraw();
+        this.app.toast(`Đã gán lớp: ${newName}`);
+      }
+
+      setToolMode(mode) {
+        this.toolMode = mode;
+        const badge = document.getElementById('mapModeBadge');
+        const btnNav = document.getElementById('btnMapToolNav');
+        const btnTrain = document.getElementById('btnMapToolTrain');
+        const btnPin = document.getElementById('btnMapToolPin');
+        [btnNav, btnTrain, btnPin].forEach(b => b && b.classList.remove('active-tool'));
+
+        if (mode === 'train') {
+          btnTrain?.classList.add('active-tool');
+          if (badge) badge.textContent = 'Chế độ: Đào tạo lộ trình (Chạm lưới để ghi điểm)';
+        } else if (mode === 'pin') {
+          btnPin?.classList.add('active-tool');
+          if (badge) badge.textContent = 'Chế độ: Ghim vị trí thiết bị (Chạm lưới để ghim)';
+        } else {
+          btnNav?.classList.add('active-tool');
+          if (badge) badge.textContent = 'Chế độ: Dẫn đường & Theo dõi vị trí';
+        }
+        this.updateTelemetryAndDraw();
+      }
+
+      screenToWorld(clientX, clientY) {
+        const rect = this.canvas.getBoundingClientRect();
+        const scale = 28; // 28 px = 1.0 m trên lưới bản đồ
+        const cx = rect.width * 0.5;
+        const cy = rect.height * 0.54;
+        const wx = Number(((clientX - rect.left - cx) / scale).toFixed(2));
+        const wy = Number(((cy - (clientY - rect.top)) / scale).toFixed(2));
+        return { x: wx, y: wy };
+      }
+
+      handleCanvasTap(clientX, clientY) {
+        if (!this.workingEntry) return;
+        const worldPt = this.screenToWorld(clientX, clientY);
+        const floorObj = this.getCurrentFloor();
+        const elev = floorObj.elevationM || 0;
+
+        if (this.toolMode === 'train') {
+          const prev = floorObj.points[floorObj.points.length - 1];
+          if (prev) {
+            this.headingRad = Math.atan2(worldPt.y - prev.y, worldPt.x - prev.x);
+          }
+          floorObj.points.push({ x: worldPt.x, y: worldPt.y, z: elev });
+          this.userPos = { x: worldPt.x, y: worldPt.y, z: elev };
+          this.updateTelemetryAndDraw();
+        } else if (this.toolMode === 'pin') {
+          floorObj.pin = { x: worldPt.x, y: worldPt.y, z: elev };
+          this.updateTelemetryAndDraw();
+          this.app.toast(`Đã ghim vị trí thiết bị tại (${worldPt.x}m, ${worldPt.y}m)`);
+        } else {
+          const dx = worldPt.x - this.userPos.x;
+          const dy = worldPt.y - this.userPos.y;
+          if (Math.hypot(dx, dy) > 0.05) {
+            this.headingRad = Math.atan2(dy, dx);
+          }
+          this.userPos = { x: worldPt.x, y: worldPt.y, z: elev };
+          this.updateTelemetryAndDraw();
+        }
+      }
+
+      stepWalkForward(stepMeters = 1.0) {
+        if (!this.workingEntry) return;
+        const floorObj = this.getCurrentFloor();
+        const elev = floorObj.elevationM || 0;
+        let nx = this.userPos.x + Math.cos(this.headingRad) * stepMeters;
+        let ny = this.userPos.y + Math.sin(this.headingRad) * stepMeters;
+
+        if (floorObj.pin && this.toolMode === 'navigate') {
+          const dx = floorObj.pin.x - this.userPos.x;
+          const dy = floorObj.pin.y - this.userPos.y;
+          const dist = Math.hypot(dx, dy);
+          if (dist > 0.1) {
+            this.headingRad = Math.atan2(dy, dx);
+            const step = Math.min(stepMeters, dist);
+            nx = Number((this.userPos.x + Math.cos(this.headingRad) * step).toFixed(2));
+            ny = Number((this.userPos.y + Math.sin(this.headingRad) * step).toFixed(2));
+          }
+        } else {
+          nx = Number(nx.toFixed(2));
+          ny = Number(ny.toFixed(2));
+        }
+
+        this.userPos = { x: nx, y: ny, z: elev };
+        if (this.toolMode === 'train') {
+          floorObj.points.push({ x: nx, y: ny, z: elev });
+        }
+        this.updateTelemetryAndDraw();
+      }
+
+      clearCurrentFloor() {
+        if (!this.workingEntry) return;
+        this.workingEntry.floors[this.currentFloorKey] = {
+          name: this.currentFloorKey,
+          elevationM: this.parseElevation(this.currentFloorKey),
+          points: [],
+          pin: null
+        };
+        this.userPos = { x: 0, y: 0, z: this.parseElevation(this.currentFloorKey) };
+        this.updateTelemetryAndDraw();
+        this.app.toast(`Đã xóa dữ liệu trên ${this.currentFloorKey}`);
+      }
+
+      async saveCurrentMap() {
+        if (!this.activeEquipment || !this.workingEntry) return;
+        this.routeStore.saveRouteEntry(this.activeEquipment.kks, this.workingEntry);
+        this.app.renderTable();
+        this.app.toast(`Đã lưu bản đồ cho ${this.activeEquipment.kks}`);
+
+        const floorObj = this.getCurrentFloor();
+        const pinStr = floorObj.pin
+          ? `${floorObj.pin.x}, ${floorObj.pin.y}, ${floorObj.pin.z || 0}`
+          : '';
+        try {
+          await this.app.api.upsertRecords ? null : null;
+          const baseUrl = this.app.config.get('apiUrl');
+          const token = this.app.config.get('apiToken');
+          await fetch(baseUrl, {
+            method: 'POST',
+            headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+            body: JSON.stringify({
+              action: 'map_save',
+              token: token,
+              route: {
+                kks: this.activeEquipment.kks,
+                floorName: this.currentFloorKey,
+                pinCoord: pinStr,
+                routeJson: JSON.stringify(floorObj.points || [])
+              }
+            })
+          });
+        } catch (_) {
+          // Giữ bản đồ lưu cục bộ an toàn khi mất/yếu mạng
+        }
+      }
+
+      exportMapCsv() {
+        if (!this.activeEquipment || !this.workingEntry) return;
+        const lines = ['Ma KKS,Ten tang/Cao do,Loai diem,X (m),Y (m),Z (m)'];
+        Object.values(this.workingEntry.floors).forEach(fl => {
+          (fl.points || []).forEach((pt, idx) => {
+            lines.push(`"${this.activeEquipment.kks}","${fl.name}","Lo trinh #${idx + 1}",${pt.x},${pt.y},${pt.z || 0}`);
+          });
+          if (fl.pin) {
+            lines.push(`"${this.activeEquipment.kks}","${fl.name}","Ghim thiet bi",${fl.pin.x},${fl.pin.y},${fl.pin.z || 0}`);
+          }
+        });
+        const blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+        const a = document.createElement('a');
+        a.href = URL.createObjectURL(blob);
+        a.download = `BanDo_${this.activeEquipment.kks}.csv`;
+        a.click();
+        URL.revokeObjectURL(a.href);
+      }
+
+      resizeCanvas() {
+        if (!this.canvas || !this.ctx) return;
+        const rect = this.canvas.parentElement.getBoundingClientRect();
+        const dpr = Math.min(window.devicePixelRatio || 1, 2);
+        this.canvas.width = Math.max(200, Math.floor(rect.width * dpr));
+        this.canvas.height = Math.max(180, Math.floor(rect.height * dpr));
+        this.ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      }
+
+      updateTelemetryAndDraw() {
+        if (!this.workingEntry) return;
+        const floorObj = this.getCurrentFloor();
+        const elev = floorObj.elevationM || 0;
+        document.getElementById('mapStatFloor').textContent = this.currentFloorKey;
+        document.getElementById('mapStatElev').textContent = `${elev >= 0 ? '+' : ''}${elev.toFixed(1)} m`;
+        document.getElementById('mapStatCoord').textContent =
+          `${this.userPos.x.toFixed(1)}, ${this.userPos.y.toFixed(1)} • ${(floorObj.points || []).length}đ`;
+
+        if (floorObj.pin) {
+          const dist = Math.hypot(floorObj.pin.x - this.userPos.x, floorObj.pin.y - this.userPos.y);
+          document.getElementById('mapStatDistance').textContent = `${dist.toFixed(1)} m`;
+        } else {
+          document.getElementById('mapStatDistance').textContent = 'Chưa ghim';
+        }
+
+        if (!this.canvas || !this.ctx) return;
+        const w = this.canvas.clientWidth || 320;
+        const h = this.canvas.clientHeight || 260;
+        const ctx = this.ctx;
+        const scale = 28;
+        const cx = w * 0.5;
+        const cy = h * 0.54;
+
+        ctx.clearRect(0, 0, w, h);
+
+        // Vẽ lưới SLAM / tọa độ mặt bằng theo tầng
+        ctx.strokeStyle = 'rgba(130, 175, 255, 0.11)';
+        ctx.lineWidth = 1;
+        for (let gx = -12; gx <= 12; gx++) {
+          const px = cx + gx * scale;
+          ctx.beginPath();
+          ctx.moveTo(px, 0);
+          ctx.lineTo(px, h);
+          ctx.stroke();
+        }
+        for (let gy = -10; gy <= 10; gy++) {
+          const py = cy - gy * scale;
+          ctx.beginPath();
+          ctx.moveTo(0, py);
+          ctx.lineTo(w, py);
+          ctx.stroke();
+        }
+
+        // Vẽ đường đi đã đào tạo (waypoints)
+        const pts = floorObj.points || [];
+        if (pts.length > 0) {
+          ctx.strokeStyle = '#7ab4ff';
+          ctx.lineWidth = 3;
+          ctx.setLineDash([6, 4]);
+          ctx.beginPath();
+          pts.forEach((p, idx) => {
+            const sx = cx + p.x * scale;
+            const sy = cy - p.y * scale;
+            if (idx === 0) ctx.moveTo(sx, sy);
+            else ctx.lineTo(sx, sy);
+          });
+          ctx.stroke();
+          ctx.setLineDash([]);
+
+          pts.forEach((p) => {
+            const sx = cx + p.x * scale;
+            const sy = cy - p.y * scale;
+            ctx.fillStyle = '#7ab4ff';
+            ctx.beginPath();
+            ctx.arc(sx, sy, 3.5, 0, Math.PI * 2);
+            ctx.fill();
+          });
+        }
+
+        // Vẽ đường dẫn trực tiếp từ vị trí người đi tới ghim thiết bị
+        if (floorObj.pin) {
+          const pinSx = cx + floorObj.pin.x * scale;
+          const pinSy = cy - floorObj.pin.y * scale;
+          const usrSx = cx + this.userPos.x * scale;
+          const usrSy = cy - this.userPos.y * scale;
+
+          ctx.strokeStyle = 'rgba(69, 230, 162, 0.72)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(usrSx, usrSy);
+          ctx.lineTo(pinSx, pinSy);
+          ctx.stroke();
+
+          // Điểm ghim thiết bị
+          ctx.fillStyle = '#ff5a72';
+          ctx.beginPath();
+          ctx.arc(pinSx, pinSy, 8, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.strokeStyle = '#ffffff';
+          ctx.lineWidth = 2;
+          ctx.stroke();
+        }
+
+        // Biểu tượng người đi / robot định vị hiện tại
+        const ux = cx + this.userPos.x * scale;
+        const uy = cy - this.userPos.y * scale;
+        ctx.save();
+        ctx.translate(ux, uy);
+        ctx.rotate(-this.headingRad);
+        ctx.fillStyle = '#45e6a2';
+        ctx.beginPath();
+        ctx.moveTo(11, 0);
+        ctx.lineTo(-8, -7);
+        ctx.lineTo(-4, 0);
+        ctx.lineTo(-8, 7);
+        ctx.closePath();
+        ctx.fill();
+        ctx.strokeStyle = '#071422';
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.restore();
+      }
+    }
+
     class AppController {
       constructor() {
         this.config = new AppConfig();
@@ -2109,6 +2891,7 @@
         this.searchDebounce = null;
         this.deferredPrompt = null;
         this.autoMixTimer = null;
+        this.mapNavigator = null;
         this.mixScheduler = new TransitionMixScheduler(
           this.theme.themes.map(t => t.id),
           [
@@ -2130,7 +2913,9 @@
         this.ptrController = new PullToRefreshController(() => this.syncData(false));
         this.ptrController.attach();
 
+        this.mapNavigator = new MultiFloorMapNavigator(this);
         this.bindEvents();
+        this.bindMapEvents();
         this.renderThemeGrid();
         this.syncAutoMixTimer();
         this.applyRolePermissions();
@@ -2363,7 +3148,7 @@
             <td><span class="kks-badge" data-copy="${this.escapeHtml(item.kks)}" title="Bấm để copy mã KKS">${this.escapeHtml(item.kks)}</span></td>
             <td>${this.escapeHtml(item.nameEn)}</td>
             <td>${this.escapeHtml(item.nameVi)}</td>
-            <td>${this.escapeHtml(item.locationDetail)}</td>
+            <td>${this.renderLocationCell(item)}</td>
             <td>${item.area ? `<span class="area-tag">${this.escapeHtml(item.area)}</span>` : ''}</td>
             ${canWrite ? `<td><button type="button" class="btn btn-sm" data-edit-kks="${this.escapeHtml(item.kks)}">Sửa</button></td>` : ''}
           </tr>
@@ -2374,6 +3159,66 @@
           `Đang hiển thị ${slice.length.toLocaleString()} / ${this.currentMatches.length.toLocaleString()} kết quả`;
         document.getElementById('btnLoadMore').style.display =
           this.visibleCount < this.currentMatches.length ? 'inline-flex' : 'none';
+      }
+
+      renderLocationCell(item) {
+        const hasMap = this.mapNavigator && this.mapNavigator.routeStore.hasRoute(item.kks);
+        const pinSvg = `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-6.2-7-11.5a7 7 0 1 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>`;
+        const badgeX = hasMap ? '' : '<span class="loc-unmapped-x">✕</span>';
+        const statusTitle = hasMap ? 'Xem bản đồ & dẫn đường thiết bị' : 'Chưa có bản đồ — chạm để đào tạo / xem bản đồ';
+        return `
+          <div class="loc-cell-wrap">
+            <button type="button" class="loc-pin-btn ${hasMap ? 'has-map' : ''}" data-open-map-kks="${this.escapeHtml(item.kks)}" title="${statusTitle}">
+              ${pinSvg}
+              ${badgeX}
+            </button>
+            <span class="loc-desc-text">${this.escapeHtml(item.locationDetail)}</span>
+          </div>`;
+      }
+
+      bindMapEvents() {
+        document.getElementById('equipmentTbody')?.addEventListener('click', (e) => {
+          const pinBtn = e.target.closest('[data-open-map-kks]');
+          if (pinBtn) {
+            e.stopPropagation();
+            const kks = pinBtn.dataset.openMapKks;
+            const eq = this.store.ramRecords.find(r => r.kks === kks) || { kks };
+            this.mapNavigator?.openForEquipment(eq);
+          }
+        });
+
+        document.getElementById('btnCloseFullMap')?.addEventListener('click', () => {
+          this.mapNavigator?.close();
+        });
+
+        document.getElementById('mapFloorSelect')?.addEventListener('change', (e) => {
+          this.mapNavigator?.switchFloor(e.target.value);
+        });
+
+        document.getElementById('btnApplyFloorName')?.addEventListener('click', () => {
+          this.mapNavigator?.renameCurrentFloor();
+        });
+
+        document.getElementById('btnMapToolNav')?.addEventListener('click', () => this.mapNavigator?.setToolMode('navigate'));
+        document.getElementById('btnMapToolTrain')?.addEventListener('click', () => this.mapNavigator?.setToolMode('train'));
+        document.getElementById('btnMapToolPin')?.addEventListener('click', () => this.mapNavigator?.setToolMode('pin'));
+        document.getElementById('btnMapStepSim')?.addEventListener('click', () => this.mapNavigator?.stepWalkForward(1.0));
+        document.getElementById('btnMapClearFloor')?.addEventListener('click', () => this.mapNavigator?.clearCurrentFloor());
+        document.getElementById('btnMapSaveAll')?.addEventListener('click', () => this.mapNavigator?.saveCurrentMap());
+        document.getElementById('btnExportMapCsv')?.addEventListener('click', () => this.mapNavigator?.exportMapCsv());
+
+        const canvas = document.getElementById('slamMapCanvas');
+        if (canvas) {
+          canvas.addEventListener('click', (e) => {
+            this.mapNavigator?.handleCanvasTap(e.clientX, e.clientY);
+          });
+          window.addEventListener('resize', () => {
+            if (document.getElementById('modalFullMap')?.classList.contains('open')) {
+              this.mapNavigator?.resizeCanvas();
+              this.mapNavigator?.updateTelemetryAndDraw();
+            }
+          }, { passive: true });
+        }
       }
 
       escapeHtml(str) {
