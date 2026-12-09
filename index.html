@@ -1332,6 +1332,48 @@
       pointer-events: none;
     }
 
+    .map-camera-fab-stack {
+      position: absolute;
+      right: 10px;
+      bottom: 12px;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-map-icon-only {
+      width: 42px;
+      height: 42px;
+      padding: 0;
+      border-radius: 50%;
+      background: rgba(14, 24, 46, 0.88);
+      border: 1px solid var(--accent-border);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+      color: var(--accent);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.14s ease, background 0.16s ease, border-color 0.16s ease, color 0.16s ease;
+    }
+
+    .btn-map-icon-only:active {
+      transform: scale(0.92);
+    }
+
+    .btn-map-icon-only.active-cam {
+      background: rgba(69, 230, 162, 0.24);
+      border-color: var(--success);
+      color: #b7ffdf;
+    }
+
+    .btn-map-icon-only svg {
+      width: 19px;
+      height: 19px;
+      display: block;
+    }
+
     .map-toolbar {
       display: flex;
       align-items: center;
@@ -2095,7 +2137,10 @@
         <div class="map-equip-sub" id="mapSubtitleInfo">Đang tải thông tin thiết bị...</div>
       </div>
       <div style="display: flex; align-items: center; gap: 6px;">
-        <button type="button" class="info-btn" data-hint="Tầng & Cao độ tách biệt từng lớp để các tầng chồng nhau không nhiễu. Chọn 'Đào tạo' rồi chạm/bước trên lưới để ghi lộ trình, 'Ghim vị trí' đặt điểm thiết bị, 'Dẫn đường' mô phỏng/theo dõi bước đi tới mục tiêu, và 'Lưu / Đồng bộ' để lưu máy + tab Map_Routes trên Google Sheets." title="Hướng dẫn bản đồ đa tầng">i</button>
+        <button type="button" class="info-btn" data-hint="HƯỚNG DẪN ICON & CHẾ ĐỘ BẢN ĐỒ:
+• Icon La bàn (xoay thuận chiều / kéo mũi tên về): Bật chế độ bản đồ xoay theo hướng người/thiết bị, zoom gần hơn để mũi tên hướng thẳng lên trên; nếu mũi tên đi lệch/ra khỏi khung hình, bấm icon la bàn để kéo mũi tên về giữa và chạy chế độ xoay thuận chiều.
+• Icon Hướng Bắc (N / la bàn cố định): Chuyển sang chế độ cố định hướng Bắc ở trên, bản đồ đứng yên để mũi tên di chuyển & xoay tự do.
+• Các nút bản đồ khác: Đào tạo (ghi lộ trình), Ghim ngã rẽ (chốt mốc giảm trôi hướng), Ghim thiết bị (đặt điểm đích), Cảm biến ĐT (la bàn + đếm bước), Bước đi (+1m), Hoàn tác điểm, Xóa tầng này, Lưu bản đồ." title="Hướng dẫn icon & chế độ bản đồ">i</button>
         <button type="button" class="btn btn-danger btn-sm" id="btnCloseFullMap">Tắt bản đồ</button>
       </div>
     </div>
@@ -2135,6 +2180,21 @@
     <div class="glass-panel map-canvas-wrap">
       <canvas id="slamMapCanvas"></canvas>
       <div class="map-mode-badge" id="mapModeBadge">Chế độ: Dẫn đường</div>
+      <div class="map-camera-fab-stack" aria-label="Điều khiển chế độ định hướng bản đồ">
+        <button type="button" class="btn-map-icon-only active-cam" id="btnMapCamCompassFollow" aria-label="Xoay bản đồ theo hướng & kéo mũi tên về" title="">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="9"/>
+            <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
+          </svg>
+        </button>
+        <button type="button" class="btn-map-icon-only" id="btnMapCamNorthUp" aria-label="Cố định hướng Bắc" title="">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="12" y1="3" x2="12" y2="21"/>
+            <polyline points="7 8 12 3 17 8"/>
+            <circle cx="12" cy="15" r="2.5"/>
+          </svg>
+        </button>
+      </div>
     </div>
 
     <div class="glass-panel map-toolbar">
@@ -2212,10 +2272,10 @@
   <script>
     class AppConfig {
       constructor() {
-        this.storageKey = 'qt1_tpp_config_v18';
-        this.securityEpoch = 18;
+        this.storageKey = 'qt1_tpp_config_v19';
+        this.securityEpoch = 19;
         this.defaults = {
-          securityEpoch: 18,
+          securityEpoch: 19,
           apiUrl: 'https://script.google.com/macros/s/AKfycbzBQ7KYjXQb3kR8DOIt9b_bv99XKn8tx6GWHapjyyCevhR0dA76OhIoYBx-cG_QCk2E/exec',
           apiToken: 'QT1_TPP_INTERNAL_2026',
           sheetUrl: 'https://docs.google.com/spreadsheets/d/1MThqHy04aD27G9lk054Ykq5997dnWpkGsuBTpaREmnk/edit?usp=sharing',
@@ -2229,7 +2289,7 @@
 
       load() {
         try {
-          ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11', 'v12', 'v13', 'v14', 'v15', 'v16', 'v17'].forEach(v => localStorage.removeItem('qt1_tpp_config_' + v));
+          ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11', 'v12', 'v13', 'v14', 'v15', 'v16', 'v17', 'v18'].forEach(v => localStorage.removeItem('qt1_tpp_config_' + v));
 
           const raw = localStorage.getItem(this.storageKey);
           if (!raw) {
@@ -3204,11 +3264,12 @@
         this.activeEquipment = null;
         this.currentFloorKey = 'Tầng 1 (+0.0m)';
         this.toolMode = 'navigate';
+        this.cameraMode = 'compass_follow'; // 'compass_follow' (chế độ 1: bản đồ xoay theo hướng, mũi tên thẳng lên, zoom gần) | 'north_up' (chế độ 3: cố định hướng Bắc, mũi tên di chuyển tự do)
         this.userPos = { x: 0, y: 0, z: 0 };
         this.headingRad = 0;
         this.workingEntry = null;
         this.panOffset = { x: 0, y: 0 };
-        this.zoomScale = 28;
+        this.zoomScale = 44;
 
         this.sensorEngine = new PedestrianSensorEngine(
           (stepLen) => this.stepWalkForward(stepLen, true),
@@ -3361,6 +3422,30 @@
         this.app.toast(`Đã gán lớp: ${newName}`);
       }
 
+      setCameraMode(mode) {
+        this.cameraMode = mode === 'north_up' ? 'north_up' : 'compass_follow';
+        const btnCompass = document.getElementById('btnMapCamCompassFollow');
+        const btnNorth = document.getElementById('btnMapCamNorthUp');
+        if (this.cameraMode === 'compass_follow') {
+          this.panOffset = { x: 0, y: 0 };
+          this.zoomScale = 44;
+          btnCompass?.classList.add('active-cam');
+          btnNorth?.classList.remove('active-cam');
+          this.app.toast('Xoay thuận chiều • Zoom gần');
+        } else {
+          this.panOffset = { x: 0, y: 0 };
+          this.zoomScale = 28;
+          btnNorth?.classList.add('active-cam');
+          btnCompass?.classList.remove('active-cam');
+          this.app.toast('Cố định hướng Bắc');
+        }
+        this.updateTelemetryAndDraw();
+      }
+
+      recenterAndFollowCompass() {
+        this.setCameraMode('compass_follow');
+      }
+
       setToolMode(mode) {
         this.toolMode = mode;
         const badge = document.getElementById('mapModeBadge');
@@ -3438,13 +3523,66 @@
         this.updateTelemetryAndDraw();
       }
 
+      getMapViewRotation() {
+        if (this.cameraMode === 'compass_follow') {
+          return (Math.PI / 2) - this.headingRad;
+        }
+        return 0;
+      }
+
+      worldToScreen(wx, wy, w, h) {
+        const scale = this.zoomScale;
+        const rot = this.getMapViewRotation();
+        if (this.cameraMode === 'compass_follow') {
+          const anchorX = w * 0.5 + this.panOffset.x;
+          const anchorY = h * 0.62 + this.panOffset.y;
+          const dx = (wx - this.userPos.x) * scale;
+          const dy = -(wy - this.userPos.y) * scale;
+          const cosR = Math.cos(rot);
+          const sinR = Math.sin(rot);
+          return {
+            x: anchorX + dx * cosR - dy * sinR,
+            y: anchorY + dx * sinR + dy * cosR
+          };
+        }
+        const cx = w * 0.5 + this.panOffset.x;
+        const cy = h * 0.54 + this.panOffset.y;
+        return {
+          x: cx + wx * scale,
+          y: cy - wy * scale
+        };
+      }
+
       screenToWorld(clientX, clientY) {
         const rect = this.canvas.getBoundingClientRect();
-        const cx = rect.width * 0.5 + this.panOffset.x;
-        const cy = rect.height * 0.54 + this.panOffset.y;
-        const wx = Number(((clientX - rect.left - cx) / this.zoomScale).toFixed(2));
-        const wy = Number(((cy - (clientY - rect.top)) / this.zoomScale).toFixed(2));
-        return { x: wx, y: wy };
+        const px = clientX - rect.left;
+        const py = clientY - rect.top;
+        const w = rect.width || 320;
+        const h = rect.height || 260;
+        const scale = this.zoomScale;
+
+        if (this.cameraMode === 'compass_follow') {
+          const anchorX = w * 0.5 + this.panOffset.x;
+          const anchorY = h * 0.62 + this.panOffset.y;
+          const rot = this.getMapViewRotation();
+          const rx = px - anchorX;
+          const ry = py - anchorY;
+          const cosR = Math.cos(-rot);
+          const sinR = Math.sin(-rot);
+          const dx = rx * cosR - ry * sinR;
+          const dy = rx * sinR + ry * cosR;
+          return {
+            x: Number((this.userPos.x + dx / scale).toFixed(2)),
+            y: Number((this.userPos.y - dy / scale).toFixed(2))
+          };
+        }
+
+        const cx = w * 0.5 + this.panOffset.x;
+        const cy = h * 0.54 + this.panOffset.y;
+        return {
+          x: Number(((px - cx) / scale).toFixed(2)),
+          y: Number(((cy - py) / scale).toFixed(2))
+        };
       }
 
       handleCanvasTap(clientX, clientY) {
@@ -3693,37 +3831,37 @@
         const w = this.canvas.clientWidth || 320;
         const h = this.canvas.clientHeight || 260;
         const ctx = this.ctx;
-        const scale = this.zoomScale;
-        const cx = w * 0.5 + this.panOffset.x;
-        const cy = h * 0.54 + this.panOffset.y;
+        const origin = this.worldToScreen(0, 0, w, h);
 
         ctx.clearRect(0, 0, w, h);
 
-        // 1. Lưới Occupancy Grid từng tầng
+        // 1. Lưới Occupancy Grid từng tầng (xoay theo bản đồ khi ở chế độ xoay thuận chiều)
         ctx.strokeStyle = 'rgba(130, 175, 255, 0.10)';
         ctx.lineWidth = 1;
-        for (let gx = -20; gx <= 20; gx++) {
-          const px = cx + gx * scale;
+        for (let gx = -25; gx <= 25; gx++) {
+          const pA = this.worldToScreen(gx, -25, w, h);
+          const pB = this.worldToScreen(gx, 25, w, h);
           ctx.beginPath();
-          ctx.moveTo(px, 0);
-          ctx.lineTo(px, h);
+          ctx.moveTo(pA.x, pA.y);
+          ctx.lineTo(pB.x, pB.y);
           ctx.stroke();
         }
-        for (let gy = -20; gy <= 20; gy++) {
-          const py = cy - gy * scale;
+        for (let gy = -25; gy <= 25; gy++) {
+          const pA = this.worldToScreen(-25, gy, w, h);
+          const pB = this.worldToScreen(25, gy, w, h);
           ctx.beginPath();
-          ctx.moveTo(0, py);
-          ctx.lineTo(w, py);
+          ctx.moveTo(pA.x, pA.y);
+          ctx.lineTo(pB.x, pB.y);
           ctx.stroke();
         }
 
         // Trục chuẩn (0,0) điểm xuất phát tầng
         ctx.strokeStyle = 'rgba(255, 255, 255, 0.18)';
         ctx.beginPath();
-        ctx.moveTo(cx - 8, cy);
-        ctx.lineTo(cx + 8, cy);
-        ctx.moveTo(cx, cy - 8);
-        ctx.lineTo(cx, cy + 8);
+        ctx.moveTo(origin.x - 8, origin.y);
+        ctx.lineTo(origin.x + 8, origin.y);
+        ctx.moveTo(origin.x, origin.y - 8);
+        ctx.lineTo(origin.x, origin.y + 8);
         ctx.stroke();
 
         // 2. Vùng hành lang đã quét (Occupancy Corridor) & tuyến đã đào tạo
@@ -3735,10 +3873,9 @@
           ctx.lineJoin = 'round';
           ctx.beginPath();
           pts.forEach((p, idx) => {
-            const sx = cx + p.x * scale;
-            const sy = cy - p.y * scale;
-            if (idx === 0) ctx.moveTo(sx, sy);
-            else ctx.lineTo(sx, sy);
+            const sp = this.worldToScreen(p.x, p.y, w, h);
+            if (idx === 0) ctx.moveTo(sp.x, sp.y);
+            else ctx.lineTo(sp.x, sp.y);
           });
           ctx.stroke();
 
@@ -3747,20 +3884,18 @@
           ctx.setLineDash([6, 4]);
           ctx.beginPath();
           pts.forEach((p, idx) => {
-            const sx = cx + p.x * scale;
-            const sy = cy - p.y * scale;
-            if (idx === 0) ctx.moveTo(sx, sy);
-            else ctx.lineTo(sx, sy);
+            const sp = this.worldToScreen(p.x, p.y, w, h);
+            if (idx === 0) ctx.moveTo(sp.x, sp.y);
+            else ctx.lineTo(sp.x, sp.y);
           });
           ctx.stroke();
           ctx.setLineDash([]);
 
           pts.forEach((p) => {
-            const sx = cx + p.x * scale;
-            const sy = cy - p.y * scale;
+            const sp = this.worldToScreen(p.x, p.y, w, h);
             ctx.fillStyle = p.anchor ? '#ffd670' : '#7ab4ff';
             ctx.beginPath();
-            ctx.arc(sx, sy, p.anchor ? 4.8 : 3.0, 0, Math.PI * 2);
+            ctx.arc(sp.x, sp.y, p.anchor ? 4.8 : 3.0, 0, Math.PI * 2);
             ctx.fill();
           });
         }
@@ -3771,45 +3906,45 @@
           ctx.lineWidth = 3.2;
           ctx.beginPath();
           navPlan.path.forEach((p, idx) => {
-            const sx = cx + p.x * scale;
-            const sy = cy - p.y * scale;
-            if (idx === 0) ctx.moveTo(sx, sy);
-            else ctx.lineTo(sx, sy);
+            const sp = this.worldToScreen(p.x, p.y, w, h);
+            if (idx === 0) ctx.moveTo(sp.x, sp.y);
+            else ctx.lineTo(sp.x, sp.y);
           });
           ctx.stroke();
         }
 
         // 4. Ghim vị trí thiết bị đích
         if (floorObj.pin) {
-          const pinSx = cx + floorObj.pin.x * scale;
-          const pinSy = cy - floorObj.pin.y * scale;
+          const pinPt = this.worldToScreen(floorObj.pin.x, floorObj.pin.y, w, h);
 
           ctx.fillStyle = 'rgba(255, 90, 114, 0.24)';
           ctx.beginPath();
-          ctx.arc(pinSx, pinSy, 15, 0, Math.PI * 2);
+          ctx.arc(pinPt.x, pinPt.y, 15, 0, Math.PI * 2);
           ctx.fill();
 
           ctx.fillStyle = '#ff5a72';
           ctx.beginPath();
-          ctx.arc(pinSx, pinSy, 8, 0, Math.PI * 2);
+          ctx.arc(pinPt.x, pinPt.y, 8, 0, Math.PI * 2);
           ctx.fill();
           ctx.strokeStyle = '#ffffff';
           ctx.lineWidth = 2;
           ctx.stroke();
         }
 
-        // 5. Biểu tượng người đi / robot định vị hiện tại
-        const ux = cx + this.userPos.x * scale;
-        const uy = cy - this.userPos.y * scale;
+        // 5. Biểu tượng người đi / mũi tên định vị hiện tại:
+        // Chế độ 1 (compass_follow): mũi tên hướng thẳng lên trên màn hình (-PI/2), bản đồ xoay theo
+        // Chế độ 3 (north_up): mũi tên xoay theo hướng di chuyển (-headingRad), bản đồ đứng yên
+        const uScreen = this.worldToScreen(this.userPos.x, this.userPos.y, w, h);
+        const arrowAngle = this.cameraMode === 'compass_follow' ? (-Math.PI / 2) : (-this.headingRad);
         ctx.save();
-        ctx.translate(ux, uy);
-        ctx.rotate(-this.headingRad);
+        ctx.translate(uScreen.x, uScreen.y);
+        ctx.rotate(arrowAngle);
         ctx.fillStyle = '#45e6a2';
         ctx.beginPath();
-        ctx.moveTo(12, 0);
-        ctx.lineTo(-8, -7);
+        ctx.moveTo(13, 0);
+        ctx.lineTo(-8, -7.5);
         ctx.lineTo(-4, 0);
-        ctx.lineTo(-8, 7);
+        ctx.lineTo(-8, 7.5);
         ctx.closePath();
         ctx.fill();
         ctx.strokeStyle = '#071422';
@@ -4330,6 +4465,8 @@
           this.mapNavigator?.renameCurrentFloor();
         });
 
+        document.getElementById('btnMapCamCompassFollow')?.addEventListener('click', () => this.mapNavigator?.recenterAndFollowCompass());
+        document.getElementById('btnMapCamNorthUp')?.addEventListener('click', () => this.mapNavigator?.setCameraMode('north_up'));
         document.getElementById('btnMapToolNav')?.addEventListener('click', () => this.mapNavigator?.setToolMode('navigate'));
         document.getElementById('btnMapToolTrain')?.addEventListener('click', () => this.mapNavigator?.setToolMode('train'));
         document.getElementById('btnMapPinCorner')?.addEventListener('click', () => this.mapNavigator?.pinCornerAnchor());
