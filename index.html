@@ -59,38 +59,6 @@
       overscroll-behavior-y: contain;
     }
 
-    .ptr-indicator {
-      position: fixed;
-      top: calc(env(safe-area-inset-top, 0px) + 10px);
-      left: 50%;
-      transform: translate(-50%, -70px);
-      z-index: 70;
-      padding: 7px 14px;
-      border-radius: 999px;
-      background: rgba(16, 28, 52, 0.88);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
-      border: 1px solid var(--accent-border);
-      box-shadow: 0 8px 22px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.22);
-      color: var(--accent);
-      font-size: 0.76rem;
-      font-weight: 700;
-      display: inline-flex;
-      align-items: center;
-      gap: 7px;
-      pointer-events: none;
-      opacity: 0;
-      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
-    }
-
-    .ptr-indicator.visible {
-      opacity: 1;
-    }
-
-    .ptr-indicator.refreshing svg {
-      animation: spinClockwise 0.85s linear infinite;
-    }
-
     @keyframes spinClockwise {
       from { transform: rotate(0deg); }
       to { transform: rotate(360deg); }
@@ -212,13 +180,14 @@
     }
 
     .brand-logo {
-      width: 42px;
-      height: 42px;
-      border-radius: 12px;
+      width: 44px;
+      height: 44px;
+      border-radius: 13px;
       object-fit: cover;
-      border: 1px solid var(--glass-rim-top);
-      box-shadow: 0 5px 14px rgba(0, 0, 0, 0.26);
-      background: rgba(13, 39, 77, 0.6);
+      transform: scale(1.06);
+      border: none;
+      box-shadow: 0 6px 16px rgba(0, 0, 0, 0.30);
+      background: transparent;
     }
 
     .brand-title {
@@ -421,20 +390,22 @@
       display: block;
     }
 
-    /* Pop-up Tìm kiếm nền trong suốt nhìn xuyên kết quả bên dưới */
+    /* Pop-up Tìm kiếm chỉ phủ gọn vùng header/điều khiển phía trên, tuyệt đối không che tiêu đề & bảng kết quả */
     .search-popup-backdrop {
       position: fixed;
-      inset: 0;
+      top: 0;
+      left: 0;
+      right: 0;
+      bottom: auto;
       z-index: 48;
-      background: rgba(6, 12, 26, 0.16);
-      backdrop-filter: none;
-      -webkit-backdrop-filter: none;
+      background: transparent;
+      pointer-events: none;
       display: none;
       align-items: flex-start;
       justify-content: center;
-      padding-top: calc(env(safe-area-inset-top, 0px) + 74px);
-      padding-left: 12px;
-      padding-right: 12px;
+      padding-top: calc(env(safe-area-inset-top, 0px) + 6px);
+      padding-left: 10px;
+      padding-right: 10px;
     }
 
     .search-popup-backdrop.open {
@@ -442,22 +413,48 @@
     }
 
     .search-popup-card {
+      pointer-events: auto;
       width: 100%;
-      max-width: 780px;
-      padding: 13px 14px;
+      max-width: 1352px;
+      padding: 10px 13px;
       border-radius: 22px;
-      background: linear-gradient(155deg, rgba(16, 26, 48, 0.56) 0%, rgba(10, 18, 36, 0.48) 100%);
-      backdrop-filter: blur(14px) saturate(155%);
-      -webkit-backdrop-filter: blur(14px) saturate(155%);
+      background: linear-gradient(155deg, rgba(16, 26, 48, 0.90) 0%, rgba(10, 18, 36, 0.86) 100%);
+      backdrop-filter: blur(22px) saturate(175%);
+      -webkit-backdrop-filter: blur(22px) saturate(175%);
       border-top: 1px solid var(--glass-rim-top);
       border-left: 1px solid var(--glass-rim-side);
       border-right: 1px solid var(--glass-rim-side);
       border-bottom: 1px solid var(--glass-rim-bottom);
-      box-shadow: 0 14px 34px rgba(2, 6, 18, 0.34), inset 0 1px 1px rgba(255, 255, 255, 0.22);
+      box-shadow: 0 12px 28px rgba(2, 6, 18, 0.42), inset 0 1px 1px rgba(255, 255, 255, 0.24);
       display: flex;
       flex-direction: column;
-      gap: 9px;
-      animation: springPop 0.18s cubic-bezier(0.22, 1, 0.36, 1);
+      gap: 7px;
+      transform-origin: top left;
+      animation: dynamicIslandSpring 0.38s cubic-bezier(0.34, 1.46, 0.64, 1);
+    }
+
+    @media (max-width: 760px) {
+      .search-popup-card .search-grid {
+        grid-template-columns: 1fr auto;
+        gap: 6px;
+      }
+      .search-popup-card .search-input-wrap {
+        grid-column: 1 / -1;
+      }
+      .search-popup-card .search-input-wrap input {
+        height: 38px;
+        font-size: 0.9rem;
+      }
+      .search-popup-card .select-glass {
+        height: 36px;
+        padding: 6px 10px;
+        font-size: 0.84rem;
+      }
+      .search-popup-card .btn-search-submit {
+        height: 36px;
+        min-width: 44px;
+        padding: 0 12px;
+      }
     }
 
     .search-popup-top {
@@ -676,7 +673,7 @@
       position: fixed;
       inset: 0;
       z-index: 95;
-      background: #ffffff;
+      background: radial-gradient(circle at 50% 35%, rgba(96, 142, 255, 0.24), transparent 60%), linear-gradient(180deg, #0c1226 0%, #171636 100%);
       display: flex;
       align-items: center;
       justify-content: center;
@@ -916,9 +913,74 @@
       gap: 16px;
     }
 
+    @keyframes dynamicIslandSpring {
+      0% {
+        opacity: 0;
+        transform: scale(0.84, 0.72) translateY(-10px);
+        border-radius: 34px;
+        filter: blur(4px);
+      }
+      58% {
+        opacity: 1;
+        transform: scale(1.022, 1.018) translateY(2px);
+        border-radius: 20px;
+        filter: blur(0);
+      }
+      82% {
+        transform: scale(0.994, 0.995) translateY(-1px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1, 1) translateY(0);
+        border-radius: 24px;
+        filter: blur(0);
+      }
+    }
+
+    @keyframes ribbonIslandExpand {
+      0% {
+        opacity: 0;
+        transform: scale(0.88, 0.78) translateY(-8px);
+        filter: blur(3px);
+      }
+      60% {
+        opacity: 1;
+        transform: scale(1.02, 1.03) translateY(1px);
+        filter: blur(0);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1, 1) translateY(0);
+      }
+    }
+
+    .ribbon-bar:not(.collapsed) {
+      transform-origin: top right;
+      animation: ribbonIslandExpand 0.36s cubic-bezier(0.34, 1.46, 0.64, 1);
+    }
+
     @keyframes springPop {
-      from { opacity: 0; transform: scale(0.95) translateY(8px); }
-      to { opacity: 1; transform: scale(1) translateY(0); }
+      0% {
+        opacity: 0;
+        transform: scale(0.86, 0.76) translateY(10px);
+        border-radius: 34px;
+        filter: blur(4px);
+      }
+      60% {
+        opacity: 1;
+        transform: scale(1.02, 1.016) translateY(-2px);
+        border-radius: 22px;
+        filter: blur(0);
+      }
+      85% {
+        transform: scale(0.995, 0.996) translateY(1px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1, 1) translateY(0);
+        border-radius: 24px;
+        filter: blur(0);
+      }
     }
 
     .modal-header {
@@ -1374,26 +1436,75 @@
       display: block;
     }
 
-    .map-toolbar {
+    .map-floor-drawer {
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      transform-origin: top right;
+      animation: dynamicIslandSpring 0.34s cubic-bezier(0.34, 1.46, 0.64, 1);
+    }
+
+    .map-floor-drawer.open {
+      display: flex;
+    }
+
+    .map-floor-row {
       display: flex;
       align-items: center;
-      gap: 6px;
-      padding: 9px 10px;
-      overflow-x: auto;
-      flex-wrap: nowrap;
-      -webkit-overflow-scrolling: touch;
+      gap: 7px;
+      flex-wrap: wrap;
     }
 
-    .map-toolbar .btn {
-      padding: 7px 11px;
-      font-size: 0.79rem;
-      flex-shrink: 0;
+    .map-floor-drawer select,
+    .map-floor-drawer input {
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      height: 36px;
     }
 
-    .map-toolbar .btn.active-tool {
+    .map-corner-ctrl-wrap {
+      position: absolute;
+      left: 10px;
+      bottom: 12px;
+      z-index: 6;
+      display: flex;
+      flex-direction: column-reverse;
+      align-items: flex-start;
+      gap: 8px;
+    }
+
+    .map-tools-popover {
+      display: none;
+      grid-template-columns: repeat(4, 42px);
+      gap: 8px;
+      padding: 9px;
+      border-radius: 22px;
+      background: linear-gradient(155deg, rgba(16, 26, 48, 0.88) 0%, rgba(10, 18, 36, 0.84) 100%);
+      backdrop-filter: blur(22px) saturate(180%);
+      -webkit-backdrop-filter: blur(22px) saturate(180%);
+      border-top: 1px solid var(--glass-rim-top);
+      border-left: 1px solid var(--glass-rim-side);
+      border-right: 1px solid var(--glass-rim-side);
+      border-bottom: 1px solid var(--glass-rim-bottom);
+      box-shadow: 0 12px 28px rgba(0, 0, 0, 0.42), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      transform-origin: bottom left;
+      animation: dynamicIslandSpring 0.34s cubic-bezier(0.34, 1.46, 0.64, 1);
+    }
+
+    .map-tools-popover.open {
+      display: grid;
+    }
+
+    .btn-map-icon-only.active-tool {
       border-color: var(--success);
-      background: rgba(69, 230, 162, 0.22);
+      background: rgba(69, 230, 162, 0.24);
       color: #b7ffdf;
+    }
+
+    .btn-map-icon-only.danger-icon {
+      border-color: rgba(255, 140, 152, 0.55);
+      color: #ff9aa8;
     }
 
 
@@ -1587,11 +1698,6 @@
         alt="Logo QT1 TPP"
       />
     </div>
-  </div>
-
-  <div class="ptr-indicator" id="ptrIndicator" aria-hidden="true">
-    <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
-    <span id="ptrText">Kéo xuống để đồng bộ mới</span>
   </div>
 
   <div class="liquid-backdrop" aria-hidden="true">
@@ -1869,21 +1975,17 @@
           <input type="file" id="importFileInput" class="input-glass" accept=".xlsx,.xls,.csv,.docx,.pdf,.txt" />
         </div>
         <div class="field-group">
-          <label class="field-label">Chế độ cột nhập dữ liệu</label>
+          <label class="field-label">
+            <span>Chế độ cột nhập dữ liệu</span>
+            <button type="button" class="info-btn" data-hint="Hệ thống tự động loại bỏ hoàn toàn các mã KKS trùng lặp (trùng với dữ liệu trên Google Sheets và trùng ngay trong tệp/nội dung dán) trước khi xem trước và đẩy lên bảng tính." title="Ghi chú chế độ nhập">i</button>
+          </label>
           <select id="importColumnMode" class="select-glass">
-            <option value="kks_en_only">Chỉ nhập 2 cột: Mã KKS + Tên tiếng Anh (Description)</option>
-            <option value="full_5_cols">Nhập đầy đủ 5 cột (KKS, Tên Anh, Tên Việt, Vị trí, Khu vực)</option>
+            <option value="kks_en_dedup">2 cột: Mã KKS + Tên tiếng Anh (Tự động loại bỏ KKS trùng)</option>
+            <option value="full_5_dedup">5 cột: KKS, Tên Anh, Tên Việt, Vị trí, Khu vực (Tự động loại bỏ KKS trùng)</option>
+            <option value="kks_en_overwrite">2 cột: Mã KKS + Tên tiếng Anh (Ghi đè cập nhật KKS trùng)</option>
+            <option value="full_5_overwrite">5 cột đầy đủ (Ghi đè cập nhật KKS trùng)</option>
           </select>
         </div>
-      </div>
-
-      <div class="field-group">
-        <label class="field-label">Xử lý khi trùng mã KKS</label>
-        <select id="importDuplicateMode" class="select-glass">
-          <option value="overwrite">Ghi đè cập nhật thông tin mới</option>
-          <option value="skip">Bỏ qua mã KKS đã có</option>
-          <option value="append">Thêm mới tất cả</option>
-        </select>
       </div>
 
       <div class="field-group">
@@ -2069,7 +2171,7 @@
       <div class="form-grid-2">
         <div class="field-group">
           <label class="field-label">Người gửi / Kíp</label>
-          <input type="text" id="fbSender" class="input-glass" placeholder="VD: Quân - Kíp A (không bắt buộc)" autocomplete="off" />
+          <input type="text" id="fbSender" class="input-glass" placeholder="VD: Hương - Trực chính điện - Kíp A" autocomplete="off" />
         </div>
         <div class="field-group">
           <label class="field-label">Loại góp ý</label>
@@ -2136,26 +2238,63 @@
         <div class="map-equip-kks" id="mapTitleKks">Bản đồ vị trí thiết bị</div>
         <div class="map-equip-sub" id="mapSubtitleInfo">Đang tải thông tin thiết bị...</div>
       </div>
-      <div style="display: flex; align-items: center; gap: 6px;">
-        <button type="button" class="info-btn" data-hint="HƯỚNG DẪN ICON & CHẾ ĐỘ BẢN ĐỒ:
-• Icon La bàn (xoay thuận chiều / kéo mũi tên về): Bật chế độ bản đồ xoay theo hướng người/thiết bị, zoom gần hơn để mũi tên hướng thẳng lên trên; nếu mũi tên đi lệch/ra khỏi khung hình, bấm icon la bàn để kéo mũi tên về giữa và chạy chế độ xoay thuận chiều.
-• Icon Hướng Bắc (N / la bàn cố định): Chuyển sang chế độ cố định hướng Bắc ở trên, bản đồ đứng yên để mũi tên di chuyển & xoay tự do.
-• Các nút bản đồ khác: Đào tạo (ghi lộ trình), Ghim ngã rẽ (chốt mốc giảm trôi hướng), Ghim thiết bị (đặt điểm đích), Cảm biến ĐT (la bàn + đếm bước), Bước đi (+1m), Hoàn tác điểm, Xóa tầng này, Lưu bản đồ." title="Hướng dẫn icon & chế độ bản đồ">i</button>
-        <button type="button" class="btn btn-danger btn-sm" id="btnCloseFullMap">Tắt bản đồ</button>
+      <div style="display: flex; align-items: center; gap: 7px;">
+        <button type="button" class="btn btn-sm" id="btnToggleFloorDrawer" title="Chỉnh sửa Lớp / Tầng & Xuất Excel" aria-label="Chỉnh sửa Lớp / Tầng" style="width: 34px; height: 32px; padding: 0;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 20h9"/>
+            <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+          </svg>
+        </button>
+        <button type="button" class="info-btn" data-hint="HƯỚNG DẪN BIỂU TƯỢNG BẢN ĐỒ:
+• Bút chì (trên cùng): Mở/thu gọn chọn Lớp/Tầng (có mục 'Khác' để thêm tầng/cao độ tự do), đặt tên tầng và xuất Excel (.xlsx).
+• Cần điều khiển (góc dưới trái): Mở/thu gọn các nút thao tác bản đồ:
+  - Dẫn đường (mũi tên điều hướng): Theo dõi chỉ dẫn & quãng đường tới thiết bị.
+  - Đào tạo (vẽ tuyến): Chạm lưới hoặc đi bộ (cảm biến tự bật) để ghi lộ trình.
+  - Ghim ngã rẽ (cờ mốc): Chốt điểm rẽ & hiệu chuẩn chống trôi hướng.
+  - Ghim thiết bị (định vị đỏ): Đặt vị trí đích của thiết bị trên tầng.
+  - Bước đi (+1m): Mô phỏng tiến 1 mét dọc theo tuyến.
+  - Hoàn tác (mũi tên quay lại): Xóa điểm vừa thêm gần nhất.
+  - Xóa tầng (thùng rác): Xóa dữ liệu tuyến/ghim của riêng tầng đang mở.
+  - Lưu bản đồ (đĩa lưu): Lưu trên máy & đồng bộ lên Google Sheets.
+• La bàn & Hướng Bắc (góc dưới phải):
+  - La bàn: Kéo mũi tên về tâm & xoay bản đồ thuận chiều người dùng (zoom gần).
+  - Mũi tên Bắc: Cố định hướng Bắc ở trên, mũi tên tự di chuyển trên bản đồ." title="Hướng dẫn chi tiết các biểu tượng bản đồ">i</button>
+        <button type="button" class="btn btn-danger btn-sm" id="btnCloseFullMap" title="Tắt bản đồ" aria-label="Tắt bản đồ" style="width: 34px; height: 32px; padding: 0;">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/>
+            <polyline points="16 17 21 12 16 7"/>
+            <line x1="21" y1="12" x2="9" y2="12"/>
+          </svg>
+        </button>
       </div>
     </div>
 
-    <div class="glass-panel map-floor-bar">
-      <label class="field-label" style="margin: 0;">Lớp / Tầng:</label>
-      <select id="mapFloorSelect" class="select-glass" style="width: 145px;">
-        <option value="Tầng 1 (+0.0m)">Tầng 1 (+0.0m)</option>
-        <option value="Tầng 2 (+4.5m)">Tầng 2 (+4.5m)</option>
-        <option value="Tầng 3 (+9.0m)">Tầng 3 (+9.0m)</option>
-        <option value="Tầng 4 (+13.5m)">Tầng 4 (+13.5m)</option>
-      </select>
-      <input type="text" id="mapFloorCustomName" class="input-glass" style="flex: 1; min-width: 140px;" placeholder="Đặt / sửa tên tầng & cao độ (VD: Cao độ +7.5m Gian lò)..." autocomplete="off" />
-      <button type="button" class="btn btn-sm" id="btnApplyFloorName">Đặt tên tầng</button>
-      <button type="button" class="btn btn-sm" id="btnExportMapXlsx">Xuất Excel (.xlsx)</button>
+    <div class="glass-panel map-floor-drawer" id="mapFloorDrawer">
+      <div class="map-floor-row">
+        <label class="field-label" style="margin: 0;">Lớp / Tầng:</label>
+        <select id="mapFloorSelect" class="select-glass" style="flex: 1; min-width: 150px;">
+          <option value="Tầng 1 (+0.0m)">Tầng 1 (+0.0m)</option>
+          <option value="Tầng 2 (+4.5m)">Tầng 2 (+4.5m)</option>
+          <option value="Tầng 3 (+9.0m)">Tầng 3 (+9.0m)</option>
+          <option value="Tầng 4 (+13.5m)">Tầng 4 (+13.5m)</option>
+          <option value="__OTHER__">Khác (Thêm tầng / cao độ mới)...</option>
+        </select>
+        <button type="button" class="btn btn-sm" id="btnExportMapXlsx" title="Xuất tọa độ bản đồ ra Excel (.xlsx)" aria-label="Xuất Excel (.xlsx)" style="width: 36px; height: 36px; padding: 0;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="7 10 12 15 17 10"/>
+            <line x1="12" y1="15" x2="12" y2="3"/>
+          </svg>
+        </button>
+      </div>
+      <div class="map-floor-row">
+        <input type="text" id="mapFloorCustomName" class="input-glass" style="flex: 1; min-width: 140px;" placeholder="Nhập tên tầng & cao độ (VD: Cao độ +7.5m Gian lò)..." autocomplete="off" />
+        <button type="button" class="btn btn-primary btn-sm" id="btnApplyFloorName" title="Xác nhận tên tầng" aria-label="Xác nhận tên tầng" style="width: 38px; height: 36px; padding: 0;">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="20 6 9 17 4 12"/>
+          </svg>
+        </button>
+      </div>
     </div>
 
     <div class="map-telemetry-strip">
@@ -2180,14 +2319,86 @@
     <div class="glass-panel map-canvas-wrap">
       <canvas id="slamMapCanvas"></canvas>
       <div class="map-mode-badge" id="mapModeBadge">Chế độ: Dẫn đường</div>
+
+      <!-- Cụm nút điều khiển bản đồ thu gọn ở góc dưới trái -->
+      <div class="map-corner-ctrl-wrap" aria-label="Bảng điều khiển thao tác bản đồ">
+        <button type="button" class="btn-map-icon-only active-cam" id="btnToggleMapToolsPopover" aria-expanded="false" aria-label="Mở bảng nút điều khiển bản đồ">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"/>
+            <line x1="12" y1="2" x2="12" y2="6"/>
+            <line x1="12" y1="18" x2="12" y2="22"/>
+            <line x1="2" y1="12" x2="6" y2="12"/>
+            <line x1="18" y1="12" x2="22" y2="12"/>
+            <polyline points="9 4 12 2 15 4"/>
+            <polyline points="9 20 12 22 15 20"/>
+          </svg>
+        </button>
+
+        <div class="map-tools-popover" id="mapToolsPopover">
+          <button type="button" class="btn-map-icon-only active-tool" id="btnMapToolNav" aria-label="Dẫn đường">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polygon points="3 11 22 2 13 21 11 13 3 11"/>
+            </svg>
+          </button>
+          <button type="button" class="btn-map-icon-only" id="btnMapToolTrain" aria-label="Đào tạo lộ trình">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="6" cy="19" r="3"/>
+              <path d="M9 19h8.5a3.5 3.5 0 0 0 0-7h-11a3.5 3.5 0 0 1 0-7H15"/>
+              <polyline points="13 3 16 5 13 7"/>
+            </svg>
+          </button>
+          <button type="button" class="btn-map-icon-only" id="btnMapPinCorner" aria-label="Ghim ngã rẽ">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M4 15s1-1 4-1 5 2 8 2 4-1 4-1V3s-1 1-4 1-5-2-8-2-4 1-4 1z"/>
+              <line x1="4" y1="22" x2="4" y2="15"/>
+            </svg>
+          </button>
+          <button type="button" class="btn-map-icon-only" id="btnMapToolPin" aria-label="Ghim thiết bị">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M12 21s-7-6.2-7-11.5a7 7 0 1 1 14 0C19 14.8 12 21 12 21z"/>
+              <circle cx="12" cy="9.5" r="2.5"/>
+            </svg>
+          </button>
+          <button type="button" class="btn-map-icon-only" id="btnMapStepSim" aria-label="Bước đi +1m">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="12" cy="12" r="9"/>
+              <polyline points="12 8 16 12 12 16"/>
+              <line x1="8" y1="12" x2="16" y2="12"/>
+            </svg>
+          </button>
+          <button type="button" class="btn-map-icon-only" id="btnMapUndoPoint" aria-label="Hoàn tác điểm">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9 14 4 9l5-5"/>
+              <path d="M4 9h10.5a5.5 5.5 0 0 1 5.5 5.5v0a5.5 5.5 0 0 1-5.5 5.5H11"/>
+            </svg>
+          </button>
+          <button type="button" class="btn-map-icon-only danger-icon" id="btnMapClearFloor" aria-label="Xóa tầng này">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <polyline points="3 6 5 6 21 6"/>
+              <path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/>
+              <path d="M10 11v6"/>
+              <path d="M14 11v6"/>
+            </svg>
+          </button>
+          <button type="button" class="btn-map-icon-only active-cam" id="btnMapSaveAll" aria-label="Lưu bản đồ">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/>
+              <polyline points="17 21 17 13 7 13 7 21"/>
+              <polyline points="7 3 7 8 15 8"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- Cụm nút la bàn & hướng Bắc ở góc dưới phải -->
       <div class="map-camera-fab-stack" aria-label="Điều khiển chế độ định hướng bản đồ">
-        <button type="button" class="btn-map-icon-only active-cam" id="btnMapCamCompassFollow" aria-label="Xoay bản đồ theo hướng & kéo mũi tên về" title="">
+        <button type="button" class="btn-map-icon-only active-cam" id="btnMapCamCompassFollow" aria-label="Xoay bản đồ theo hướng & kéo mũi tên về">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <circle cx="12" cy="12" r="9"/>
             <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76"/>
           </svg>
         </button>
-        <button type="button" class="btn-map-icon-only" id="btnMapCamNorthUp" aria-label="Cố định hướng Bắc" title="">
+        <button type="button" class="btn-map-icon-only" id="btnMapCamNorthUp" aria-label="Cố định hướng Bắc">
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
             <line x1="12" y1="3" x2="12" y2="21"/>
             <polyline points="7 8 12 3 17 8"/>
@@ -2195,18 +2406,6 @@
           </svg>
         </button>
       </div>
-    </div>
-
-    <div class="glass-panel map-toolbar">
-      <button type="button" class="btn btn-primary active-tool" id="btnMapToolNav">Dẫn đường</button>
-      <button type="button" class="btn" id="btnMapToolTrain">Đào tạo</button>
-      <button type="button" class="btn" id="btnMapPinCorner">Ghim ngã rẽ</button>
-      <button type="button" class="btn" id="btnMapToolPin">Ghim thiết bị</button>
-      <button type="button" class="btn" id="btnMapSensorToggle">Cảm biến ĐT: Tắt</button>
-      <button type="button" class="btn" id="btnMapStepSim">Bước đi (+1m)</button>
-      <button type="button" class="btn" id="btnMapUndoPoint">Hoàn tác điểm</button>
-      <button type="button" class="btn" id="btnMapClearFloor">Xóa tầng này</button>
-      <button type="button" class="btn btn-primary" id="btnMapSaveAll">Lưu bản đồ</button>
     </div>
   </div>
 
@@ -2272,10 +2471,10 @@
   <script>
     class AppConfig {
       constructor() {
-        this.storageKey = 'qt1_tpp_config_v19';
-        this.securityEpoch = 19;
+        this.storageKey = 'qt1_tpp_config_v20';
+        this.securityEpoch = 20;
         this.defaults = {
-          securityEpoch: 19,
+          securityEpoch: 20,
           apiUrl: 'https://script.google.com/macros/s/AKfycbzBQ7KYjXQb3kR8DOIt9b_bv99XKn8tx6GWHapjyyCevhR0dA76OhIoYBx-cG_QCk2E/exec',
           apiToken: 'QT1_TPP_INTERNAL_2026',
           sheetUrl: 'https://docs.google.com/spreadsheets/d/1MThqHy04aD27G9lk054Ykq5997dnWpkGsuBTpaREmnk/edit?usp=sharing',
@@ -2289,7 +2488,7 @@
 
       load() {
         try {
-          ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11', 'v12', 'v13', 'v14', 'v15', 'v16', 'v17', 'v18'].forEach(v => localStorage.removeItem('qt1_tpp_config_' + v));
+          ['v1', 'v2', 'v3', 'v4', 'v5', 'v6', 'v7', 'v8', 'v9', 'v10', 'v11', 'v12', 'v13', 'v14', 'v15', 'v16', 'v17', 'v18', 'v19'].forEach(v => localStorage.removeItem('qt1_tpp_config_' + v));
 
           const raw = localStorage.getItem(this.storageKey);
           if (!raw) {
@@ -3003,85 +3202,6 @@
       }
     }
 
-    class PullToRefreshController {
-      constructor(onRefresh) {
-        this.onRefresh = onRefresh;
-        this.startY = 0;
-        this.currentY = 0;
-        this.pulling = false;
-        this.refreshing = false;
-        this.threshold = 72;
-        this.indicator = document.getElementById('ptrIndicator');
-        this.label = document.getElementById('ptrText');
-      }
-
-      attach() {
-        window.addEventListener('touchstart', (e) => {
-          if (this.refreshing || e.touches.length !== 1) return;
-          if (document.querySelector('.modal-backdrop.open, .note-popup-backdrop.open')) return;
-          const scrollContainer = document.getElementById('tableScroll');
-          const atTopWindow = (window.scrollY || document.documentElement.scrollTop || 0) <= 2;
-          const atTopTable = !scrollContainer || scrollContainer.scrollTop <= 2;
-          if (atTopWindow && atTopTable) {
-            this.startY = e.touches[0].clientY;
-            this.currentY = this.startY;
-            this.pulling = true;
-          }
-        }, { passive: true });
-
-        window.addEventListener('touchmove', (e) => {
-          if (!this.pulling || this.refreshing) return;
-          this.currentY = e.touches[0].clientY;
-          const delta = this.currentY - this.startY;
-          if (delta <= 10) {
-            this.hideIndicator();
-            return;
-          }
-          const damped = Math.min(82, delta * 0.45);
-          if (this.indicator) {
-            this.indicator.classList.add('visible');
-            this.indicator.classList.remove('refreshing');
-            this.indicator.style.transform = `translate(-50%, ${damped - 24}px)`;
-          }
-          if (this.label) {
-            this.label.textContent = delta >= this.threshold
-              ? 'Thả tay để đồng bộ mới'
-              : 'Kéo xuống để đồng bộ mới';
-          }
-        }, { passive: true });
-
-        window.addEventListener('touchend', async () => {
-          if (!this.pulling) return;
-          const delta = this.currentY - this.startY;
-          this.pulling = false;
-          if (delta >= this.threshold && !this.refreshing) {
-            this.refreshing = true;
-            if (this.indicator) {
-              this.indicator.classList.add('visible', 'refreshing');
-              this.indicator.style.transform = 'translate(-50%, 6px)';
-            }
-            if (this.label) {
-              this.label.textContent = 'Đang đồng bộ mới...';
-            }
-            try {
-              await this.onRefresh();
-            } finally {
-              this.refreshing = false;
-              setTimeout(() => this.hideIndicator(), 320);
-            }
-          } else {
-            this.hideIndicator();
-          }
-        }, { passive: true });
-      }
-
-      hideIndicator() {
-        if (!this.indicator) return;
-        this.indicator.classList.remove('visible', 'refreshing');
-        this.indicator.style.transform = 'translate(-50%, -70px)';
-      }
-    }
-
     class ResponsivePlaceholderManager {
       constructor(inputEl) {
         this.inputEl = inputEl;
@@ -3253,10 +3373,42 @@
       }
     }
 
+    class MapStatePersistence {
+      constructor() {
+        this.storageKey = 'qt1_tpp_active_map_session_v1';
+      }
+
+      save(sessionObj) {
+        try {
+          if (!sessionObj || !sessionObj.kks) return;
+          localStorage.setItem(this.storageKey, JSON.stringify({
+            ...sessionObj,
+            savedAt: Date.now()
+          }));
+        } catch (_) {}
+      }
+
+      load() {
+        try {
+          const raw = localStorage.getItem(this.storageKey);
+          return raw ? JSON.parse(raw) : null;
+        } catch (_) {
+          return null;
+        }
+      }
+
+      clear() {
+        try {
+          localStorage.removeItem(this.storageKey);
+        } catch (_) {}
+      }
+    }
+
     class MultiFloorMapNavigator {
       constructor(appCtrl) {
         this.app = appCtrl;
         this.routeStore = new MapRouteStore();
+        this.sessionStore = new MapStatePersistence();
         this.backdrop = document.getElementById('modalFullMap');
         this.canvas = document.getElementById('slamMapCanvas');
         this.ctx = this.canvas ? this.canvas.getContext('2d') : null;
@@ -3285,43 +3437,74 @@
         return m ? parseFloat(m[1]) : 0;
       }
 
-      openForEquipment(equipment) {
+      ensureFloorOption(fk) {
+        const floorSelect = document.getElementById('mapFloorSelect');
+        if (!floorSelect || !fk || fk === '__OTHER__') return;
+        if (!Array.from(floorSelect.options).some(o => o.value === fk)) {
+          const opt = document.createElement('option');
+          opt.value = fk;
+          opt.textContent = fk;
+          const otherOpt = floorSelect.querySelector('option[value="__OTHER__"]');
+          if (otherOpt) floorSelect.insertBefore(opt, otherOpt);
+          else floorSelect.appendChild(opt);
+        }
+      }
+
+      persistActiveSession() {
+        if (!this.activeEquipment || !this.workingEntry) return;
+        this.sessionStore.save({
+          equipment: this.activeEquipment,
+          workingEntry: this.workingEntry,
+          currentFloorKey: this.currentFloorKey,
+          toolMode: this.toolMode,
+          cameraMode: this.cameraMode,
+          userPos: this.userPos,
+          headingRad: this.headingRad
+        });
+      }
+
+      openForEquipment(equipment, restoredSession = null) {
         if (!equipment || !equipment.kks) return;
         this.activeEquipment = equipment;
         this.panOffset = { x: 0, y: 0 };
-        this.zoomScale = 28;
 
-        const saved = this.routeStore.getRouteEntry(equipment.kks);
-        if (saved && saved.floors && Object.keys(saved.floors).length > 0) {
-          this.workingEntry = JSON.parse(JSON.stringify(saved));
-          this.currentFloorKey = saved.activeFloor || Object.keys(saved.floors)[0];
+        // Mặc định thu gọn bảng sửa tầng và bảng công cụ để ưu tiên mở rộng không gian bản đồ
+        document.getElementById('mapFloorDrawer')?.classList.remove('open');
+        document.getElementById('mapToolsPopover')?.classList.remove('open');
+
+        if (restoredSession && restoredSession.workingEntry) {
+          this.workingEntry = restoredSession.workingEntry;
+          this.currentFloorKey = restoredSession.currentFloorKey || Object.keys(this.workingEntry.floors)[0] || 'Tầng 1 (+0.0m)';
+          this.cameraMode = restoredSession.cameraMode || 'compass_follow';
+          this.zoomScale = this.cameraMode === 'compass_follow' ? 44 : 28;
         } else {
-          const defaultFloor = 'Tầng 1 (+0.0m)';
-          this.workingEntry = {
-            kks: equipment.kks,
-            activeFloor: defaultFloor,
-            floors: {
-              [defaultFloor]: {
-                name: defaultFloor,
-                elevationM: 0,
-                points: [],
-                pin: null
+          this.cameraMode = 'compass_follow';
+          this.zoomScale = 44;
+          const saved = this.routeStore.getRouteEntry(equipment.kks);
+          if (saved && saved.floors && Object.keys(saved.floors).length > 0) {
+            this.workingEntry = JSON.parse(JSON.stringify(saved));
+            this.currentFloorKey = saved.activeFloor || Object.keys(saved.floors)[0];
+          } else {
+            const defaultFloor = 'Tầng 1 (+0.0m)';
+            this.workingEntry = {
+              kks: equipment.kks,
+              activeFloor: defaultFloor,
+              floors: {
+                [defaultFloor]: {
+                  name: defaultFloor,
+                  elevationM: 0,
+                  points: [],
+                  pin: null
+                }
               }
-            }
-          };
-          this.currentFloorKey = defaultFloor;
+            };
+            this.currentFloorKey = defaultFloor;
+          }
         }
 
         const floorSelect = document.getElementById('mapFloorSelect');
         if (floorSelect) {
-          Object.keys(this.workingEntry.floors).forEach(fk => {
-            if (!Array.from(floorSelect.options).some(o => o.value === fk)) {
-              const opt = document.createElement('option');
-              opt.value = fk;
-              opt.textContent = fk;
-              floorSelect.appendChild(opt);
-            }
-          });
+          Object.keys(this.workingEntry.floors).forEach(fk => this.ensureFloorOption(fk));
           floorSelect.value = this.currentFloorKey;
         }
 
@@ -3329,7 +3512,10 @@
         if (customInput) customInput.value = this.currentFloorKey;
 
         const floorObj = this.getCurrentFloor();
-        if (floorObj.points && floorObj.points.length > 0) {
+        if (restoredSession && restoredSession.userPos) {
+          this.userPos = restoredSession.userPos;
+          this.headingRad = Number(restoredSession.headingRad) || 0;
+        } else if (floorObj.points && floorObj.points.length > 0) {
           const startPt = floorObj.points[0];
           this.userPos = { x: startPt.x, y: startPt.y, z: floorObj.elevationM || 0 };
           if (floorObj.points.length > 1) {
@@ -3343,8 +3529,11 @@
         document.getElementById('mapSubtitleInfo').textContent =
           `${equipment.nameEn || equipment.nameVi || 'Thiết bị'} — ${equipment.locationDetail || 'Chưa có mô tả chữ'}`;
 
-        this.setToolMode('navigate');
+        this.setToolMode((restoredSession && restoredSession.toolMode) || 'navigate');
         this.backdrop.classList.add('open');
+        // Tự động bật cảm biến điện thoại ngay khi mở bản đồ vị trí
+        this.sensorEngine.start().catch(() => {});
+        this.persistActiveSession();
         setTimeout(() => {
           this.resizeCanvas();
           this.updateTelemetryAndDraw();
@@ -3353,11 +3542,9 @@
 
       close() {
         this.sensorEngine.stop();
-        const sBtn = document.getElementById('btnMapSensorToggle');
-        if (sBtn) {
-          sBtn.textContent = 'Cảm biến ĐT: Tắt';
-          sBtn.classList.remove('active-tool');
-        }
+        this.sessionStore.clear();
+        document.getElementById('mapFloorDrawer')?.classList.remove('open');
+        document.getElementById('mapToolsPopover')?.classList.remove('open');
         if (this.backdrop) this.backdrop.classList.remove('open');
         this.activeEquipment = null;
       }
@@ -3375,6 +3562,17 @@
       }
 
       switchFloor(newFloorName) {
+        if (newFloorName === '__OTHER__') {
+          this._addingNewCustomFloor = true;
+          const customInput = document.getElementById('mapFloorCustomName');
+          if (customInput) {
+            customInput.value = '';
+            customInput.placeholder = 'Nhập tên tầng / cao độ mới (VD: Cao độ +18.5m)...';
+            customInput.focus();
+          }
+          return;
+        }
+        this._addingNewCustomFloor = false;
         const clean = String(newFloorName || '').trim() || 'Tầng 1 (+0.0m)';
         this.currentFloorKey = clean;
         this.workingEntry.activeFloor = clean;
@@ -3386,6 +3584,7 @@
         }
         const customInput = document.getElementById('mapFloorCustomName');
         if (customInput) customInput.value = clean;
+        this.persistActiveSession();
         this.updateTelemetryAndDraw();
       }
 
@@ -3396,30 +3595,37 @@
           this.app.toast('Vui lòng nhập tên tầng / cao độ');
           return;
         }
-        const oldKey = this.currentFloorKey;
-        const oldData = this.getCurrentFloor();
-        if (oldKey !== newName) {
-          delete this.workingEntry.floors[oldKey];
-          this.workingEntry.floors[newName] = {
-            ...oldData,
-            name: newName,
-            elevationM: this.parseElevation(newName)
-          };
+        if (this._addingNewCustomFloor) {
+          this._addingNewCustomFloor = false;
           this.currentFloorKey = newName;
           this.workingEntry.activeFloor = newName;
-          const sel = document.getElementById('mapFloorSelect');
-          if (sel) {
-            if (!Array.from(sel.options).some(o => o.value === newName)) {
-              const opt = document.createElement('option');
-              opt.value = newName;
-              opt.textContent = newName;
-              sel.appendChild(opt);
-            }
-            sel.value = newName;
+          this.workingEntry.floors[newName] = {
+            name: newName,
+            elevationM: this.parseElevation(newName),
+            points: [],
+            pin: null
+          };
+          this.userPos = { x: 0, y: 0, z: this.parseElevation(newName) };
+        } else {
+          const oldKey = this.currentFloorKey;
+          const oldData = this.getCurrentFloor();
+          if (oldKey !== newName) {
+            delete this.workingEntry.floors[oldKey];
+            this.workingEntry.floors[newName] = {
+              ...oldData,
+              name: newName,
+              elevationM: this.parseElevation(newName)
+            };
+            this.currentFloorKey = newName;
+            this.workingEntry.activeFloor = newName;
           }
         }
+        this.ensureFloorOption(newName);
+        const sel = document.getElementById('mapFloorSelect');
+        if (sel) sel.value = newName;
+        this.persistActiveSession();
         this.updateTelemetryAndDraw();
-        this.app.toast(`Đã gán lớp: ${newName}`);
+        this.app.toast(`Đã áp dụng lớp: ${newName}`);
       }
 
       setCameraMode(mode) {
@@ -3465,29 +3671,6 @@
           if (badge) badge.textContent = 'Dẫn đường: Theo dõi lộ trình tới thiết bị';
         }
         this.updateTelemetryAndDraw();
-      }
-
-      async togglePhoneSensors() {
-        const btn = document.getElementById('btnMapSensorToggle');
-        if (this.sensorEngine.active) {
-          this.sensorEngine.stop();
-          if (btn) {
-            btn.textContent = 'Cảm biến ĐT: Tắt';
-            btn.classList.remove('active-tool');
-          }
-          this.app.toast('Đã tắt cảm biến bước đi');
-          return;
-        }
-        const ok = await this.sensorEngine.start();
-        if (ok) {
-          if (btn) {
-            btn.textContent = 'Cảm biến ĐT: Bật';
-            btn.classList.add('active-tool');
-          }
-          this.app.toast('Đã bật la bàn & đếm bước chân (Chạm "Ghim ngã rẽ" khi rẽ để chống trôi)');
-        } else {
-          this.app.toast('Trình duyệt chưa cấp quyền cảm biến chuyển động/la bàn');
-        }
       }
 
       pinCornerAnchor() {
@@ -3812,6 +3995,7 @@
 
       updateTelemetryAndDraw() {
         if (!this.workingEntry) return;
+        this.persistActiveSession();
         const floorObj = this.getCurrentFloor();
         const navPlan = this.buildNavigationPlan(floorObj);
         const anchorCount = (floorObj.points || []).filter(p => p.anchor).length;
@@ -4128,8 +4312,6 @@
         this.registerPwa();
         this.placeholderMgr = new ResponsivePlaceholderManager(document.getElementById('searchInput'));
         this.placeholderMgr.attach();
-        this.ptrController = new PullToRefreshController(() => this.syncData(false));
-        this.ptrController.attach();
 
         this.mapNavigator = new MultiFloorMapNavigator(this);
         this.bindEvents();
@@ -4143,7 +4325,23 @@
         this.runSearch();
         this.hideSplashScreen();
 
-        await this.syncData(false);
+        // Khôi phục ngay bản đồ vị trí & lộ trình chỉ đường nếu người dùng vừa chuyển sang app khác rồi quay lại
+        const savedMapSession = this.mapNavigator.sessionStore.load();
+        if (savedMapSession && savedMapSession.equipment) {
+          this.mapNavigator.openForEquipment(savedMapSession.equipment, savedMapSession);
+        }
+
+        // Đồng bộ đầy đủ lúc khởi chạy để cập nhật ngay các dòng Admin vừa xóa/hủy xóa trên Google Sheets
+        await this.syncData(true, true);
+        this.startAutoBackgroundRefresh();
+      }
+
+      startAutoBackgroundRefresh() {
+        clearInterval(this._bgRefreshTimer);
+        this._bgRefreshTimer = setInterval(() => {
+          if (document.hidden || this._isSyncingNow) return;
+          this.syncData(true, true);
+        }, 20000);
       }
 
       hideSplashScreen() {
@@ -4262,11 +4460,19 @@
         await this.syncData(true);
       }
 
-      async syncData(fullReload = true) {
+      async syncData(fullReload = true, silent = false) {
+        if (this._isSyncingNow) return;
+        this._isSyncingNow = true;
         try {
-          this.setStatus('busy', 'Đang đồng bộ mới...');
+          if (!silent) {
+            this.setStatus('busy', 'Đang đồng bộ...');
+          }
+          const prevCount = this.store.ramRecords.length;
+          const prevPendingSize = this.pendingDeleteSet.size;
           const syncRes = await this.api.syncAll(this.store, fullReload, (loaded, total) => {
-            this.setStatus('busy', `Đang tải ${loaded.toLocaleString()} / ${total.toLocaleString()}...`);
+            if (!silent) {
+              this.setStatus('busy', `Đang tải ${loaded.toLocaleString()} / ${total.toLocaleString()}...`);
+            }
           });
           const count = typeof syncRes === 'number' ? syncRes : (syncRes.count || 0);
           if (syncRes && Array.isArray(syncRes.pendingDeletes)) {
@@ -4280,12 +4486,18 @@
           this.refreshAreaDropdown();
           this.runSearch();
           this.setStatus('ok', `Đã đồng bộ (${this.store.ramRecords.length.toLocaleString()} thiết bị)`);
-          if (count > 0) {
+          if (!silent && count > 0) {
             this.toast(`Đã đồng bộ ${count.toLocaleString()} thiết bị mới nhất`);
+          } else if (silent && (this.store.ramRecords.length !== prevCount || this.pendingDeleteSet.size !== prevPendingSize)) {
+            this.toast('Danh sách thiết bị đã tự động cập nhật theo Google Sheets');
           }
         } catch (err) {
           this.setStatus('err', 'Chế độ Offline (Dùng chỉ mục máy)');
-          this.toast('Không kết nối được Sheet: ' + err.message);
+          if (!silent) {
+            this.toast('Không kết nối được Sheet: ' + err.message);
+          }
+        } finally {
+          this._isSyncingNow = false;
         }
       }
 
@@ -4461,6 +4673,23 @@
           this.mapNavigator?.switchFloor(e.target.value);
         });
 
+        document.getElementById('btnToggleFloorDrawer')?.addEventListener('click', () => {
+          const drawer = document.getElementById('mapFloorDrawer');
+          drawer?.classList.toggle('open');
+          setTimeout(() => {
+            this.mapNavigator?.resizeCanvas();
+            this.mapNavigator?.updateTelemetryAndDraw();
+          }, 40);
+        });
+
+        document.getElementById('btnToggleMapToolsPopover')?.addEventListener('click', () => {
+          const pop = document.getElementById('mapToolsPopover');
+          const btn = document.getElementById('btnToggleMapToolsPopover');
+          if (!pop) return;
+          const isOpen = pop.classList.toggle('open');
+          btn?.setAttribute('aria-expanded', String(isOpen));
+        });
+
         document.getElementById('btnApplyFloorName')?.addEventListener('click', () => {
           this.mapNavigator?.renameCurrentFloor();
         });
@@ -4471,7 +4700,6 @@
         document.getElementById('btnMapToolTrain')?.addEventListener('click', () => this.mapNavigator?.setToolMode('train'));
         document.getElementById('btnMapPinCorner')?.addEventListener('click', () => this.mapNavigator?.pinCornerAnchor());
         document.getElementById('btnMapToolPin')?.addEventListener('click', () => this.mapNavigator?.setToolMode('pin'));
-        document.getElementById('btnMapSensorToggle')?.addEventListener('click', () => this.mapNavigator?.togglePhoneSensors());
         document.getElementById('btnMapStepSim')?.addEventListener('click', () => this.mapNavigator?.stepWalkForward(1.0, false));
         document.getElementById('btnMapUndoPoint')?.addEventListener('click', () => this.mapNavigator?.undoLastWaypoint());
         document.getElementById('btnMapClearFloor')?.addEventListener('click', () => this.mapNavigator?.clearCurrentFloor());
@@ -4501,7 +4729,15 @@
       }
 
       openModal(id) {
-        document.getElementById(id).classList.add('open');
+        const el = document.getElementById(id);
+        if (!el) return;
+        this._modalTopZ = (this._modalTopZ || 100) + 2;
+        if (id === 'modalSearchPopup') {
+          el.style.zIndex = '48';
+        } else {
+          el.style.zIndex = String(this._modalTopZ);
+        }
+        el.classList.add('open');
       }
 
       openNotePopup(content, title = 'Ghi chú', isHtml = false) {
@@ -4509,7 +4745,8 @@
         const titleEl = document.getElementById('notePopupTitle');
         const bodyEl = document.getElementById('notePopupBody');
         if (!box || !bodyEl) return;
-        box.style.zIndex = '140';
+        this._modalTopZ = (this._modalTopZ || 100) + 4;
+        box.style.zIndex = String(this._modalTopZ + 20);
         if (titleEl) titleEl.textContent = title;
         if (isHtml) {
           bodyEl.innerHTML = content;
@@ -4692,7 +4929,9 @@
       async handleImportPreview() {
         const fileInput = document.getElementById('importFileInput');
         const pasteText = document.getElementById('importPasteText').value;
-        const columnMode = document.getElementById('importColumnMode')?.value || 'kks_en_only';
+        const rawMode = document.getElementById('importColumnMode')?.value || 'kks_en_dedup';
+        const columnMode = rawMode.startsWith('full_5') ? 'full_5_cols' : 'kks_en_only';
+        const autoRemoveDuplicates = rawMode.endsWith('_dedup');
         let items = [];
 
         try {
@@ -4715,22 +4954,36 @@
 
           const uniqueMap = new Map();
           let invalidSyntaxCount = 0;
-          items.forEach(it => {
-            if (BaseImportParser.isFlexibleKks(it.kks)) {
-              uniqueMap.set(it.kks, it);
-            } else {
-              invalidSyntaxCount++;
-            }
-          });
-          this.parsedImportItems = Array.from(uniqueMap.values());
+          let inFileDupCount = 0;
+          let existingDupCount = 0;
 
-          let dupCount = 0;
+          items.forEach(it => {
+            if (!BaseImportParser.isFlexibleKks(it.kks)) {
+              invalidSyntaxCount++;
+              return;
+            }
+            if (uniqueMap.has(it.kks)) {
+              inFileDupCount++;
+              return;
+            }
+            const existsInDb = this.store.kksSet.has(it.kks);
+            if (existsInDb) {
+              existingDupCount++;
+              if (autoRemoveDuplicates) {
+                return; // Tự động loại bỏ mã KKS đã tồn tại
+              }
+            }
+            uniqueMap.set(it.kks, it);
+          });
+
+          this.parsedImportItems = Array.from(uniqueMap.values());
+          const totalRemovedDup = inFileDupCount + (autoRemoveDuplicates ? existingDupCount : 0);
+
           const previewHtml = this.parsedImportItems.slice(0, 150).map(it => {
             const isDup = this.store.kksSet.has(it.kks);
-            if (isDup) dupCount++;
             return `
               <tr>
-                <td>${isDup ? '<span style="color: var(--warning); font-weight: 700;">Trùng KKS</span>' : '<span style="color: var(--success); font-weight: 700;">Hợp lệ</span>'}</td>
+                <td>${isDup ? '<span style="color: var(--warning); font-weight: 700;">Ghi đè</span>' : '<span style="color: var(--success); font-weight: 700;">Mới • Hợp lệ</span>'}</td>
                 <td><strong>${this.escapeHtml(it.kks)}</strong></td>
                 <td>${this.escapeHtml(it.nameEn)}</td>
                 <td>${this.escapeHtml(it.nameVi)}</td>
@@ -4740,9 +4993,9 @@
           }).join('');
 
           document.getElementById('importPreviewTbody').innerHTML = previewHtml ||
-            '<tr><td colspan="6" style="text-align:center;padding:14px;">Không trích xuất được dòng KKS hợp lệ theo cú pháp</td></tr>';
+            '<tr><td colspan="6" style="text-align:center;padding:14px;">Không còn mã KKS mới hợp lệ (các mã trùng đã được tự động loại bỏ)</td></tr>';
           document.getElementById('importStatsText').textContent =
-            `Hợp lệ: ${this.parsedImportItems.length} mã KKS (Trùng: ${dupCount} • Sai cú pháp bị loại: ${invalidSyntaxCount})`;
+            `Sẵn sàng nhập: ${this.parsedImportItems.length} mã KKS mới (Đã tự loại bỏ trùng: ${totalRemovedDup} • Sai cú pháp: ${invalidSyntaxCount})`;
         } catch (err) {
           this.toast('Lỗi đọc dữ liệu nhập: ' + err.message);
         }
@@ -4754,10 +5007,11 @@
           return;
         }
         if (this.parsedImportItems.length === 0) {
-          this.toast('Trường thông tin bắt buộc "Mã KKS" không đúng theo cú pháp');
+          this.toast('Không có mã KKS mới hợp lệ để đẩy lên Google Sheets');
           return;
         }
-        const mode = document.getElementById('importDuplicateMode').value;
+        const rawMode = document.getElementById('importColumnMode')?.value || 'kks_en_dedup';
+        const mode = rawMode.endsWith('_dedup') ? 'skip' : 'overwrite';
         try {
           this.setStatus('busy', `Đang đẩy ${this.parsedImportItems.length} thiết bị...`);
           const batchSize = 500;
@@ -4767,7 +5021,7 @@
           }
           await this.syncData(true);
           this.closeModal('modalImport');
-          this.toast(`Đã nhập xong ${this.parsedImportItems.length} thiết bị lên Google Sheets`);
+          this.toast(`Đã nhập xong ${this.parsedImportItems.length} thiết bị mới lên Google Sheets`);
         } catch (err) {
           this.setStatus('err', 'Lỗi nhập danh mục');
           this.toast(err.message);
@@ -4893,11 +5147,30 @@
       bindEvents() {
         document.addEventListener('visibilitychange', () => {
           if (document.hidden) {
-            this.setRibbonCollapsed(true);
+            if (this.mapNavigator && this.mapNavigator.activeEquipment) {
+              this.mapNavigator.persistActiveSession();
+            }
+          } else {
+            // Khi người dùng quay lại app từ ứng dụng khác: giữ nguyên bản đồ đang mở & tự đồng bộ mới
+            if (this.mapNavigator && this.mapNavigator.activeEquipment) {
+              this.mapNavigator.sensorEngine.start().catch(() => {});
+              setTimeout(() => {
+                this.mapNavigator.resizeCanvas();
+                this.mapNavigator.updateTelemetryAndDraw();
+              }, 60);
+            }
+            this.syncData(true, true);
           }
         });
         window.addEventListener('pagehide', () => {
-          this.setRibbonCollapsed(true);
+          if (this.mapNavigator && this.mapNavigator.activeEquipment) {
+            this.mapNavigator.persistActiveSession();
+          }
+        });
+        window.addEventListener('focus', () => {
+          if (!document.hidden) {
+            this.syncData(true, true);
+          }
         });
 
         document.getElementById('btnInstallPwa').addEventListener('click', async () => {
